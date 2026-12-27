@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+data/
+coverage/
+*.log
+.yarn/cache/
+.yarn/unplugged/

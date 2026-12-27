@@ -1,0 +1,27 @@
+import { FunctionComponent } from 'react'
+import { observer } from 'mobx-react-lite'
+import Tools from './Tools'
+import Defaults from './Defaults'
+import LabsPane from './Labs/Labs'
+import PreferencesPane from '../../PreferencesComponents/PreferencesPane'
+import Persistence from './Persistence'
+import Language from './Language'
+import NewNoteDefaults from './NewNoteDefaults'
+import { useApplication } from '@/Components/ApplicationProvider'
+
+const General: FunctionComponent = () => {
+  const application = useApplication()
+
+  return (
+    <PreferencesPane>
+      <Persistence application={application} />
+      <Defaults application={application} />
+      <NewNoteDefaults />
+      <Tools application={application} />
+      <Language application={application} />
+      <LabsPane application={application} />
+    </PreferencesPane>
+  )
+}
+
+export default observer(General)

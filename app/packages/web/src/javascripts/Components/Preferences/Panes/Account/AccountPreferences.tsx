@@ -1,0 +1,36 @@
+import { observer } from 'mobx-react-lite'
+
+import { WebApplication } from '@/Application/WebApplication'
+import Authentication from './Authentication'
+import Credentials from './Credentials'
+import Sync from './Sync'
+import SignOutWrapper from './SignOutView'
+import PreferencesPane from '../../PreferencesComponents/PreferencesPane'
+import Email from './Email/Email'
+import DeleteAccount from '@/Components/Preferences/Panes/Account/DeleteAccount'
+
+type Props = {
+  application: WebApplication
+}
+
+const AccountPreferences = ({ application }: Props) => {
+  const isUsingThirdPartyServer = !application.sessions.isSignedIntoFirstPartyServer()
+
+  return (
+    <PreferencesPane>
+      {!application.hasAccount() ? (
+        <Authentication application={application} />
+      ) : (
+        <>
+          <Credentials application={application} />
+          <Sync application={application} />
+        </>
+      )}
+      {application.hasAccount() && !isUsingThirdPartyServer && <Email application={application} />}
+      <SignOutWrapper application={application} />
+      <DeleteAccount application={application} />
+    </PreferencesPane>
+  )
+}
+
+export default observer(AccountPreferences)
