@@ -5,32 +5,64 @@
 
 # Substandard Notes
 
-Substandard Notes is a self-hosted notes app for plain text. It is a fork of Standard Notes, narrowed to notes, flat tags and sync with your own server. The client encrypts every note before it leaves the device. The server stores ciphertext.
+Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standard Notes, narrowed to notes, flat tags and sync with your own server. The client encrypts every note with the Standard Notes protocol 004 (Argon2id and XChaCha20-Poly1305) before it leaves the device. The server stores ciphertext and never receives the password or the decryption keys: it is zero-knowledge by design.
+
+## What it is today
+
+| Platform | Status |
+| --- | --- |
+| **Web** | The tested target. Static client served by the Docker stack, with real support for a custom server on another origin. |
+| **Desktop (Linux)** | Official Electron client. Hardened window, typed IPC, Wayland auto-detection and multi-language spellcheck. Releases build AppImage, deb and rpm. |
+| **Android** | Active target. A thin React Native WebView shell with Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backup import/export. Release APKs are signed in CI when the keystore secrets are configured. |
+| **iOS** | No native app yet. Use the web app as a PWA in Safari. See the honest note below. |
+| **Tauri desktop** | Prototype only. Kept as an experiment; releases use the Electron client. |
+
+### An honest note about iOS
+
+The current focus is **Android, Desktop (Electron) and Web**. There is no native iPhone app in the App Store.
+
+On an iPhone you can use Substandard Notes today by opening the web app in Safari and adding it to the Home Screen. That works without an Apple Developer account and without an expiration date.
+
+A native iOS app would need an Apple Developer Program membership, which costs **US$ 99 per year**, plus a Mac and ongoing maintenance. It will only be considered if the project gains real traction or receives donations that cover that recurring cost. Until then, iOS is intentionally PWA-only.
 
 ## Goals
 
-- Keep the client small in scope: plain-text notes and flat tags.
-- Keep encryption and sync compatible with the Standard Notes protocol used by this fork.
-- Make self-hosting a two-container Docker Compose stack with SQLite and no external services.
-- Keep every feature free. There are no plans, upgrades or purchase prompts.
+- Keep the product small: plain-text notes and flat tags.
+- Keep E2EE and sync compatible with the Standard Notes protocol used by this fork.
+- Keep self-hosting to a two-container Docker Compose stack with SQLite and no external services.
+- Keep every feature free. There are no plans, upgrades, billing or purchase prompts.
 
 ## Features
 
 - Plain-text notes with starred, archived, trash and untagged views.
 - Flat tags with note counts.
 - End-to-end encryption using protocol 004, Argon2id and XChaCha20-Poly1305.
-- Sync with your own home-server over the `/api` prefix.
+- Zero-knowledge server: notes are ciphertext at rest and in transit.
+- Sync with your own home-server.
 - TOTP two-factor authentication and session revision history.
 - Export to plain text and ZIP.
 - Light, dark and system themes.
 - Runtime configuration through `config.js`, with no rebuild needed for a server URL change.
+- Web client that supports a custom server on another origin.
+- Electron desktop with sandbox, context isolation, no Node integration, strict CSP, Wayland support and `pt-BR`/`en-US` spellcheck.
+- Android shell with Keychain, biometrics, screenshot blocking, MMKV storage and JSON backup import/export.
 
 ## Non-goals
 
-- Rich text, Markdown, spreadsheets, files, folders, vaults, listed publishing, smart views, plugins or components.
-- Accounts on a hosted service. You run the server.
+- Rich text, Markdown, spreadsheets, files, attachments, folders, vaults, listed publishing, smart views, plugins or components.
+- Paid plans, subscriptions, billing or upgrade prompts.
+- A hosted service. You run the server.
 - Compatibility with the official Standard Notes hosting service.
-- Desktop and mobile apps as finished products. See [Desktop and mobile](#desktop-and-mobile).
+- A native iOS app for now; see the iOS note above.
+
+## How it differs from Standard Notes
+
+- **Plain text only.** No Super Editor, no editor extensions, no iframes, no components/plugins, no smart views and no folders/vaults in the client.
+- **No billing.** No plans, subscriptions, App Store/Play billing, purchase prompts or paid features.
+- **No files or attachments.** The client does not upload, download, preview or back up binary attachments.
+- **Lean server.** The home-server is a single SQLite-backed Node process with an in-memory cache. The default path has no MySQL, Redis, LocalStack, S3, SQS, SNS, gRPC or separate files service.
+- **Small, explicit clients.** Web, Electron and Android load the same plain-text client. Tauri remains a prototype.
+- **Self-hosting first.** The default deployment is a two-container Compose stack, not a hosted account.
 
 ## Self-host with Docker
 
@@ -157,6 +189,8 @@ Copy `.env.example` to `.env` and edit it. Docker Compose reads the file from th
 | `LOG_LEVEL` | `info` | Server log level. |
 | `CORS_ALLOWED_ORIGINS` | empty | Extra origins when the client is served from another host. |
 
+Desktop clients connecting to a self-hosted server on another origin can use header sessions. Set `FORCE_LEGACY_SESSIONS=true` on the home-server when the desktop client cannot keep cookies for the server origin.
+
 ## Data, backup and restore
 
 The stack writes to the `substandard-notes-data` named volume:
@@ -164,7 +198,6 @@ The stack writes to the `substandard-notes-data` named volume:
 ```text
 substandard-notes-data
 |-- database/home_server.sqlite
-|-- uploads/
 |-- secrets.env
 ```
 
@@ -197,26 +230,26 @@ The database holds ciphertext. Without the account password, a backup cannot be 
 ## Architecture
 
 ```text
-Browser
+Browser / Electron / Android WebView
   |
   v
-http://localhost:8080  (web container, Node static server)
-  |-- /            static client
-  |-- /api/*       proxy to server:3000/*
+Web client (plain text, E2EE protocol 004)
+  |
   v
 home-server (Node 22, SQLite, memory cache)
   |
   v
 substandard-notes-data volume
   |-- database/home_server.sqlite
-  |-- uploads/
   |-- secrets.env
 ```
+
+The default server path has no MySQL, Redis, LocalStack, files service, S3, SQS, SNS or gRPC transport. The standalone cluster-oriented code remains in the repository for upstream compatibility, but it is not part of the home-server deployment.
 
 Repository layout:
 
 ```text
-app/                    web client, shared packages and desktop/mobile shells
+app/                    web client, shared packages, Electron desktop and Android shell
 server/                 home-server and shared server packages
 docker/                 Dockerfiles, web static server and server entrypoint
 clients/                Tauri shell prototype (desktop releases use app/packages/desktop)
@@ -227,41 +260,78 @@ docker-compose.yml      two-service production stack
 UPSTREAM.md             upstream pins, licenses and build notes
 ```
 
-## Desktop and mobile
+## Clients
 
-The web client is the tested target. The desktop and mobile shells are prototypes and are not published.
+### Web
 
-The Electron desktop shell runs Electron 45 with `sandbox`, `contextIsolation`, no `nodeIntegration`, local `file://` assets and a content security policy. It loads the web client from the app package. Against a plain-HTTP self-host, Chromium does not store the session cookie, because `file://` is a cross-site origin. Use HTTPS with `COOKIE_SAME_SITE=None` and `COOKIE_SECURE=true`, or load the client from the same origin as the server.
+The web client is the reference implementation and the most tested target. It supports the default same-origin Docker deployment and a custom server on another origin through the ServerPicker and header-session negotiation.
 
-The official desktop client is the Electron app in `app/packages/desktop`; releases build AppImage, deb and rpm. The Tauri shell in `clients/tauri` is a prototype only, with no engine sandbox and no product features. See `clients/tauri/README.md`.
+### Desktop (Electron)
 
-The Android shell builds with React Native and bundles the web client. The debug APK passed a register, note and reload test against the local stack. It remains a prototype.
+The official desktop client is `app/packages/desktop`. It runs Electron 45 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and enables `pt-BR` and `en-US` spellcheck by default. Releases build AppImage, deb and rpm.
+
+The Tauri shell in `clients/tauri` is a prototype only, with no engine sandbox and no product features. See `clients/tauri/README.md`.
+
+### Android
+
+The Android client is a thin React Native WebView around the same web client. It keeps the native pieces that matter for a notes app: Keychain, biometrics, `FLAG_SECURE` screenshot blocking, MMKV storage, JSON backup import/export and text sharing. It has no billing, store-review prompt or attachment/file-viewer flow. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug APK.
+
+### iOS
+
+There is no native iOS build yet. Use the web app as a PWA in Safari. A native App Store app depends on the project gaining traction or donations that cover Apple's US$ 99/year developer fee; see the note above.
 
 ## Performance
 
-The web server serves compressed assets. `app.js` fell from 3,174,186 bytes to 756,635 bytes with brotli. The Node server sends per-representation ETags, `304` responses and `no-cache` on fixed asset names.
+- Desktop `app/dist` after removing source maps: about **8.3 MB**.
+- Electron cold start to `did-finish-load` (`SUBSTANDARD_NOTES_MEASURE=1`): **240–246 ms** on the test host.
+- Electron idle RSS across processes: about **861 MB**.
+- Linux release artifacts: AppImage about **123 MB**, deb about **99 MB**, rpm about **88 MB**.
+- Android release APK with R8: about **56 MB**; debug APK about **133 MB**.
 
-Electron 45 replaced Electron 35 in the desktop shell. Startup fell from 981 ms to 708 ms and CPU time to ready fell by 23 percent. RSS stayed near 1000 MB.
-
-The harness in `scripts/perf/` records the baseline and the checks. Start with `scripts/perf/README.md`.
+The web server serves compressed assets, per-representation ETags, `304` responses and `no-cache` on fixed asset names. The harness in `scripts/perf/` records the baseline and the checks. Start with `scripts/perf/README.md`.
 
 ## Development and tests
 
-Web client:
+Web and shared packages:
 
 ```bash
 cd app
-yarn install
-yarn build:web
-yarn workspace @standardnotes/web test
+node .yarn/releases/yarn-4.19.0.cjs install
+node .yarn/releases/yarn-4.19.0.cjs build:web
+node .yarn/releases/yarn-4.19.0.cjs lint
+node .yarn/releases/yarn-4.19.0.cjs test
 ```
+
+Desktop:
+
+```bash
+cd app
+node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop build
+node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop tsc
+node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop lint
+node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop ava
+```
+
+Android:
+
+```bash
+cd app
+node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile bundle:web
+node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile android:bundle
+cd packages/mobile/android
+./gradlew assembleProdDebug
+```
+
+For a signed release APK, provide `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEYSTORE_ALIAS` and `ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD`, place the keystore at `android/app/keystore.keystore`, then run `./gradlew assembleProdRelease`. CI decodes `ANDROID_KEYSTORE_BASE64` into that path.
 
 Server:
 
 ```bash
 cd server
-yarn install
-yarn build
+node .yarn/releases/yarn-4.19.0.cjs install
+node .yarn/releases/yarn-4.19.0.cjs build
+node .yarn/releases/yarn-4.19.0.cjs lint
+node .yarn/releases/yarn-4.19.0.cjs test
 ```
 
 Docker checks:
@@ -281,9 +351,11 @@ For a manual server without Docker, see `server/README.md`.
 - Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` on a public instance.
 - Plain HTTP is for localhost only. Use HTTPS for remote access so Web Crypto and cookies work.
 - The home-server uses one SQLite database and an in-memory cache. Run one instance per data volume.
-- Transactional email and email backups are not part of the default path.
-- The desktop shell needs HTTPS or a same-origin architecture for session cookies. A plain-HTTP self-host is web-only.
+- Android keeps Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backups. It does not upload attachments.
+- The desktop client uses the OS keychain and does not expose Node or the remote module to the renderer.
+- Transactional email, email backups, billing, analytics and attachment storage are not part of the default path.
 - The Tauri prototype does not enable the WebKit sandbox. Do not ship it as is; use the Electron client for releases.
+- iOS is PWA-only for now. There is no App Store build, signing identity or TestFlight pipeline.
 
 ## Upstream and license
 
