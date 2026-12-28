@@ -242,4 +242,4 @@ For a manual server without Docker, see `server/README.md`.
 
 Substandard Notes is based on Standard Notes. The client is AGPL-3.0. The server is GPL-3.0, with some packages under AGPL-3.0-or-later. Original license files and notices remain in the tree.
 
-Upstream commits, the Electron version change and desktop build notes are in `UPSTREAM.md`.
+Upstream commits, the Electron version change and desktop build notes are in `UPSTREAM.md`. The split license note is in `LICENSE`.

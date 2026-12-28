@@ -1,0 +1,9 @@
+# License
+
+Substandard Notes contains two trees derived from Standard Notes, each with its own license.
+
+- `app/` is licensed under AGPL-3.0. See `app/LICENSE`.
+- `server/` is licensed under GPL-3.0, and some packages are AGPL-3.0-or-later. See `server/LICENSE`.
+- The Substandard Notes branding, icons in `assets/` and the changes in `clients/`, `docker/` and `scripts/` are provided under AGPL-3.0 to match the client.
+
+The original copyright notices and license files remain in the tree. If you distribute a modified version, the obligations of the license for each tree apply to that tree.
