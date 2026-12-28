@@ -16,8 +16,6 @@ if (isTesting()) {
   setupTesting()
 }
 
-require('@electron/remote/main').initialize()
-
 /** Allow a custom userData path to be used. */
 const userDataPathIndex = process.argv.indexOf(CommandLineArgs.UserDataPath)
 

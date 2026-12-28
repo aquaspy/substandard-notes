@@ -5174,15 +5174,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electron/remote@npm:^2.1.2":
-  version: 2.1.2
-  resolution: "@electron/remote@npm:2.1.2"
-  peerDependencies:
-    electron: ">= 13.0.0"
-  checksum: 10/c0fa92fb30ca0dab600513b17f648a935b3e9718516d446d65590ac98a8765e0a8d20c5c6714069a164b52a32f0f07cee87a23ff8ee65197f69d0151679ac291
-  languageName: node
-  linkType: hard
-
 "@electron/universal@npm:2.0.3":
   version: 2.0.3
   resolution: "@electron/universal@npm:2.0.3"
@@ -7502,7 +7493,6 @@ __metadata:
     "@babel/core": "npm:^7.29.21"
     "@babel/preset-env": "npm:^7.29.20"
     "@electron/notarize": "npm:^3.0.0"
-    "@electron/remote": "npm:^2.1.2"
     "@standardnotes/domain-core": "npm:^1.40.0"
     "@standardnotes/electron-clear-data": "npm:1.1.1"
     "@standardnotes/snjs": "workspace:*"

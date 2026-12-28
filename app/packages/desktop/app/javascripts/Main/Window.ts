@@ -11,6 +11,7 @@ import { Keychain } from './Keychain/Keychain'
 import { MenuManagerInterface } from './Menus/MenuManagerInterface'
 import { buildContextMenu, createMenuManager } from './Menus/Menus'
 import { RemoteBridge } from './Remote/RemoteBridge'
+import { registerRemoteBridge } from './Remote/registerRemoteBridge'
 import { initializeSearchManager } from './Search/SearchManager'
 import { createSpellcheckerManager } from './SpellcheckerManager'
 import { Store } from './Store/Store'
@@ -58,9 +59,7 @@ export async function createWindowState({
 
   const services = await createWindowServices(window, appState, appLocale)
 
-  require('@electron/remote/main').enable(window.webContents)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ;(global as any).RemoteBridge = new RemoteBridge(
+  const remoteBridge = new RemoteBridge(
     window,
     Keychain,
     services.searchManager,
@@ -74,8 +73,23 @@ export async function createWindowState({
     services.plaintextBackupsManager,
     services.directoryManager,
   )
+  registerRemoteBridge(window, remoteBridge)
 
-  const shouldOpenUrl = (url: string) => url.startsWith('http') || url.startsWith('mailto')
+  window.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => {
+    callback(false)
+  })
+  window.webContents.session.setPermissionCheckHandler(() => false)
+
+  const openExternalUrl = (url: string) => {
+    try {
+      const protocol = new URL(url).protocol
+      if (protocol === 'http:' || protocol === 'https:') {
+        void shell.openExternal(url)
+      }
+    } catch {
+      /* Ignore malformed external URLs. */
+    }
+  }
 
   window.on('closed', teardown)
 
@@ -114,13 +128,9 @@ export async function createWindowState({
     }
   })
 
-  window.webContents.session.setSpellCheckerDictionaryDownloadURL('https://dictionaries.standardnotes.org/9.4.4/')
-
   /** handle link clicks */
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (shouldOpenUrl(url)) {
-      void shell.openExternal(url)
-    }
+    openExternalUrl(url)
     return { action: 'deny' }
   })
 
@@ -133,9 +143,7 @@ export async function createWindowState({
     if (fileUrlsAreEqual(url, appState.startUrl)) {
       return
     }
-    if (shouldOpenUrl(url)) {
-      void shell.openExternal(url)
-    }
+    openExternalUrl(url)
     event.preventDefault()
   })
 
@@ -162,9 +170,10 @@ async function createWindow(store: Store): Promise<Electron.BrowserWindow> {
     frame: isMac() ? false : useSystemMenuBar,
     webPreferences: {
       spellcheck: true,
-      nodeIntegration: isTesting(),
+      nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      webSecurity: true,
       preload: Paths.preloadJs,
     },
   })

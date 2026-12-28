@@ -100,7 +100,7 @@ async function configureWindow(remoteBridge: CrossProcessBridge) {
   })
 
   document.getElementById('max-btn')?.addEventListener('click', async () => {
-    if (remoteBridge.isWindowMaximized()) {
+    if (await remoteBridge.isWindowMaximized()) {
       remoteBridge.unmaximizeWindow()
     } else {
       remoteBridge.maximizeWindow()

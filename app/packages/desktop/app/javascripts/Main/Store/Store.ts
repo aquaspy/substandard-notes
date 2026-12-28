@@ -6,7 +6,7 @@ import { isTesting } from '../Utils/Utils'
 import { parseDataFile, serializeStoreData } from './createSanitizedStoreData'
 import { StoreData } from './StoreKeys'
 
-export const app = process.type === 'browser' ? require('electron').app : require('@electron/remote').app
+export const app = require('electron').app
 
 export function logError(...message: any) {
   console.error('store:', ...message)

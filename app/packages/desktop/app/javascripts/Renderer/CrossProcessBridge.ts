@@ -3,7 +3,6 @@ import { NativeLocalizationState } from '@standardnotes/snjs'
 
 export interface CrossProcessBridge {
   get useNativeKeychain(): boolean
-  get rendererPath(): string
   get isMacOS(): boolean
   get appVersion(): string
   get useSystemMenuBar(): boolean
@@ -11,7 +10,7 @@ export interface CrossProcessBridge {
   minimizeWindow(): void
   maximizeWindow(): void
   unmaximizeWindow(): void
-  isWindowMaximized(): boolean
+  isWindowMaximized(): Promise<boolean>
   getKeychainValue(): Promise<unknown>
   setKeychainValue: (value: unknown) => Promise<void>
   clearKeychainValue(): Promise<boolean>

@@ -2,9 +2,6 @@ import { CrossProcessBridge } from '../../Renderer/CrossProcessBridge'
 import { Store } from '../Store/Store'
 import { StoreKeys } from '../Store/StoreKeys'
 
-const path = require('path')
-const rendererPath = path.join('file://', __dirname, '/renderer.js')
-
 import { PlaintextBackupsMapping, DirectoryManagerInterface } from '@web/Application/Device/DesktopSnjsExports'
 import { app, BrowserWindow } from 'electron'
 import { KeychainInterface } from '../Keychain/KeychainInterface'
@@ -31,49 +28,8 @@ export class RemoteBridge implements CrossProcessBridge {
     private directoryManager: DirectoryManagerInterface,
   ) {}
 
-  get exposableValue(): CrossProcessBridge {
-    return {
-      useNativeKeychain: this.useNativeKeychain,
-      isMacOS: this.isMacOS,
-      appVersion: this.appVersion,
-      useSystemMenuBar: this.useSystemMenuBar,
-      rendererPath: this.rendererPath,
-      closeWindow: this.closeWindow.bind(this),
-      minimizeWindow: this.minimizeWindow.bind(this),
-      maximizeWindow: this.maximizeWindow.bind(this),
-      unmaximizeWindow: this.unmaximizeWindow.bind(this),
-      isWindowMaximized: this.isWindowMaximized.bind(this),
-      getKeychainValue: this.getKeychainValue.bind(this),
-      setKeychainValue: this.setKeychainValue.bind(this),
-      clearKeychainValue: this.clearKeychainValue.bind(this),
-      displayAppMenu: this.displayAppMenu.bind(this),
-      onSearch: this.onSearch.bind(this),
-      destroyAllData: this.destroyAllData.bind(this),
-      wasLegacyTextBackupsExplicitlyDisabled: this.wasLegacyTextBackupsExplicitlyDisabled.bind(this),
-      getLegacyTextBackupsLocation: this.getLegacyTextBackupsLocation.bind(this),
-      saveTextBackupData: this.saveTextBackupData.bind(this),
-      savePlaintextNoteBackup: this.savePlaintextNoteBackup.bind(this),
-      openLocation: this.openLocation.bind(this),
-      presentDirectoryPickerForLocationChangeAndTransferOld:
-        this.presentDirectoryPickerForLocationChangeAndTransferOld.bind(this),
-      getDirectoryManagerLastErrorMessage: this.getDirectoryManagerLastErrorMessage.bind(this),
-      getPlaintextBackupsMappingFile: this.getPlaintextBackupsMappingFile.bind(this),
-      persistPlaintextBackupsMappingFile: this.persistPlaintextBackupsMappingFile.bind(this),
-      getTextBackupsCount: this.getTextBackupsCount.bind(this),
-      getUserDocumentsDirectory: this.getUserDocumentsDirectory.bind(this),
-      monitorPlaintextBackupsLocationForChanges: this.monitorPlaintextBackupsLocationForChanges.bind(this),
-      joinPaths: this.joinPaths.bind(this),
-      syncMainProcessLocalization: this.syncMainProcessLocalization.bind(this),
-      readWebLocaleFile: this.readWebLocaleFile.bind(this),
-    }
-  }
-
   get useNativeKeychain() {
     return Store.get(StoreKeys.UseNativeKeychain) ?? true
-  }
-
-  get rendererPath() {
-    return rendererPath
   }
 
   get isMacOS() {
@@ -104,7 +60,7 @@ export class RemoteBridge implements CrossProcessBridge {
     this.window.unmaximize()
   }
 
-  isWindowMaximized() {
+  async isWindowMaximized() {
     return this.window.isMaximized()
   }
 
