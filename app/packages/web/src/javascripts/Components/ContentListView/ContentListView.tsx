@@ -313,7 +313,7 @@ const ContentListView = forwardRef<HTMLDivElement, Props>(
       <div
         id={id}
         className={classNames(className, 'sn-component section h-full overflow-hidden pt-safe-top')}
-        aria-label={c('B3.Notes.NoteList.AriaLabel').t`Notes & Files`}
+        aria-label={c('B3.Notes.NoteList.AriaLabel').t`Notes`}
         ref={mergeRefs([ref, innerRef, setElement])}
       >
         {isMobileScreen && !itemListController.isMultipleSelectionMode && (

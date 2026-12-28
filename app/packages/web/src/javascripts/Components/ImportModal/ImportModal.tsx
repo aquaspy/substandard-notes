@@ -109,7 +109,7 @@ const ImportModal = ({ importModalController }: { importModalController: ImportM
                   }}
                   small
                 >
-                  {c('B1.Account.ImportExport.Action').t`Add files`}
+                  {c('B1.Account.ImportExport.Action').t`Add export`}
                 </Button>
               )}
             </>

@@ -72,7 +72,7 @@ const LinkedItemBubblesContainer = ({
       keyboardService.addCommandHandler({
         command: FOCUS_TAGS_INPUT_COMMAND,
         category: 'Current note',
-        description: c('B4.Notes.TagsLinkedItems.Action').t`Link tags, notes, files`,
+        description: c('B4.Notes.TagsLinkedItems.Action').t`Link tags or notes`,
         onKeyDown: focusInput,
       }),
       application.commands.add(

@@ -81,7 +81,9 @@ const TagsList: FunctionComponent<Props> = ({ type }: Props) => {
           )
         })}
       </div>
-      {type === 'all' && <RootTagDropZone tagsState={application.navigationController} />}
+      {type === 'all' && application.featuresController.hasFolders && (
+        <RootTagDropZone tagsState={application.navigationController} />
+      )}
     </>
   )
 }

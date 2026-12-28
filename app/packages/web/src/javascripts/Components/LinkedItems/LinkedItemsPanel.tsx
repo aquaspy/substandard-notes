@@ -144,32 +144,34 @@ const LinkedItemsPanel = ({ item }: { item: DecryptedItem }) => {
               </div>
             )}
 
-            <div>
-              <div className="mb-1 mt-3 px-3 text-menu-item font-semibold uppercase text-passive-0">
-                {c('B4.Notes.TagsLinkedItems.Label').t`Linked Files`}
+            {entitledToFiles && (
+              <div>
+                <div className="mb-1 mt-3 px-3 text-menu-item font-semibold uppercase text-passive-0">
+                  {c('B4.Notes.TagsLinkedItems.Label').t`Linked Files`}
+                </div>
+                <div className="my-1">
+                  <button
+                    className="flex w-full cursor-pointer items-center gap-3 bg-transparent px-3 py-2 text-left text-base text-text hover:bg-info-backdrop hover:text-foreground focus:bg-info-backdrop focus:shadow-none md:text-sm"
+                    onClick={selectAndUploadFiles}
+                  >
+                    <Icon type="add" />
+                    {c('B4.Notes.LinkedItems.Action').t`Upload and link file(s)`}
+                  </button>
+                  {filesLinkedToItem.map((link) => (
+                    <LinkedItemsSectionItem
+                      key={link.id}
+                      item={link.item}
+                      searchQuery={searchQuery}
+                      unlinkItem={() => unlinkItems(item, link.item)}
+                      activateItem={activateItem}
+                      handleFileAction={application.filesController.handleFileAction}
+                    />
+                  ))}
+                </div>
               </div>
-              <div className="my-1">
-                <button
-                  className="flex w-full cursor-pointer items-center gap-3 bg-transparent px-3 py-2 text-left text-base text-text hover:bg-info-backdrop hover:text-foreground focus:bg-info-backdrop focus:shadow-none md:text-sm"
-                  onClick={selectAndUploadFiles}
-                >
-                  <Icon type="add" />
-                  {c('B4.Notes.LinkedItems.Action').t`Upload and link file(s)`}
-                </button>
-                {filesLinkedToItem.map((link) => (
-                  <LinkedItemsSectionItem
-                    key={link.id}
-                    item={link.item}
-                    searchQuery={searchQuery}
-                    unlinkItem={() => unlinkItems(item, link.item)}
-                    activateItem={activateItem}
-                    handleFileAction={application.filesController.handleFileAction}
-                  />
-                ))}
-              </div>
-            </div>
+            )}
 
-            {!!filesLinkingToItem.length && (
+            {entitledToFiles && !!filesLinkingToItem.length && (
               <div>
                 <div className="mb-1 mt-3 px-3 text-menu-item font-semibold uppercase text-passive-0">
                   {c('B4.Notes.TagsLinkedItems.Label').t`Files Linking To Current File`}

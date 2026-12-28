@@ -20,7 +20,6 @@ import { DisplayOptionsMenuProps } from './DisplayOptionsMenuProps'
 import NewNotePreferences from './NewNotePreferences'
 import { PreferenceMode } from './PreferenceMode'
 import { classNames } from '@standardnotes/utils'
-import NoSubscriptionBanner from '@/Components/NoSubscriptionBanner/NoSubscriptionBanner'
 import MenuRadioButtonItem from '@/Components/Menu/MenuRadioButtonItem'
 import MenuSwitchButtonItem from '@/Components/Menu/MenuSwitchButtonItem'
 import { Pill } from '@/Components/Preferences/PreferencesComponents/Content'
@@ -97,7 +96,7 @@ const DisplayOptionsMenu: FunctionComponent<DisplayOptionsMenuProps> = ({
     : selectedTag.preferences
   const hasSubscription = application.subscriptionController.hasFirstPartyOnlineOrOfflineSubscription()
   const [currentMode, setCurrentMode] = useState<PreferenceMode>(
-    (hasSubscription && isRegularTag) || selectedTagPreferences ? 'tag' : 'global',
+    hasSubscription && (isRegularTag || selectedTagPreferences) ? 'tag' : 'global',
   )
   const [preferences, setPreferences] = useState<TagPreferences>({})
   const controlsDisabled = currentMode === 'tag' && !hasSubscription
@@ -301,13 +300,15 @@ const DisplayOptionsMenu: FunctionComponent<DisplayOptionsMenuProps> = ({
             currentMode={currentMode}
             setCurrentMode={setCurrentMode}
           />
-          <TabButton
-            label={selectedTagLabel}
-            icon={selectedTag.iconString}
-            mode="tag"
-            currentMode={currentMode}
-            setCurrentMode={setCurrentMode}
-          />
+          {hasSubscription && (
+            <TabButton
+              label={selectedTagLabel}
+              icon={selectedTag.iconString}
+              mode="tag"
+              currentMode={currentMode}
+              setCurrentMode={setCurrentMode}
+            />
+          )}
         </div>
         {currentMode === 'tag' && (
           <button className="text-base lg:text-sm" onClick={resetTagPreferences}>
@@ -315,21 +316,6 @@ const DisplayOptionsMenu: FunctionComponent<DisplayOptionsMenuProps> = ({
           </button>
         )}
       </div>
-
-      {controlsDisabled && (
-        <NoSubscriptionBanner
-          className="m-2 mb-3 mt-2"
-          application={application}
-          title={c('B3.Notes.NoteList.Info').t`Upgrade for per-tag preferences`}
-          message={
-            DailyEntryModeEnabled
-              ? c('B3.Notes.NoteList.Label')
-                  .t`Create powerful workflows and organizational layouts with per-tag display preferences and the all-new Daily Notebook calendar layout.`
-              : c('B3.Notes.NoteList.Label')
-                  .t`Create powerful workflows and organizational layouts with per-tag display preferences.`
-          }
-        />
-      )}
 
       <MenuSection title={c('B3.Notes.NoteList.Label').t`Sort by`}>
         <MenuRadioButtonItem

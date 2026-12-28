@@ -221,7 +221,7 @@ const DataBackups = ({ application }: Props) => {
         </PreferencesSegment>
         <HorizontalSeparator classes="my-4" />
         <PreferencesSegment>
-          <Subtitle>{c('B6.Preferences.Backups.Subtitle').t`Import a previously saved backup file`}</Subtitle>
+          <Subtitle>{c('B6.Preferences.Backups.Subtitle').t`Import a previously saved backup`}</Subtitle>
 
           <div className="mt-3 flex flex-row items-center">
             <Button label={c('B6.Preferences.Backups.Action').t`Import backup`} onClick={handleImportFile} />

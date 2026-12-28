@@ -314,7 +314,7 @@ describe('FeaturesService', () => {
         featureService.getFeatureStatus(
           NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.SuperEditor).getValue(),
         ),
-      ).toBe(FeatureStatus.Entitled)
+      ).toBe(FeatureStatus.NoUserSubscription)
     })
 
     it('feature status with no paid role', async () => {
@@ -327,7 +327,7 @@ describe('FeaturesService', () => {
         featureService.getFeatureStatus(
           NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.MidnightTheme).getValue(),
         ),
-      ).toBe(FeatureStatus.NoUserSubscription)
+      ).toBe(FeatureStatus.Entitled)
       expect(
         featureService.getFeatureStatus(
           NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.DeprecatedPlusEditor).getValue(),
@@ -382,7 +382,7 @@ describe('FeaturesService', () => {
         featureService.getFeatureStatus(
           NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.MidnightTheme).getValue(),
         ),
-      ).toBe(FeatureStatus.NoUserSubscription)
+      ).toBe(FeatureStatus.Entitled)
       expect(
         featureService.getFeatureStatus(
           NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.TokenVaultEditor).getValue(),
@@ -403,7 +403,7 @@ describe('FeaturesService', () => {
         featureService.getFeatureStatus(
           NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.TokenVaultEditor).getValue(),
         ),
-      ).toBe(FeatureStatus.Entitled)
+      ).toBe(FeatureStatus.NoUserSubscription)
     })
 
     it('feature status for deprecated feature and no subscription', async () => {

@@ -1,17 +1,15 @@
 import Dropdown from '@/Components/Dropdown/Dropdown'
 import { DropdownItem } from '@/Components/Dropdown/DropdownItem'
-import { usePremiumModal } from '@/Hooks/usePremiumModal'
 import HorizontalSeparator from '@/Components/Shared/HorizontalSeparator'
 import Switch from '@/Components/Switch/Switch'
 import { WebApplication } from '@/Application/WebApplication'
-import { FeatureStatus, naturalSort, LocalPrefKey } from '@standardnotes/snjs'
+import { naturalSort, LocalPrefKey } from '@standardnotes/snjs'
 import { observer } from 'mobx-react-lite'
 import { FunctionComponent, useEffect, useState } from 'react'
 import { Subtitle, Title, Text } from '@/Components/Preferences/PreferencesComponents/Content'
 import PreferencesPane from '../PreferencesComponents/PreferencesPane'
 import PreferencesGroup from '../PreferencesComponents/PreferencesGroup'
 import PreferencesSegment from '../PreferencesComponents/PreferencesSegment'
-import { PremiumFeatureIconName } from '@/Components/Icon/PremiumFeatureIcon'
 import EditorAppearance from './Appearance/EditorAppearance'
 import { GetAllThemesUseCase } from '@standardnotes/ui-services'
 import { useLocalPreference } from '@/Hooks/usePreference'
@@ -22,8 +20,6 @@ type Props = {
 }
 
 const Appearance: FunctionComponent<Props> = ({ application }) => {
-  const premiumModal = usePremiumModal()
-
   const [themeItems, setThemeItems] = useState<DropdownItem[]>([])
 
   const [autoLightTheme, setAutoLightTheme] = useLocalPreference(LocalPrefKey.AutoLightThemeIdentifier)
@@ -51,10 +47,6 @@ const Appearance: FunctionComponent<Props> = ({ application }) => {
         return {
           label: theme.displayName as string,
           value: theme.featureIdentifier,
-          icon:
-            application.features.getFeatureStatus(theme.uniqueIdentifier) !== FeatureStatus.Entitled
-              ? PremiumFeatureIconName
-              : undefined,
         }
       }),
     )
@@ -83,20 +75,10 @@ const Appearance: FunctionComponent<Props> = ({ application }) => {
   }
 
   const changeAutoLightTheme = (value: string) => {
-    const item = themeItems.find((item) => item.value === value)
-    if (item && item.icon === PremiumFeatureIconName) {
-      premiumModal.activate(`${item.label} theme`)
-      return
-    }
     setAutoLightTheme(value)
   }
 
   const changeAutoDarkTheme = (value: string) => {
-    const item = themeItems.find((item) => item.value === value)
-    if (item && item.icon === PremiumFeatureIconName) {
-      premiumModal.activate(`${item.label} theme`)
-      return
-    }
     setAutoDarkTheme(value)
   }
 

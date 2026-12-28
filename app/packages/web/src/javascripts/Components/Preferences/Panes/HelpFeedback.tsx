@@ -24,7 +24,7 @@ const HelpAndFeedback = () => {
           <Subtitle>{c('B6.Preferences.Other.Label').t`About this app`}</Subtitle>
           <Text>
             {c('B6.Preferences.Other.Label')
-              .t`Retro Notes is a community fork of Standard Notes, kept deliberately simple: plain-text notes, flat tags, end-to-end encryption, and sync with your own server. There are no paid plans — every feature this app offers is available to every account.`}
+              .t`Retro Notes is a community fork of Standard Notes, kept deliberately simple: plain-text notes, flat tags, end-to-end encryption, and sync with your own server. There is no subscription — every feature this app offers is available to every account.`}
           </Text>
         </PreferencesSegment>
         <HorizontalSeparator classes="my-4" />
@@ -32,7 +32,7 @@ const HelpAndFeedback = () => {
           <Subtitle>{c('B6.Preferences.Other.Label').t`Licenses`}</Subtitle>
           <Text>
             {c('B6.Preferences.Other.Label')
-              .t`The web client is based on Standard Notes (AGPL-3.0) and the server on the Standard Notes server (GPL-3.0, some packages AGPL-3.0-or-later). Original license files and attribution are preserved in the source repositories.`}
+              .t`The web client is based on Standard Notes (AGPL-3.0) and the server on the Standard Notes server (GPL-3.0, some packages AGPL-3.0-or-later). Original licenses and attribution are preserved in the source repositories.`}
           </Text>
         </PreferencesSegment>
       </PreferencesGroup>

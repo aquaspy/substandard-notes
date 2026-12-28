@@ -1,5 +1,4 @@
 import { WebApplication } from '@/Application/WebApplication'
-import { usePremiumModal } from '@/Hooks/usePremiumModal'
 import { classNames } from '@standardnotes/utils'
 import { isHandlingFileDrag } from '@/Utils/DragTypeCheck'
 import { StreamingFileReader } from '@standardnotes/filepicker'
@@ -7,7 +6,6 @@ import { FileItem, SNNote } from '@standardnotes/snjs'
 import { useMemo, useState, createContext, ReactNode, useRef, useCallback, useEffect, useContext, memo } from 'react'
 import Portal from './Portal/Portal'
 import { ElementIds } from '@/Constants/ElementIDs'
-import { FeatureName, getFeatureNameLabel } from '@/Controllers/FeatureName'
 import { c } from 'ttag'
 
 type FileDragTargetCommonData = {
@@ -57,7 +55,6 @@ const MemoizedChildren = memo(({ children }: { children: ReactNode }) => {
 })
 
 const FileDragNDropProvider = ({ application, children }: Props) => {
-  const premiumModal = usePremiumModal()
   const [isDraggingFiles, setIsDraggingFiles] = useState(false)
   const [tooltipText, setTooltipText] = useState('')
 
@@ -133,6 +130,10 @@ const FileDragNDropProvider = ({ application, children }: Props) => {
       event.preventDefault()
       event.stopPropagation()
 
+      if (!application.featuresController.entitledToFiles) {
+        return
+      }
+
       removeOverlayFromElement()
 
       let closestDragTarget: Element | null = null
@@ -199,7 +200,6 @@ const FileDragNDropProvider = ({ application, children }: Props) => {
       resetState()
 
       if (!application.featuresController.entitledToFiles) {
-        premiumModal.activate(getFeatureNameLabel(FeatureName.Files))
         return
       }
 
@@ -236,7 +236,7 @@ const FileDragNDropProvider = ({ application, children }: Props) => {
         dragCounter.current = 0
       }
     },
-    [application, premiumModal, resetState],
+    [application, resetState],
   )
 
   useEffect(() => {

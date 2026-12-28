@@ -5,7 +5,6 @@ import { destroyAllObjectProperties } from '@/Utils'
 import {
   ApplicationEvent,
   NativeFeatureIdentifier,
-  FeatureStatus,
   InternalEventBusInterface,
   InternalEventInterface,
   RoleName,
@@ -13,11 +12,6 @@ import {
 import { action, makeObservable, observable, runInAction, when } from 'mobx'
 import { AbstractViewController } from './Abstract/AbstractViewController'
 import { CrossControllerEvent } from './CrossControllerEvent'
-import {
-  featureTrunkRestoreEditorPositionEnabled,
-  featureTrunkScrollToBottomEnabled,
-  featureTrunkVaultsEnabled,
-} from '@/FeatureTrunk'
 
 export class FeaturesController extends AbstractViewController implements InternalEventHandlerInterface {
   hasFolders: boolean
@@ -160,12 +154,8 @@ export class FeaturesController extends AbstractViewController implements Intern
   }
 
   isEntitledToSharedVaults(): boolean {
-    const status = this.features.getFeatureStatus(
-      NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.SharedVaults).getValue(),
-    )
-    const isEntitledToFeature = status === FeatureStatus.Entitled
-
-    return featureTrunkVaultsEnabled() || isEntitledToFeature
+    // Retro Notes hides vaults in the UI; shared vaults stay unavailable.
+    return false
   }
 
   isSearchEnhancementsEnabled(): boolean {

@@ -23,7 +23,6 @@ export type KeyboardShortcutCategory =
   | 'General'
   | 'Notes list'
   | 'Current note'
-  | 'Super notes'
   | 'Formatting'
   | 'Search'
 

@@ -59,7 +59,7 @@ function ListItemDescription({ item }: { item: CommandPaletteItem }) {
   )
 }
 
-const Tabs = ['all', 'commands', 'notes', 'files', 'tags'] as const
+const Tabs = ['all', 'commands', 'notes', 'tags'] as const
 type TabId = (typeof Tabs)[number]
 
 const getTabLabel = (id: TabId) => {
@@ -67,7 +67,6 @@ const getTabLabel = (id: TabId) => {
     all: c('B2.NavSharedUI.Label').t`all`,
     commands: c('B2.NavSharedUI.Label').t`commands`,
     notes: c('B2.NavSharedUI.Label').t`notes`,
-    files: c('B2.NavSharedUI.Label').t`files`,
     tags: c('B2.NavSharedUI.Label').t`tags`,
   }
   return labels[id]
@@ -117,7 +116,7 @@ function ComboboxInput() {
     <Combobox
       autoSelect="always"
       className="h-10 w-full appearance-none bg-transparent px-1 text-base focus:shadow-none focus:outline-none"
-      placeholder={c('B2.NavSharedUI.Placeholder').t`Search notes, files, commands, etc...`}
+      placeholder={c('B2.NavSharedUI.Placeholder').t`Search notes, tags, commands, etc...`}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') {
           return
@@ -298,7 +297,7 @@ function CommandPalette() {
             break
           }
           const decryptedItem = interactableItems[i]
-          if (!decryptedItem || !decryptedItem.title) {
+          if (!decryptedItem || !decryptedItem.title || decryptedItem instanceof FileItem) {
             continue
           }
           const index = decryptedItem.title.toLowerCase().indexOf(searchQuery)
@@ -324,7 +323,7 @@ function CommandPalette() {
         const recentItems = application.recents.itemUuids
         for (let i = 0; i < recentItems.length; i++) {
           const decryptedItem = application.items.findItem(recentItems[i])
-          if (!decryptedItem) {
+          if (!decryptedItem || decryptedItem instanceof FileItem) {
             continue
           }
           const item = createItemForInteractableItem(decryptedItem)

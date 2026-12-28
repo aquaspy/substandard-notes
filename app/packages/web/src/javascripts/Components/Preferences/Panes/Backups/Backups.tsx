@@ -18,9 +18,13 @@ const Backups: FunctionComponent<Props> = ({ application }) => {
   return (
     <PreferencesPane>
       <DataBackups application={application} />
-      <TextBackupsCrossPlatform application={application} />
-      <PlaintextBackupsCrossPlatform />
-      <FileBackupsCrossPlatform application={application} />
+      {application.fileBackups && (
+        <>
+          <TextBackupsCrossPlatform application={application} />
+          <PlaintextBackupsCrossPlatform />
+          <FileBackupsCrossPlatform application={application} />
+        </>
+      )}
       {!isUsingThirdPartyServer && <EmailBackups application={application} />}
     </PreferencesPane>
   )

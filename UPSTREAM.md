@@ -8,8 +8,10 @@ Forks pinados, a partir dos repositórios públicos do Standard Notes.
 | `standardnotes/server` | `server/` | `b6029d5fd8c7835cfb41edb1d17392b12c500cf0` | home-server 1.23.9 | 2026-12-02 |
 | `standardnotes/app` (referência visual apenas) | — (não copiado) | `73e81ab99e3d97dd3f8bbcdf7124bfa1ee251e73` (3.9.7) | web 3.9.7 | — |
 
-Ambos os repositórios de trabalho estão na branch `retro-notes`, criada a
-partir dos commits pinados acima.
+Os forks foram mantidos em dois repositórios de trabalho na branch
+`retro-notes`, criada a partir dos commits pinados acima. O repositório
+publicado `retro-notes` reúne as duas árvores em `app/` e `server/` na branch
+`main`.
 
 ## Licenças (manter arquivos originais)
 

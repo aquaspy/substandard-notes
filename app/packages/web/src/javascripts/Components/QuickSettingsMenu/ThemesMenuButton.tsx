@@ -1,8 +1,5 @@
-import { UIFeature, NativeFeatureIdentifier, FeatureStatus, ThemeFeatureDescription } from '@standardnotes/snjs'
+import { UIFeature, NativeFeatureIdentifier, ThemeFeatureDescription } from '@standardnotes/snjs'
 import { FunctionComponent, MouseEventHandler, useCallback, useMemo } from 'react'
-import Icon from '@/Components/Icon/Icon'
-import { usePremiumModal } from '@/Hooks/usePremiumModal'
-import { PremiumFeatureIconClass, PremiumFeatureIconName } from '../Icon/PremiumFeatureIcon'
 import { isMobileScreen } from '@/Utils'
 import { classNames } from '@standardnotes/utils'
 import MenuSwitchButtonItem from '../Menu/MenuSwitchButtonItem'
@@ -19,24 +16,8 @@ type Props = {
 const ThemesMenuButton: FunctionComponent<Props> = ({ uiFeature }) => {
   const application = useApplication()
   const keyboardService = useKeyboardService()
-  const premiumModal = usePremiumModal()
-
-  const isThirdPartyTheme = useMemo(
-    () => application.features.isThirdPartyFeature(uiFeature.featureIdentifier),
-    [application, uiFeature.featureIdentifier],
-  )
-  const isEntitledToTheme = useMemo(
-    () => application.features.getFeatureStatus(uiFeature.uniqueIdentifier) === FeatureStatus.Entitled,
-    [application, uiFeature.uniqueIdentifier],
-  )
-  const canActivateTheme = useMemo(() => isEntitledToTheme || isThirdPartyTheme, [isEntitledToTheme, isThirdPartyTheme])
 
   const toggleTheme = useCallback(() => {
-    if (!canActivateTheme) {
-      premiumModal.activate(`${uiFeature.displayName} theme`)
-      return
-    }
-
     const isThemeLayerable = uiFeature.layerable
 
     const themeIsLayerableOrNotActive = isThemeLayerable || !application.componentManager.isThemeActive(uiFeature)
@@ -44,7 +25,7 @@ const ThemesMenuButton: FunctionComponent<Props> = ({ uiFeature }) => {
     if (themeIsLayerableOrNotActive) {
       void application.componentManager.toggleTheme(uiFeature)
     }
-  }, [application, canActivateTheme, uiFeature, premiumModal])
+  }, [application, uiFeature])
 
   const onClick: MouseEventHandler<HTMLButtonElement> = useCallback(
     (event) => {
@@ -73,25 +54,18 @@ const ThemesMenuButton: FunctionComponent<Props> = ({ uiFeature }) => {
 
   return uiFeature.layerable ? (
     <MenuSwitchButtonItem checked={themeActive} onChange={() => toggleTheme()}>
-      {!canActivateTheme && (
-        <Icon type={PremiumFeatureIconName} className={classNames(PremiumFeatureIconClass, 'mr-2')} />
-      )}
       {uiFeature.displayName}
     </MenuSwitchButtonItem>
   ) : (
     <MenuRadioButtonItem checked={themeActive} onClick={onClick}>
       <span className={classNames('mr-auto', themeActive ? 'font-semibold' : undefined)}>{uiFeature.displayName}</span>
       {darkThemeShortcut && <KeyboardShortcutIndicator className="mr-2" shortcut={darkThemeShortcut} />}
-      {uiFeature && canActivateTheme ? (
-        <div
-          className="h-5 w-5 rounded-full"
-          style={{
-            backgroundColor: dockIcon?.background_color,
-          }}
-        ></div>
-      ) : (
-        <Icon type={PremiumFeatureIconName} className={classNames(PremiumFeatureIconClass, 'ml-auto')} />
-      )}
+      <div
+        className="h-5 w-5 rounded-full"
+        style={{
+          backgroundColor: dockIcon?.background_color,
+        }}
+      ></div>
     </MenuRadioButtonItem>
   )
 }

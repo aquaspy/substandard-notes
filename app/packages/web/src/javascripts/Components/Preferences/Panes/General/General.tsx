@@ -2,7 +2,6 @@ import { FunctionComponent } from 'react'
 import { observer } from 'mobx-react-lite'
 import Tools from './Tools'
 import Defaults from './Defaults'
-import LabsPane from './Labs/Labs'
 import PreferencesPane from '../../PreferencesComponents/PreferencesPane'
 import Persistence from './Persistence'
 import Language from './Language'
@@ -19,7 +18,6 @@ const General: FunctionComponent = () => {
       <NewNoteDefaults />
       <Tools application={application} />
       <Language application={application} />
-      <LabsPane application={application} />
     </PreferencesPane>
   )
 }

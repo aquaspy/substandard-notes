@@ -136,7 +136,7 @@ yarn workspace @standardnotes/files-server test
 
 Notas rápidas de implementação:
 
-- A liberação de recursos sem plano pago mora em `GetFeatureStatusUseCase` (snjs) + catálogos de temas/features (pacote `features`): sem assinatura oficial, tudo retorna `Entitled`.
+- A liberação de recursos sem plano pago mora em `GetFeatureStatusUseCase` (snjs): uma allowlist de temas nativos, 2FA TOTP e histórico retorna `Entitled`; Files, SharedVaults, U2F, Super Editor e outros recursos fora do produto retornam `NoUserSubscription`.
 - O editor é sempre o Plain Editor: criação de notas força `com.standardnotes.plain-text` e o NoteView monta apenas o editor puro (notas antigas do Super Editor abrem como texto/fallback).
 - O pacote `files` do servidor usa repositórios em memória quando `CACHE_TYPE=memory`, então **não** precisa de Redis nem de `REDIS_URL` no modo SQLite.
 - Nunca edite `packages/encryption`, `packages/sncrypto-*` nem o caminho de sincronização/derivação de chaves — criptografia e sync são o upstream intacto.
@@ -159,4 +159,4 @@ Se você distribuir o Retro Notes, as obrigações do AGPL/GPL se aplicam ao có
 
 ## Status
 
-MVP funcional e verificado de ponta a ponta em Chromium headless: registro na instância local, nota plain persistida após reload, tags planas com filtro, restauração de revisão remota, TOTP ativando e sendo exigido no login, exportação `.txt`, temas pagos liberados e persistência pós-restart do servidor no SQLite.
+MVP funcional e verificado em dezembro de 2026 em Chromium headless contra o home-server SQLite local: registro, nota em texto puro persistida após reload, tag plana aplicada e filtro pela tag, restauração de revisão da sessão, TOTP ativando e sendo exigido no login, segundo login com sync, exportação `.txt`, tema Midnight e persistência de conta, nota e tag após reiniciar o home-server. A varredura das preferências e menus não encontrou Super, Files, folders, Listed, Clipper, Moments, vaults, upgrade ou planos.

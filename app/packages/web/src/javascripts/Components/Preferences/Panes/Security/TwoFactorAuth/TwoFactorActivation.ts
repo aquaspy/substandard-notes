@@ -53,7 +53,7 @@ export class TwoFactorActivation {
   }
 
   get qrCode(): string {
-    return `otpauth://totp/2FA?secret=${this._secretKey}&issuer=Standard%20Notes&label=${this.email}`
+    return `otpauth://totp/2FA?secret=${this._secretKey}&issuer=Retro%20Notes&label=${this.email}`
   }
 
   cancelActivation(): void {

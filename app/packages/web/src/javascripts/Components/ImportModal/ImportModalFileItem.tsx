@@ -5,7 +5,6 @@ import { observer } from 'mobx-react-lite'
 import { useCallback, useEffect, useState } from 'react'
 import Icon from '../Icon/Icon'
 import { Disclosure, DisclosureContent, DisclosureProvider } from '@ariakit/react'
-import { SuperName } from '@standardnotes/features'
 import { c, msgid } from 'ttag'
 
 const NoteImportTypeColors: Record<string, string> = {
@@ -222,7 +221,6 @@ const ImportModalFileItem = ({
                   <option value="aegis">Aegis</option>
                   <option value="plaintext">{c('B1.Account.ImportExport.ImportSource').t`Plaintext`}</option>
                   <option value="html">HTML</option>
-                  <option value="super">{SuperName}</option>
                 </select>
                 <button
                   aria-label={c('B1.Account.ImportExport.AriaLabel').t`Choose service`}

@@ -4,6 +4,21 @@ import { DecryptedItemInterface } from '@standardnotes/models'
 import { Subscription } from '@standardnotes/responses'
 import { FeatureStatus, ItemManagerInterface } from '@standardnotes/services'
 
+const RetroNotesEntitledNativeFeatures = new Set<string>([
+  NativeFeatureIdentifier.TYPES.AutobiographyTheme,
+  NativeFeatureIdentifier.TYPES.DarkTheme,
+  NativeFeatureIdentifier.TYPES.DynamicTheme,
+  NativeFeatureIdentifier.TYPES.FuturaTheme,
+  NativeFeatureIdentifier.TYPES.MidnightTheme,
+  NativeFeatureIdentifier.TYPES.ProtonTheme,
+  NativeFeatureIdentifier.TYPES.SolarizedDarkTheme,
+  NativeFeatureIdentifier.TYPES.TitaniumTheme,
+  NativeFeatureIdentifier.TYPES.TwoFactorAuth,
+  NativeFeatureIdentifier.TYPES.NoteHistory30Days,
+  NativeFeatureIdentifier.TYPES.NoteHistory365Days,
+  NativeFeatureIdentifier.TYPES.NoteHistoryUnlimited,
+])
+
 export class GetFeatureStatusUseCase {
   constructor(private items: ItemManagerInterface) {}
 
@@ -30,12 +45,7 @@ export class GetFeatureStatusUseCase {
       })
     }
 
-    return this.getNativeFeatureFeatureStatus({
-      nativeFeature,
-      firstPartyOnlineSubscription: dto.firstPartyOnlineSubscription,
-      firstPartyRoles: dto.firstPartyRoles,
-      inContextOfItem: dto.inContextOfItem,
-    })
+    return this.getNativeFeatureFeatureStatus({ featureId: dto.featureId })
   }
 
   findNativeFeature(featureId: NativeFeatureIdentifier | Uuid): AnyFeatureDescription | undefined {
@@ -53,15 +63,12 @@ export class GetFeatureStatusUseCase {
     }
   }
 
-  private getNativeFeatureFeatureStatus(_dto: {
-    nativeFeature: AnyFeatureDescription
-    firstPartyOnlineSubscription: Subscription | undefined
-    firstPartyRoles: { online: string[] } | { offline: string[] } | undefined
-    inContextOfItem?: DecryptedItemInterface
+  private getNativeFeatureFeatureStatus(dto: {
+    featureId: NativeFeatureIdentifier | Uuid
   }): FeatureStatus {
-    // Retro Notes has no paid plans: every native feature is entitled for
-    // every user, including themes, TOTP and unlimited note history.
-    return FeatureStatus.Entitled
+    return RetroNotesEntitledNativeFeatures.has(dto.featureId.value)
+      ? FeatureStatus.Entitled
+      : FeatureStatus.NoUserSubscription
   }
 
   private getThirdPartyFeatureStatus(uuid: Uuid): FeatureStatus {

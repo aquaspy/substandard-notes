@@ -29,6 +29,10 @@ describe('FeaturesController', () => {
     expect(controller.isUniversalSearchEnabled()).toBe(true)
   })
 
+  it('keeps shared vaults disabled', () => {
+    expect(controller.isEntitledToSharedVaults()).toBe(false)
+  })
+
   it('keeps restore cursor position and scroll to bottom available for every role', async () => {
     const rolesChanged = { type: ApplicationEvent.UserRolesChanged, payload: {} }
     expect(controller.hasRestoreEditorPosition).toBe(true)

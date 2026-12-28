@@ -159,6 +159,52 @@ describe('GetFeatureStatusUseCase', () => {
       ).toEqual(FeatureStatus.Entitled)
     })
   })
+  describe('Retro Notes feature entitlements', () => {
+    const executeFor = (featureType: string) =>
+      usecase.execute({
+        featureId: NativeFeatureIdentifier.create(featureType).getValue(),
+        firstPartyOnlineSubscription: undefined,
+        firstPartyRoles: undefined,
+        hasPaidAnyPartyOnlineOrOfflineSubscription: false,
+      })
+
+    beforeEach(() => {
+      findNativeFeature.mockReturnValue({ deprecated: false })
+    })
+
+    it.each([
+      NativeFeatureIdentifier.TYPES.AutobiographyTheme,
+      NativeFeatureIdentifier.TYPES.DarkTheme,
+      NativeFeatureIdentifier.TYPES.DynamicTheme,
+      NativeFeatureIdentifier.TYPES.FuturaTheme,
+      NativeFeatureIdentifier.TYPES.MidnightTheme,
+      NativeFeatureIdentifier.TYPES.ProtonTheme,
+      NativeFeatureIdentifier.TYPES.SolarizedDarkTheme,
+      NativeFeatureIdentifier.TYPES.TitaniumTheme,
+      NativeFeatureIdentifier.TYPES.TwoFactorAuth,
+      NativeFeatureIdentifier.TYPES.NoteHistory30Days,
+      NativeFeatureIdentifier.TYPES.NoteHistory365Days,
+      NativeFeatureIdentifier.TYPES.NoteHistoryUnlimited,
+    ])('entitles %s', (featureType) => {
+      expect(executeFor(featureType)).toEqual(FeatureStatus.Entitled)
+    })
+
+    it.each([
+      NativeFeatureIdentifier.TYPES.Files,
+      NativeFeatureIdentifier.TYPES.SharedVaults,
+      NativeFeatureIdentifier.TYPES.UniversalSecondFactor,
+      NativeFeatureIdentifier.TYPES.SuperEditor,
+      NativeFeatureIdentifier.TYPES.SheetsEditor,
+      NativeFeatureIdentifier.TYPES.TokenVaultEditor,
+      NativeFeatureIdentifier.TYPES.TagNesting,
+      NativeFeatureIdentifier.TYPES.SmartFilters,
+      NativeFeatureIdentifier.TYPES.Clipper,
+      NativeFeatureIdentifier.TYPES.DailyEmailBackup,
+    ])('does not entitle %s', (featureType) => {
+      expect(executeFor(featureType)).toEqual(FeatureStatus.NoUserSubscription)
+    })
+  })
+
   describe('third party features', () => {
     it('should return Entitled for third-party features', () => {
       const mockComponent = {
