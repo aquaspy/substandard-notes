@@ -32,8 +32,10 @@ with the server and cookies, login, refresh and sync work as in a browser.
   succeeds, then sets `WEBKIT_FORCE_SANDBOX=1` before GTK/WebKit initializes.
   `SUBSTANDARD_NOTES_ALLOW_UNSANDBOXED=1` bypasses the refusal with a loud
   warning.
-- Linux artifacts are deb and rpm only. AppImage is not supported because it
-  breaks the WebKit bwrap sandbox path.
+- Linux artifacts are deb, rpm and AppImage. The AppImage cannot enable the
+  WebKit bubblewrap sandbox, because the bundle rewrites the bwrap path, so it
+  refuses to start unless the user sets `SUBSTANDARD_NOTES_ALLOW_UNSANDBOXED=1`.
+  Prefer deb or rpm for anything that needs the sandbox.
 
 ## Server configuration
 
