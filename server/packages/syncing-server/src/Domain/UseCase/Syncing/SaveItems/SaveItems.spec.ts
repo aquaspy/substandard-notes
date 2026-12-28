@@ -5,15 +5,20 @@ import { SaveItems } from './SaveItems'
 import { SaveNewItem } from '../SaveNewItem/SaveNewItem'
 import { UpdateExistingItem } from '../UpdateExistingItem/UpdateExistingItem'
 import { Logger } from 'winston'
-import { ContentType, Dates, Result, Timestamps, Uuid } from '@standardnotes/domain-core'
+import { ContentType, Dates, Result, Timestamps, UniqueEntityId, Uuid } from '@standardnotes/domain-core'
 import { ItemHash } from '../../../Item/ItemHash'
 import { Item } from '../../../Item/Item'
 import { SendEventToClient } from '../SendEventToClient/SendEventToClient'
 import { DomainEventFactoryInterface } from '../../../Event/DomainEventFactoryInterface'
-import { ItemsChangedOnServerEvent } from '@standardnotes/domain-events'
+import {
+  DomainEventInterface,
+  DomainEventPublisherInterface,
+  ItemsChangedOnServerEvent,
+} from '@standardnotes/domain-events'
 import { SendEventToClients } from '../SendEventToClients/SendEventToClients'
 import { SharedVaultAssociation } from '../../../SharedVault/SharedVaultAssociation'
 import { CheckForContentLimit } from '../CheckForContentLimit/CheckForContentLimit'
+import { SaveNewItemDTO } from '../SaveNewItem/SaveNewItemDTO'
 
 describe('SaveItems', () => {
   let itemSaveValidator: ItemSaveValidatorInterface
@@ -28,6 +33,7 @@ describe('SaveItems', () => {
   let sendEventToClients: SendEventToClients
   let domainEventFactory: DomainEventFactoryInterface
   let checkForContentLimit: CheckForContentLimit
+  let domainEventPublisher: DomainEventPublisherInterface
 
   const createUseCase = () =>
     new SaveItems(
@@ -39,6 +45,7 @@ describe('SaveItems', () => {
       sendEventToClient,
       sendEventToClients,
       domainEventFactory,
+      domainEventPublisher,
       checkForContentLimit,
       logger,
     )
@@ -46,6 +53,9 @@ describe('SaveItems', () => {
   beforeEach(() => {
     checkForContentLimit = {} as jest.Mocked<CheckForContentLimit>
     checkForContentLimit.execute = jest.fn().mockResolvedValue(Result.ok())
+
+    domainEventPublisher = {} as jest.Mocked<DomainEventPublisherInterface>
+    domainEventPublisher.publish = jest.fn().mockResolvedValue(undefined)
 
     sendEventToClient = {} as jest.Mocked<SendEventToClient>
     sendEventToClient.execute = jest.fn().mockReturnValue(Result.ok())
@@ -63,23 +73,33 @@ describe('SaveItems', () => {
 
     itemRepository = {} as jest.Mocked<ItemRepositoryInterface>
     itemRepository.findByUuid = jest.fn().mockResolvedValue(null)
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([])
+    itemRepository.runInTransaction = jest
+      .fn()
+      .mockImplementation(async (fn: (repository: ItemRepositoryInterface) => Promise<unknown>) => fn(itemRepository))
+    itemRepository.withSavepoint = jest
+      .fn()
+      .mockImplementation(async (_name: string, fn: () => Promise<unknown>) => fn())
 
     timer = {} as jest.Mocked<TimerInterface>
     timer.getTimestampInMicroseconds = jest.fn().mockReturnValue(123)
 
-    savedItem = Item.create({
-      duplicateOf: null,
-      itemsKeyId: 'items-key-id',
-      content: 'content',
-      contentType: ContentType.create(ContentType.TYPES.Note).getValue(),
-      encItemKey: 'enc-item-key',
-      authHash: 'auth-hash',
-      userUuid: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
-      deleted: false,
-      updatedWithSession: null,
-      dates: Dates.create(new Date(123), new Date(123)).getValue(),
-      timestamps: Timestamps.create(123, 123).getValue(),
-    }).getValue()
+    savedItem = Item.create(
+      {
+        duplicateOf: null,
+        itemsKeyId: 'items-key-id',
+        content: 'content',
+        contentType: ContentType.create(ContentType.TYPES.Note).getValue(),
+        encItemKey: 'enc-item-key',
+        authHash: 'auth-hash',
+        userUuid: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
+        deleted: false,
+        updatedWithSession: null,
+        dates: Dates.create(new Date(123), new Date(123)).getValue(),
+        timestamps: Timestamps.create(123, 123).getValue(),
+      },
+      new UniqueEntityId('00000000-0000-0000-0000-000000000000'),
+    ).getValue()
 
     saveNewItem = {} as jest.Mocked<SaveNewItem>
     saveNewItem.execute = jest.fn().mockReturnValue(Result.ok(savedItem))
@@ -126,12 +146,64 @@ describe('SaveItems', () => {
 
     expect(result.isFailed()).toBeFalsy()
     expect(result.getValue().syncToken).toEqual('MjowLjAwMDEyNA==')
-    expect(saveNewItem.execute).toHaveBeenCalledWith({
-      itemHash: itemHash1,
-      userUuid: 'user-uuid',
-      sessionUuid: 'session-uuid',
-    })
+    expect(saveNewItem.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itemHash: itemHash1,
+        userUuid: 'user-uuid',
+        sessionUuid: 'session-uuid',
+      }),
+    )
     expect(sendEventToClient.execute).toHaveBeenCalled()
+  })
+
+  it('should look up existing items once, commit the batch, and publish events afterwards', async () => {
+    const order: string[] = []
+    const event = {} as DomainEventInterface
+
+    itemRepository.runInTransaction = jest
+      .fn()
+      .mockImplementation(async (fn: (repository: ItemRepositoryInterface) => Promise<unknown>) => {
+        order.push('transaction-started')
+        const result = await fn(itemRepository)
+        order.push('transaction-committed')
+
+        return result
+      })
+
+    saveNewItem.execute = jest.fn().mockImplementation(async (dto: SaveNewItemDTO) => {
+      await dto.eventPublisher?.publish(event)
+
+      return Result.ok(savedItem)
+    })
+
+    domainEventPublisher.publish = jest.fn().mockImplementation(async () => {
+      order.push('event-published')
+    })
+
+    const useCase = createUseCase()
+    const result = await useCase.execute({
+      itemHashes: [
+        itemHash1,
+        ItemHash.create({ ...itemHash1.props, uuid: '00000000-0000-0000-0000-000000000002' }).getValue(),
+      ],
+      userUuid: 'user-uuid',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(itemRepository.findByUuids).toHaveBeenCalledTimes(1)
+    expect(itemRepository.runInTransaction).toHaveBeenCalledTimes(1)
+    expect(order).toEqual([
+      'transaction-started',
+      'transaction-committed',
+      'event-published',
+      'event-published',
+    ])
   })
 
   it('should mark items as conflicts if saving new item fails', async () => {
@@ -250,7 +322,7 @@ describe('SaveItems', () => {
   it('should update existing items', async () => {
     const useCase = createUseCase()
 
-    itemRepository.findByUuid = jest.fn().mockResolvedValue(savedItem)
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
 
     const result = await useCase.execute({
       itemHashes: [itemHash1],
@@ -264,39 +336,44 @@ describe('SaveItems', () => {
     })
 
     expect(result.isFailed()).toBeFalsy()
-    expect(updateExistingItem.execute).toHaveBeenCalledWith({
-      isFreeUser: false,
-      itemHash: itemHash1,
-      existingItem: savedItem,
-      sessionUuid: 'session-uuid',
-      performingUserUuid: '00000000-0000-0000-0000-000000000000',
-    })
+    expect(updateExistingItem.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isFreeUser: false,
+        itemHash: itemHash1,
+        existingItem: savedItem,
+        sessionUuid: 'session-uuid',
+        performingUserUuid: '00000000-0000-0000-0000-000000000000',
+      }),
+    )
     expect(sendEventToClient.execute).toHaveBeenCalled()
     expect(sendEventToClients.execute).not.toHaveBeenCalled()
   })
 
   it('should update existing shared vault items', async () => {
-    savedItem = Item.create({
-      duplicateOf: null,
-      itemsKeyId: 'items-key-id',
-      content: 'content',
-      contentType: ContentType.create(ContentType.TYPES.Note).getValue(),
-      encItemKey: 'enc-item-key',
-      authHash: 'auth-hash',
-      userUuid: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
-      deleted: false,
-      updatedWithSession: null,
-      sharedVaultAssociation: SharedVaultAssociation.create({
-        sharedVaultUuid: Uuid.create('00000000-0000-0000-0000-000000000001').getValue(),
-        lastEditedBy: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
-      }).getValue(),
-      dates: Dates.create(new Date(123), new Date(123)).getValue(),
-      timestamps: Timestamps.create(123, 123).getValue(),
-    }).getValue()
+    savedItem = Item.create(
+      {
+        duplicateOf: null,
+        itemsKeyId: 'items-key-id',
+        content: 'content',
+        contentType: ContentType.create(ContentType.TYPES.Note).getValue(),
+        encItemKey: 'enc-item-key',
+        authHash: 'auth-hash',
+        userUuid: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
+        deleted: false,
+        updatedWithSession: null,
+        sharedVaultAssociation: SharedVaultAssociation.create({
+          sharedVaultUuid: Uuid.create('00000000-0000-0000-0000-000000000001').getValue(),
+          lastEditedBy: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
+        }).getValue(),
+        dates: Dates.create(new Date(123), new Date(123)).getValue(),
+        timestamps: Timestamps.create(123, 123).getValue(),
+      },
+      new UniqueEntityId('00000000-0000-0000-0000-000000000000'),
+    ).getValue()
 
     const useCase = createUseCase()
 
-    itemRepository.findByUuid = jest.fn().mockResolvedValue(savedItem)
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
     updateExistingItem.execute = jest.fn().mockResolvedValue(Result.ok(savedItem))
 
     const result = await useCase.execute({
@@ -311,13 +388,15 @@ describe('SaveItems', () => {
     })
 
     expect(result.isFailed()).toBeFalsy()
-    expect(updateExistingItem.execute).toHaveBeenCalledWith({
-      isFreeUser: false,
-      itemHash: itemHash1,
-      existingItem: savedItem,
-      sessionUuid: 'session-uuid',
-      performingUserUuid: '00000000-0000-0000-0000-000000000000',
-    })
+    expect(updateExistingItem.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isFreeUser: false,
+        itemHash: itemHash1,
+        existingItem: savedItem,
+        sessionUuid: 'session-uuid',
+        performingUserUuid: '00000000-0000-0000-0000-000000000000',
+      }),
+    )
     expect(sendEventToClient.execute).toHaveBeenCalled()
     expect(sendEventToClients.execute).toHaveBeenCalled()
   })
@@ -325,7 +404,7 @@ describe('SaveItems', () => {
   it('should mark items as conflicts if updating existing item fails', async () => {
     const useCase = createUseCase()
 
-    itemRepository.findByUuid = jest.fn().mockResolvedValue(savedItem)
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
     updateExistingItem.execute = jest.fn().mockResolvedValue(Result.fail('error'))
 
     const result = await useCase.execute({
@@ -351,7 +430,7 @@ describe('SaveItems', () => {
   it('should mark items as conflict if the item uuid is invalid', async () => {
     const useCase = createUseCase()
 
-    itemRepository.findByUuid = jest.fn().mockResolvedValue(savedItem)
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
     updateExistingItem.execute = jest.fn().mockResolvedValue(Result.fail('error'))
 
     const result = await useCase.execute({

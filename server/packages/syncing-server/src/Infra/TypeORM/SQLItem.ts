@@ -8,6 +8,7 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm'
   'createdAtTimestamp',
 ])
 @Index('user_uuid_and_deleted', ['userUuid', 'deleted'])
+@Index('index_items_on_shared_vault_uuid_and_updated_at_timestamp', ['sharedVaultUuid', 'updatedAtTimestamp'])
 export class SQLItem {
   @PrimaryGeneratedColumn('uuid')
   declare uuid: string

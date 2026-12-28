@@ -15,6 +15,9 @@ export interface ItemRepositoryInterface {
   findItemsForComputingIntegrityPayloads(userUuid: string): Promise<ExtendedIntegrityPayload[]>
   findByUuidAndUserUuid(uuid: string, userUuid: string): Promise<Item | null>
   findByUuid(uuid: Uuid): Promise<Item | null>
+  findByUuids(uuids: string[]): Promise<Item[]>
+  runInTransaction<T>(fn: (repository: ItemRepositoryInterface) => Promise<T>): Promise<T>
+  withSavepoint<T>(name: string, fn: () => Promise<T>): Promise<T>
   remove(item: Item): Promise<void>
   removeByUuid(uuid: Uuid): Promise<void>
   insert(item: Item): Promise<void>

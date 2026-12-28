@@ -1,4 +1,4 @@
-import { Repository, SelectQueryBuilder } from 'typeorm'
+import { QueryRunner, Repository, SelectQueryBuilder } from 'typeorm'
 import { MapperInterface, Uuid } from '@standardnotes/domain-core'
 import { Logger } from 'winston'
 
@@ -14,6 +14,7 @@ export class SQLItemRepository implements ItemRepositoryInterface {
     protected ormRepository: Repository<SQLItem>,
     protected mapper: MapperInterface<Item, SQLItem>,
     protected logger: Logger,
+    protected queryRunner?: QueryRunner,
   ) {}
 
   async deleteByUserUuidInSharedVaults(userUuid: Uuid, sharedVaultUuids: Uuid[]): Promise<void> {
@@ -106,14 +107,59 @@ export class SQLItemRepository implements ItemRepositoryInterface {
   }
 
   async findContentSizeForComputingTransferLimit(query: ItemQuery): Promise<ItemContentSizeDescriptor[]> {
-    const queryBuilder = this.createFindAllQueryBuilder(query)
-    queryBuilder.select('item.uuid', 'uuid')
-    queryBuilder.addSelect('item.content_size', 'contentSize')
+    let rows: Array<{ uuid: string; contentSize: number | null; updatedAt: number }>
 
-    const items = await queryBuilder.getRawMany()
+    if (query.includeSharedVaultUuids && query.includeSharedVaultUuids.length > 0) {
+      /**
+       * A single `user_uuid = ? OR shared_vault_uuid IN (...)` query cannot use
+       * an ordered index, so SQLite falls back to scanning the `deleted` index
+       * and sorting in a temp b-tree. Even `shared_vault_uuid IN (...)` alone
+       * loses the ordered index as soon as there is more than one vault.
+       *
+       * Query each branch separately so every query is a simple equality
+       * lookup on an index that already provides the requested order, then
+       * merge the already-sorted branches in memory.
+       */
+      const userQuery: ItemQuery = {
+        ...query,
+        includeSharedVaultUuids: undefined,
+        exclusiveSharedVaultUuids: undefined,
+      }
+      const sharedQueries = query.includeSharedVaultUuids.map((sharedVaultUuid) => {
+        const sharedQuery: ItemQuery = {
+          ...query,
+          userUuid: undefined,
+          includeSharedVaultUuids: undefined,
+          exclusiveSharedVaultUuids: [sharedVaultUuid],
+        }
+
+        return this.findContentSizeRows(sharedQuery)
+      })
+
+      const [userRows, ...sharedRowsByVault] = await Promise.all([
+        this.findContentSizeRows(userQuery),
+        ...sharedQueries,
+      ])
+
+      const seen = new Set<string>()
+      const merged: Array<{ uuid: string; contentSize: number | null; updatedAt: number }> = []
+      for (const rowsForQuery of [userRows, ...sharedRowsByVault]) {
+        for (const row of rowsForQuery) {
+          if (seen.has(row.uuid)) {
+            continue
+          }
+          seen.add(row.uuid)
+          merged.push(row)
+        }
+      }
+      merged.sort((a, b) => a.updatedAt - b.updatedAt)
+      rows = query.limit === undefined ? merged : merged.slice(0, query.limit)
+    } else {
+      rows = await this.findContentSizeRows(query)
+    }
 
     const itemContentSizeDescriptors: ItemContentSizeDescriptor[] = []
-    for (const item of items) {
+    for (const item of rows) {
       const ItemContentSizeDescriptorOrError = ItemContentSizeDescriptor.create(item.uuid, item.contentSize)
       if (ItemContentSizeDescriptorOrError.isFailed()) {
         this.logger.error(
@@ -127,6 +173,27 @@ export class SQLItemRepository implements ItemRepositoryInterface {
     }
 
     return itemContentSizeDescriptors
+  }
+
+  private async findContentSizeRows(
+    query: ItemQuery,
+  ): Promise<Array<{ uuid: string; contentSize: number | null; updatedAt: number }>> {
+    const queryBuilder = this.createFindAllQueryBuilder(query)
+    queryBuilder.select('item.uuid', 'uuid')
+    queryBuilder.addSelect('item.content_size', 'contentSize')
+    queryBuilder.addSelect('item.updated_at_timestamp', 'updatedAt')
+
+    const rows = await queryBuilder.getRawMany<{
+      uuid: string
+      contentSize: number | string | null
+      updatedAt: number | string
+    }>()
+
+    return rows.map((row) => ({
+      uuid: row.uuid,
+      contentSize: row.contentSize === null ? null : Number(row.contentSize),
+      updatedAt: Number(row.updatedAt),
+    }))
   }
 
   async findByUuid(uuid: Uuid): Promise<Item | null> {
@@ -176,6 +243,86 @@ export class SQLItemRepository implements ItemRepositoryInterface {
     const items = await queryBuilder.getRawMany()
 
     return items.sort((itemA, itemB) => itemB.updated_at_timestamp - itemA.updated_at_timestamp)
+  }
+
+  async findByUuids(uuids: string[]): Promise<Item[]> {
+    if (uuids.length === 0) {
+      return []
+    }
+
+    /**
+     * Keep the number of bound parameters below SQLite's historical limit
+     * (999), so a large sync payload cannot fail because of one big IN list.
+     */
+    const chunkSize = 500
+    const items: Item[] = []
+    for (let index = 0; index < uuids.length; index += chunkSize) {
+      const chunk = uuids.slice(index, index + chunkSize)
+
+      const persistence = await this.ormRepository
+        .createQueryBuilder('item')
+        .where('item.uuid IN (:...uuids)', { uuids: chunk })
+        .getMany()
+
+      for (const persistenceItem of persistence) {
+        try {
+          items.push(this.mapper.toDomain(persistenceItem))
+        } catch (error) {
+          this.logger.error(
+            `Failed to map item ${persistenceItem.uuid} for user ${persistenceItem.userUuid} by uuids: ${
+              (error as Error).message
+            }`,
+          )
+        }
+      }
+    }
+
+    return items
+  }
+
+  async runInTransaction<T>(fn: (repository: ItemRepositoryInterface) => Promise<T>): Promise<T> {
+    const queryRunner = this.ormRepository.manager.connection.createQueryRunner()
+
+    await queryRunner.connect()
+    await queryRunner.startTransaction()
+
+    try {
+      const transactionalRepository = new SQLItemRepository(
+        queryRunner.manager.getRepository(SQLItem),
+        this.mapper,
+        this.logger,
+        queryRunner,
+      )
+      const result = await fn(transactionalRepository)
+      await queryRunner.commitTransaction()
+
+      return result
+    } catch (error) {
+      await queryRunner.rollbackTransaction()
+      throw error
+    } finally {
+      await queryRunner.release()
+    }
+  }
+
+  async withSavepoint<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    if (!this.queryRunner) {
+      return fn()
+    }
+
+    const savepoint = name.replace(/[^a-zA-Z0-9_]/g, '_')
+    await this.queryRunner.query(`SAVEPOINT ${savepoint}`)
+
+    try {
+      const result = await fn()
+      await this.queryRunner.query(`RELEASE SAVEPOINT ${savepoint}`)
+
+      return result
+    } catch (error) {
+      await this.queryRunner.query(`ROLLBACK TO SAVEPOINT ${savepoint}`)
+      await this.queryRunner.query(`RELEASE SAVEPOINT ${savepoint}`)
+      throw error
+    }
   }
 
   async findByUuidAndUserUuid(uuid: string, userUuid: string): Promise<Item | null> {

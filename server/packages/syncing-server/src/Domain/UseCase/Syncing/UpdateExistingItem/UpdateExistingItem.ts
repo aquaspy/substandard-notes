@@ -42,6 +42,8 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
   ) {}
 
   async execute(dto: UpdateExistingItemDTO): Promise<Result<Item>> {
+    const itemRepository = dto.itemRepository ?? this.itemRepository
+    const eventPublisher = dto.eventPublisher ?? this.domainEventPublisher
     const userUuidOrError = Uuid.create(dto.performingUserUuid)
     if (userUuidOrError.isFailed()) {
       return Result.fail(`User uuid is invalid: ${userUuidOrError.getError()}`)
@@ -128,7 +130,7 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
     }
     dto.existingItem.props.timestamps = timestampsOrError.getValue()
 
-    dto.existingItem.props.contentSize = Buffer.byteLength(JSON.stringify(dto.existingItem))
+    dto.existingItem.props.contentSize = dto.existingItem.calculateContentSize()
 
     if (dto.itemHash.representsASharedVaultItem()) {
       const sharedVaultAssociationOrError = SharedVaultAssociation.create({
@@ -174,7 +176,7 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
       wasMarkedAsDeleted = true
     }
 
-    await this.itemRepository.update(dto.existingItem)
+    await itemRepository.update(dto.existingItem)
 
     await this.metricsStore.storeMetric(
       Metric.create({ name: Metric.NAMES.ItemUpdated, timestamp: this.timer.getTimestampInMicroseconds() }).getValue(),
@@ -197,7 +199,7 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
         dto.existingItem.props.contentType.value !== null &&
         [ContentType.TYPES.Note, ContentType.TYPES.File].includes(dto.existingItem.props.contentType.value)
       ) {
-        await this.domainEventPublisher.publish(
+        await eventPublisher.publish(
           this.domainEventFactory.createItemRevisionCreationRequested({
             itemUuid: dto.existingItem.id.toString(),
             userUuid: dto.existingItem.props.userUuid.value,
@@ -207,7 +209,7 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
     }
 
     if (wasMarkedAsDuplicate) {
-      await this.domainEventPublisher.publish(
+      await eventPublisher.publish(
         this.domainEventFactory.createDuplicateItemSyncedEvent({
           itemUuid: dto.existingItem.id.toString(),
           userUuid: dto.existingItem.props.userUuid.value,
@@ -216,7 +218,7 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
     }
 
     if (wasMarkedAsDeleted) {
-      await this.domainEventPublisher.publish(
+      await eventPublisher.publish(
         this.domainEventFactory.createItemDeletedEvent({
           itemUuid: dto.existingItem.id.toString(),
           userUuid: dto.existingItem.props.userUuid.value,
@@ -260,6 +262,8 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
     sharedVaultOperation: SharedVaultOperationOnItem | null,
     dto: UpdateExistingItemDTO,
   ): Promise<Result<void>> {
+    const eventPublisher = dto.eventPublisher ?? this.domainEventPublisher
+
     if (
       sharedVaultOperation &&
       sharedVaultOperation.props.type === SharedVaultOperationOnItem.TYPES.RemoveFromSharedVault
@@ -291,7 +295,7 @@ export class UpdateExistingItem implements UseCaseInterface<Item> {
         return Result.fail(result.getError())
       }
 
-      await this.domainEventPublisher.publish(
+      await eventPublisher.publish(
         this.domainEventFactory.createItemRemovedFromSharedVaultEvent({
           sharedVaultUuid: sharedVaultOperation.props.sharedVaultUuid.value,
           itemUuid: dto.existingItem.uuid.value,

@@ -54,7 +54,7 @@ export class GetItems implements UseCaseInterface<GetItemsResult> {
       deleted: lastSyncTime ? undefined : false,
       sortBy: 'updated_at_timestamp',
       sortOrder: 'ASC',
-      limit: upperBoundLimit,
+      limit: upperBoundLimit + 1,
       includeSharedVaultUuids: !dto.sharedVaultUuids ? userSharedVaultUuids : undefined,
       exclusiveSharedVaultUuids,
     }
@@ -74,9 +74,15 @@ export class GetItems implements UseCaseInterface<GetItemsResult> {
       })
     }
 
+    const itemsOverLimit = items.length > upperBoundLimit
+    if (itemsOverLimit) {
+      items = items.slice(0, upperBoundLimit)
+    }
+
     let cursorToken = undefined
-    const thereAreStillMoreItemsToFetch = await this.stillMoreItemsToFetch(itemQuery, upperBoundLimit)
-    if (transferLimitBreachedBeforeEndOfItems || thereAreStillMoreItemsToFetch) {
+    const thereAreStillMoreItemsToFetch =
+      itemContentSizeDescriptors.length > upperBoundLimit || itemsOverLimit
+    if (items.length > 0 && (transferLimitBreachedBeforeEndOfItems || thereAreStillMoreItemsToFetch)) {
       const lastSyncTime = items[items.length - 1].props.timestamps.updatedAt / Time.MicrosecondsInASecond
       cursorToken = Buffer.from(`${this.SYNC_TOKEN_VERSION}:${lastSyncTime}`, 'utf-8').toString('base64')
     }
@@ -86,12 +92,6 @@ export class GetItems implements UseCaseInterface<GetItemsResult> {
       cursorToken,
       lastSyncTime,
     })
-  }
-
-  private async stillMoreItemsToFetch(itemQuery: ItemQuery, upperBoundLimit: number): Promise<boolean> {
-    const totalItemsCount = await this.itemRepository.countAll(itemQuery)
-
-    return totalItemsCount > upperBoundLimit
   }
 
   private getLastSyncTime(dto: GetItemsDTO): Result<number | null> {

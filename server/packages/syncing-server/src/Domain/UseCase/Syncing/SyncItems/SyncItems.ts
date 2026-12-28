@@ -64,38 +64,48 @@ export class SyncItems implements UseCaseInterface<SyncItemsResponse> {
         retrievedItems = await this.frontLoadHighLoadingPriorityItemsToTop(dto.userUuid, retrievedItems)
       }
 
-      const sharedVaultsOrError = await this.getSharedVaultsUseCase.execute({
-        userUuid: dto.userUuid,
-        includeDesignatedSurvivors: false,
-        lastSyncTime: getItemsResult.lastSyncTime ?? undefined,
-      })
+      const lastSyncTime = getItemsResult.lastSyncTime ?? undefined
+
+      /**
+       * These four reads are independent. They used to run one after another,
+       * adding their latencies to every sync response.
+       */
+      const [sharedVaultsOrError, sharedVaultInvitesOrError, messagesOrError, notificationsOrError] =
+        await Promise.all([
+          this.getSharedVaultsUseCase.execute({
+            userUuid: dto.userUuid,
+            includeDesignatedSurvivors: false,
+            lastSyncTime,
+          }),
+          this.getSharedVaultInvitesSentToUserUseCase.execute({
+            userUuid: dto.userUuid,
+            lastSyncTime,
+          }),
+          this.getMessagesSentToUser.execute({
+            recipientUuid: dto.userUuid,
+            lastSyncTime,
+          }),
+          this.getUserNotifications.execute({
+            userUuid: dto.userUuid,
+            lastSyncTime,
+          }),
+        ])
+
       if (sharedVaultsOrError.isFailed()) {
         return Result.fail(sharedVaultsOrError.getError())
       }
       const sharedVaultsResult = sharedVaultsOrError.getValue()
 
-      const sharedVaultInvitesOrError = await this.getSharedVaultInvitesSentToUserUseCase.execute({
-        userUuid: dto.userUuid,
-        lastSyncTime: getItemsResult.lastSyncTime ?? undefined,
-      })
       if (sharedVaultInvitesOrError.isFailed()) {
         return Result.fail(sharedVaultInvitesOrError.getError())
       }
       const sharedVaultInvites = sharedVaultInvitesOrError.getValue()
 
-      const messagesOrError = await this.getMessagesSentToUser.execute({
-        recipientUuid: dto.userUuid,
-        lastSyncTime: getItemsResult.lastSyncTime ?? undefined,
-      })
       if (messagesOrError.isFailed()) {
         return Result.fail(messagesOrError.getError())
       }
       const messages = messagesOrError.getValue()
 
-      const notificationsOrError = await this.getUserNotifications.execute({
-        userUuid: dto.userUuid,
-        lastSyncTime: getItemsResult.lastSyncTime ?? undefined,
-      })
       if (notificationsOrError.isFailed()) {
         return Result.fail(notificationsOrError.getError())
       }

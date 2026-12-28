@@ -80,7 +80,7 @@ describe('GetItems', () => {
   })
 
   it('should return cursor token if there are more items to fetch', async () => {
-    itemRepository.countAll = jest.fn().mockResolvedValue(101)
+    itemRepository.findAll = jest.fn().mockResolvedValue(Array.from({ length: 101 }, () => item))
 
     const useCase = createUseCase()
 
@@ -92,11 +92,9 @@ describe('GetItems', () => {
     })
 
     expect(result.isFailed()).toBeFalsy()
-    expect(result.getValue()).toEqual({
-      items: [item],
-      cursorToken: 'MjowLjAwMDEyMw==',
-      lastSyncTime: null,
-    })
+    expect(result.getValue().items).toHaveLength(100)
+    expect(result.getValue().cursorToken).toEqual('MjowLjAwMDEyMw==')
+    expect(result.getValue().lastSyncTime).toBeNull()
   })
 
   it('should return items based on the cursort token passed', async () => {

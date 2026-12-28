@@ -3,6 +3,7 @@ import { Result, UseCaseInterface, Uuid } from '@standardnotes/domain-core'
 import { SaveItemsResult } from './SaveItemsResult'
 import { SaveItemsDTO } from './SaveItemsDTO'
 import { Item } from '../../../Item/Item'
+import { ItemHash } from '../../../Item/ItemHash'
 import { ItemConflict } from '../../../Item/ItemConflict'
 import { ConflictType } from '@standardnotes/responses'
 import { Time, TimerInterface } from '@standardnotes/time'
@@ -15,6 +16,22 @@ import { SendEventToClient } from '../SendEventToClient/SendEventToClient'
 import { DomainEventFactoryInterface } from '../../../Event/DomainEventFactoryInterface'
 import { SendEventToClients } from '../SendEventToClients/SendEventToClients'
 import { CheckForContentLimit } from '../CheckForContentLimit/CheckForContentLimit'
+import { DomainEventInterface, DomainEventPublisherInterface } from '@standardnotes/domain-events'
+
+class BufferedDomainEventPublisher implements DomainEventPublisherInterface {
+  private events: DomainEventInterface[] = []
+
+  async publish(event: DomainEventInterface): Promise<void> {
+    this.events.push(event)
+  }
+
+  drain(): DomainEventInterface[] {
+    const events = this.events
+    this.events = []
+
+    return events
+  }
+}
 
 export class SaveItems implements UseCaseInterface<SaveItemsResult> {
   private readonly SYNC_TOKEN_VERSION = 2
@@ -28,6 +45,7 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
     private sendEventToClient: SendEventToClient,
     private sendEventToClients: SendEventToClients,
     private domainEventFactory: DomainEventFactoryInterface,
+    private domainEventPublisher: DomainEventPublisherInterface,
     private checkForContentLimit: CheckForContentLimit,
     private logger: Logger,
   ) {}
@@ -52,6 +70,7 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
 
     const lastUpdatedTimestamp = this.timer.getTimestampInMicroseconds()
 
+    const itemsToSave: Array<{ itemHash: ItemHash; itemUuid: Uuid }> = []
     for (const itemHash of dto.itemHashes) {
       const itemUuidOrError = Uuid.create(itemHash.props.uuid)
       if (itemUuidOrError.isFailed()) {
@@ -62,71 +81,86 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
 
         continue
       }
-      const itemUuid = itemUuidOrError.getValue()
 
-      const existingItem = await this.itemRepository.findByUuid(itemUuid)
+      itemsToSave.push({ itemHash, itemUuid: itemUuidOrError.getValue() })
+    }
 
-      if (dto.readOnlyAccess) {
-        conflicts.push({
-          unsavedItem: itemHash,
-          serverItem: existingItem ?? undefined,
-          type: ConflictType.ReadOnlyError,
-        })
+    /**
+     * Fetch all existing items in one query instead of one SELECT per item.
+     * The map is kept up to date inside the loop so that a UUID repeated in
+     * the same batch behaves exactly as it did with a per-item lookup.
+     */
+    const existingItems = await this.itemRepository.findByUuids(itemsToSave.map(({ itemUuid }) => itemUuid.value))
+    const existingItemsByUuid = new Map<string, Item>()
+    for (const existingItem of existingItems) {
+      existingItemsByUuid.set(existingItem.id.toString(), existingItem)
+    }
 
-        continue
-      }
+    /**
+     * Domain events must only be published after the SQLite transaction has
+     * committed. Revision handlers run on the revisions connection and would
+     * not see an item that is still uncommitted.
+     */
+    const eventsToPublish: DomainEventInterface[] = []
 
-      const processingResult = await this.itemSaveValidator.validate({
-        userUuid: dto.userUuid,
-        apiVersion: dto.apiVersion,
-        itemHash,
-        existingItem,
-        snjsVersion: dto.snjsVersion,
-      })
-      if (!processingResult.passed) {
-        if (processingResult.conflict) {
-          conflicts.push(processingResult.conflict)
-        }
-        if (processingResult.skipped) {
-          savedItems.push(processingResult.skipped)
-        }
+    /**
+     * One transaction for the whole batch. Each item still gets its own
+     * savepoint so a failing item is rolled back without discarding the
+     * items that were already saved, preserving partial-success semantics.
+     */
+    await this.itemRepository.runInTransaction(async (transactionalItemRepository) => {
+      for (const [index, { itemHash, itemUuid }] of itemsToSave.entries()) {
+        const existingItem = existingItemsByUuid.get(itemUuid.value) ?? null
 
-        continue
-      }
-
-      if (existingItem) {
-        const udpatedItemOrError = await this.updateExistingItem.execute({
-          existingItem,
-          itemHash,
-          sessionUuid: dto.sessionUuid,
-          performingUserUuid: dto.userUuid,
-          isFreeUser: dto.isFreeUser,
-        })
-        if (udpatedItemOrError.isFailed()) {
-          this.logger.error(
-            `[${dto.userUuid}] Updating item ${itemHash.props.uuid} failed. Error: ${udpatedItemOrError.getError()}`,
-          )
-
+        if (dto.readOnlyAccess) {
           conflicts.push({
             unsavedItem: itemHash,
-            type: ConflictType.UuidConflict,
+            serverItem: existingItem ?? undefined,
+            type: ConflictType.ReadOnlyError,
           })
 
           continue
         }
-        const updatedItem = udpatedItemOrError.getValue()
 
-        savedItems.push(updatedItem)
-      } else {
-        try {
-          const newItemOrError = await this.saveNewItem.execute({
-            userUuid: dto.userUuid,
-            itemHash,
-            sessionUuid: dto.sessionUuid,
-          })
-          if (newItemOrError.isFailed()) {
+        const processingResult = await this.itemSaveValidator.validate({
+          userUuid: dto.userUuid,
+          apiVersion: dto.apiVersion,
+          itemHash,
+          existingItem,
+          snjsVersion: dto.snjsVersion,
+        })
+        if (!processingResult.passed) {
+          if (processingResult.conflict) {
+            conflicts.push(processingResult.conflict)
+          }
+          if (processingResult.skipped) {
+            savedItems.push(processingResult.skipped)
+          }
+
+          continue
+        }
+
+        const bufferedEventPublisher = new BufferedDomainEventPublisher()
+
+        if (existingItem) {
+          let updatedItemOrError: Result<Item>
+          try {
+            updatedItemOrError = await transactionalItemRepository.withSavepoint(
+              `save_items_update_${index}`,
+              async () =>
+                this.updateExistingItem.execute({
+                  existingItem,
+                  itemHash,
+                  sessionUuid: dto.sessionUuid,
+                  performingUserUuid: dto.userUuid,
+                  isFreeUser: dto.isFreeUser,
+                  itemRepository: transactionalItemRepository,
+                  eventPublisher: bufferedEventPublisher,
+                }),
+            )
+          } catch (error) {
             this.logger.error(
-              `[${dto.userUuid}] Saving item ${itemHash.props.uuid} failed. Error: ${newItemOrError.getError()}`,
+              `[${dto.userUuid}] Updating item ${itemHash.props.uuid} failed. Error: ${(error as Error).message}`,
             )
 
             conflicts.push({
@@ -136,21 +170,83 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
 
             continue
           }
-          const newItem = newItemOrError.getValue()
 
-          savedItems.push(newItem)
-        } catch (error) {
-          this.logger.error(
-            `[${dto.userUuid}] Saving item ${itemHash.props.uuid} failed. Error: ${(error as Error).message}`,
-          )
+          if (updatedItemOrError.isFailed()) {
+            this.logger.error(
+              `[${dto.userUuid}] Updating item ${itemHash.props.uuid} failed. Error: ${updatedItemOrError.getError()}`,
+            )
 
-          conflicts.push({
-            unsavedItem: itemHash,
-            type: ConflictType.UuidConflict,
-          })
+            conflicts.push({
+              unsavedItem: itemHash,
+              type: ConflictType.UuidConflict,
+            })
 
-          continue
+            /**
+             * The update use case only publishes events after writing the
+             * item, so events buffered before a later failure still belong
+             * to an item that was persisted.
+             */
+            eventsToPublish.push(...bufferedEventPublisher.drain())
+
+            continue
+          }
+
+          const updatedItem = updatedItemOrError.getValue()
+
+          savedItems.push(updatedItem)
+          existingItemsByUuid.set(itemUuid.value, updatedItem)
+          eventsToPublish.push(...bufferedEventPublisher.drain())
+        } else {
+          try {
+            const newItemOrError = await transactionalItemRepository.withSavepoint(
+              `save_items_insert_${index}`,
+              async () =>
+                this.saveNewItem.execute({
+                  userUuid: dto.userUuid,
+                  itemHash,
+                  sessionUuid: dto.sessionUuid,
+                  itemRepository: transactionalItemRepository,
+                  eventPublisher: bufferedEventPublisher,
+                }),
+            )
+            if (newItemOrError.isFailed()) {
+              this.logger.error(
+                `[${dto.userUuid}] Saving item ${itemHash.props.uuid} failed. Error: ${newItemOrError.getError()}`,
+              )
+
+              conflicts.push({
+                unsavedItem: itemHash,
+                type: ConflictType.UuidConflict,
+              })
+
+              continue
+            }
+            const newItem = newItemOrError.getValue()
+
+            savedItems.push(newItem)
+            existingItemsByUuid.set(itemUuid.value, newItem)
+            eventsToPublish.push(...bufferedEventPublisher.drain())
+          } catch (error) {
+            this.logger.error(
+              `[${dto.userUuid}] Saving item ${itemHash.props.uuid} failed. Error: ${(error as Error).message}`,
+            )
+
+            conflicts.push({
+              unsavedItem: itemHash,
+              type: ConflictType.UuidConflict,
+            })
+
+            continue
+          }
         }
+      }
+    })
+
+    for (const event of eventsToPublish) {
+      try {
+        await this.domainEventPublisher.publish(event)
+      } catch (error) {
+        this.logger.error(`[${dto.userUuid}] Publishing domain event failed. Error: ${(error as Error).message}`)
       }
     }
 

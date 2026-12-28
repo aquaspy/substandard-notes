@@ -30,6 +30,8 @@ export class SaveNewItem implements UseCaseInterface<Item> {
   ) {}
 
   async execute(dto: SaveNewItemDTO): Promise<Result<Item>> {
+    const itemRepository = dto.itemRepository ?? this.itemRepository
+    const eventPublisher = dto.eventPublisher ?? this.domainEventPublisher
     const uuidOrError = Uuid.create(dto.itemHash.props.uuid)
     if (uuidOrError.isFailed()) {
       return Result.fail(`Item uuid is invalid: ${uuidOrError.getError()}`)
@@ -110,7 +112,6 @@ export class SaveNewItem implements UseCaseInterface<Item> {
       return Result.fail(itemOrError.getError())
     }
     const newItem = itemOrError.getValue()
-    newItem.props.contentSize = Buffer.byteLength(JSON.stringify(newItem))
 
     if (dto.itemHash.representsASharedVaultItem()) {
       const sharedVaultAssociationOrError = SharedVaultAssociation.create({
@@ -137,7 +138,14 @@ export class SaveNewItem implements UseCaseInterface<Item> {
       newItem.props.keySystemAssociation = keySystemAssociationOrError.getValue()
     }
 
-    await this.itemRepository.insert(newItem)
+    /**
+     * Associations are attached after Item.create, so the size has to be
+     * recalculated with them in the aggregate. `calculateContentSize` is the
+     * single shared implementation used by the update path as well.
+     */
+    newItem.props.contentSize = newItem.calculateContentSize()
+
+    await itemRepository.insert(newItem)
 
     await this.metricsStore.storeUserBasedMetric(
       Metric.create({
@@ -153,7 +161,7 @@ export class SaveNewItem implements UseCaseInterface<Item> {
     )
 
     if (contentType.value !== null && [ContentType.TYPES.Note, ContentType.TYPES.File].includes(contentType.value)) {
-      await this.domainEventPublisher.publish(
+      await eventPublisher.publish(
         this.domainEventFactory.createItemRevisionCreationRequested({
           itemUuid: newItem.id.toString(),
           userUuid: newItem.props.userUuid.value,
@@ -162,7 +170,7 @@ export class SaveNewItem implements UseCaseInterface<Item> {
     }
 
     if (duplicateOf) {
-      await this.domainEventPublisher.publish(
+      await eventPublisher.publish(
         this.domainEventFactory.createDuplicateItemSyncedEvent({
           itemUuid: newItem.id.toString(),
           userUuid: newItem.props.userUuid.value,
