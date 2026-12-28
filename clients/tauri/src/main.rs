@@ -49,10 +49,14 @@ fn sanitize_file_name(raw: &str) -> Option<String> {
 }
 
 fn download_destination(url: &Url, current: &Path) -> Option<PathBuf> {
+    let downloads = dirs::download_dir()?;
+    download_destination_in(url, current, &downloads)
+}
+
+fn download_destination_in(url: &Url, current: &Path, downloads: &Path) -> Option<PathBuf> {
     if !security::may_download(url) {
         return None;
     }
-    let downloads = dirs::download_dir()?;
     // Prefer the engine's name: it carries `a.download` and Content-Disposition, so exports keep their name.
     let from_current = current
         .file_name()
@@ -227,16 +231,17 @@ mod tests {
 
     #[test]
     fn download_destination_prefers_the_engine_name_and_falls_back_to_the_url() {
+        let downloads = Path::new("/tmp/downloads");
         let url = Url::parse("https://notes.example.com/files/../../export.zip").unwrap();
-        let target = download_destination(&url, Path::new("/tmp/suggested.bin")).unwrap();
+        let target = download_destination_in(&url, Path::new("/tmp/suggested.bin"), downloads).unwrap();
         assert_eq!(target.file_name().and_then(|n| n.to_str()), Some("suggested.bin"));
-        assert_eq!(target.parent(), dirs::download_dir().as_deref());
+        assert_eq!(target.parent(), Some(downloads));
 
         let url = Url::parse("https://notes.example.com/files/../../export.zip").unwrap();
-        let target = download_destination(&url, Path::new("/")).unwrap();
+        let target = download_destination_in(&url, Path::new("/"), downloads).unwrap();
         assert_eq!(target.file_name().and_then(|n| n.to_str()), Some("export.zip"));
 
         let url = Url::parse("javascript:alert(1)").unwrap();
-        assert_eq!(download_destination(&url, Path::new("/tmp/suggested.bin")), None);
+        assert_eq!(download_destination_in(&url, Path::new("/tmp/suggested.bin"), downloads), None);
     }
 }
