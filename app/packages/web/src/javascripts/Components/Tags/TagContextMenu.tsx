@@ -22,7 +22,7 @@ type ContextMenuProps = {
   selectedTag: SNTag
 }
 
-const TagContextMenu = ({ navigationController, isEntitledToFolders, selectedTag }: ContextMenuProps) => {
+const TagContextMenu = ({ navigationController, selectedTag }: ContextMenuProps) => {
   const application = useApplication()
 
   const { contextMenuOpen, contextMenuClickLocation } = navigationController

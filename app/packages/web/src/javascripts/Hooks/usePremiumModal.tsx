@@ -4,7 +4,6 @@ import { FunctionComponent, createContext, useCallback, useContext, ReactNode, u
 import PremiumFeaturesModal from '@/Components/PremiumFeaturesModal/PremiumFeaturesModal'
 import ModalOverlay from '@/Components/Modal/ModalOverlay'
 import { classNames } from '@standardnotes/snjs'
-import { PremiumFeatureModalType } from '@/Components/PremiumFeaturesModal/PremiumFeatureModalType'
 
 type PremiumModalContextData = {
   activate: (featureName: string) => void

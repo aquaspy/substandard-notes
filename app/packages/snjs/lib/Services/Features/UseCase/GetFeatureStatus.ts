@@ -63,9 +63,7 @@ export class GetFeatureStatusUseCase {
     }
   }
 
-  private getNativeFeatureFeatureStatus(dto: {
-    featureId: NativeFeatureIdentifier | Uuid
-  }): FeatureStatus {
+  private getNativeFeatureFeatureStatus(dto: { featureId: NativeFeatureIdentifier | Uuid }): FeatureStatus {
     return SubstandardNotesEntitledNativeFeatures.has(dto.featureId.value)
       ? FeatureStatus.Entitled
       : FeatureStatus.NoUserSubscription

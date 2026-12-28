@@ -1,5 +1,5 @@
 import { FeaturesClientInterface, InternalEventHandlerInterface } from '@standardnotes/services'
-import { FeatureName, getFeatureNameLabel } from './FeatureName'
+import { FeatureName } from './FeatureName'
 import { PremiumFeatureModalType } from '@/Components/PremiumFeaturesModal/PremiumFeatureModalType'
 import { destroyAllObjectProperties } from '@/Utils'
 import {
@@ -7,9 +7,8 @@ import {
   NativeFeatureIdentifier,
   InternalEventBusInterface,
   InternalEventInterface,
-  RoleName,
 } from '@standardnotes/snjs'
-import { action, makeObservable, observable, runInAction, when } from 'mobx'
+import { action, makeObservable, observable, runInAction } from 'mobx'
 import { AbstractViewController } from './Abstract/AbstractViewController'
 import { CrossControllerEvent } from './CrossControllerEvent'
 
@@ -100,7 +99,7 @@ export class FeaturesController extends AbstractViewController implements Intern
     }
   }
 
-  public async showPremiumAlert(featureName?: FeatureName | string): Promise<void> {
+  public async showPremiumAlert(_featureName?: FeatureName | string): Promise<void> {
     // Substandard Notes has no paid plans: never show upgrade prompts.
     return
   }

@@ -1045,8 +1045,8 @@ class NoteView extends AbstractComponent<NoteViewProps, State> {
           )}
 
           {this.state.scrollToBottomAvailable && (
-          <NoteScrollToBottomController editor={this.state.scrollableEditor} moveCaret={canMoveCaret} />
-        )}
+            <NoteScrollToBottomController editor={this.state.scrollableEditor} moveCaret={canMoveCaret} />
+          )}
         </EditorContentWithSafeAreaPadding>
 
         <div id="editor-pane-component-stack">

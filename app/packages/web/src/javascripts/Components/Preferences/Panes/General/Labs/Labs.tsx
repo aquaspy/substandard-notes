@@ -15,7 +15,6 @@ import PreferencesSegment from '../../../PreferencesComponents/PreferencesSegmen
 import LabsFeature from './LabsFeature'
 import HorizontalSeparator from '@/Components/Shared/HorizontalSeparator'
 import { MutuallyExclusiveMediaQueryBreakpoints, useMediaQuery } from '@/Hooks/useMediaQuery'
-import { featureTrunkVaultsEnabled } from '@/FeatureTrunk'
 import { c } from 'ttag'
 
 type ExperimentalFeatureItem = {

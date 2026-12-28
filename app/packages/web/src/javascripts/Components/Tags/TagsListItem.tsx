@@ -214,7 +214,6 @@ export const TagsListItem: FunctionComponent<Props> = observer(
       [navigationController, onContextMenu, tag, type],
     )
 
-
     log(LoggingDomain.NavigationList, 'Rendering TagsListItem')
 
     const onDragStart: DragEventHandler<HTMLDivElement> = useCallback(

@@ -25,8 +25,6 @@ const Defaults: FunctionComponent<Props> = ({ application }) => {
 
   const restoreEditorPosition = usePreference(PrefKey.RestoreEditorPosition)
 
-  const addNoteToParentFolders = usePreference(PrefKey.NoteAddToParentFolders)
-
   const showScrollToBottomButton = usePreference(PrefKey.ShowScrollToBottomButton)
 
   const toggleSpellcheck = () => {

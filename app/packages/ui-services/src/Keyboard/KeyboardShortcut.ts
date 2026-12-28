@@ -19,12 +19,7 @@ export type PlatformedKeyboardShortcut = KeyboardShortcut & {
   platform: Platform
 }
 
-export type KeyboardShortcutCategory =
-  | 'General'
-  | 'Notes list'
-  | 'Current note'
-  | 'Formatting'
-  | 'Search'
+export type KeyboardShortcutCategory = 'General' | 'Notes list' | 'Current note' | 'Formatting' | 'Search'
 
 export interface KeyboardShortcutHelpItem extends Omit<PlatformedKeyboardShortcut, 'command'> {
   command?: KeyboardCommand

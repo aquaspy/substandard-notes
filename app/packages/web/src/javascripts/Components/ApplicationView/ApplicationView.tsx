@@ -8,7 +8,7 @@ import SessionsModal from '@/Components/SessionsModal/SessionsModal'
 import PreferencesViewWrapper from '@/Components/Preferences/PreferencesViewWrapper'
 import ChallengeModal from '@/Components/ChallengeModal/ChallengeModal'
 import NotesContextMenu from '@/Components/NotesContextMenu/NotesContextMenu'
-import { FunctionComponent, useCallback, useEffect, useMemo, useState, lazy, useRef } from 'react'
+import { FunctionComponent, useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import RevisionHistoryModal from '@/Components/RevisionHistoryModal/RevisionHistoryModal'
 import PremiumModalProvider from '@/Hooks/usePremiumModal'
 import ConfirmSignoutContainer from '@/Components/ConfirmSignoutModal/ConfirmSignoutModal'
@@ -161,10 +161,7 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
             }).catch(console.error)
           }
         }
-      } else if (
-        eventName === ApplicationEvent.SignedIn ||
-        eventName === ApplicationEvent.SignedOut
-      ) {
+      } else if (eventName === ApplicationEvent.SignedIn || eventName === ApplicationEvent.SignedOut) {
         sessionRejectedHostRef.current = undefined
       }
     })

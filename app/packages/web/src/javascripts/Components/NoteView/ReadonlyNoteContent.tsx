@@ -66,7 +66,6 @@ export const ReadonlyNoteContent = ({
     })
   }, [scrollPos, setScroller, shouldSyncScroll])
 
-
   return (
     <div className="flex h-full flex-grow flex-col overflow-hidden" ref={containerRef}>
       <div className={classNames('w-full px-4 pt-4 text-base font-bold')}>
@@ -82,18 +81,18 @@ export const ReadonlyNoteContent = ({
         />
       )}
       <div className="relative mt-3 min-h-0 flex-grow overflow-hidden">
-          {content.text.length ? (
-            <textarea
-              readOnly={true}
-              className="font-editor h-full w-full resize-none border-0 bg-default p-4 pt-0 text-editor text-text"
-              value={content.text}
-              onScroll={onScroll}
-            />
-          ) : (
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-passive-0">
-              {c('B4.Notes.EditingUI.Label').t`Empty note.`}
-            </div>
-          )}
+        {content.text.length ? (
+          <textarea
+            readOnly={true}
+            className="font-editor h-full w-full resize-none border-0 bg-default p-4 pt-0 text-editor text-text"
+            value={content.text}
+            onScroll={onScroll}
+          />
+        ) : (
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-passive-0">
+            {c('B4.Notes.EditingUI.Label').t`Empty note.`}
+          </div>
+        )}
       </div>
     </div>
   )
