@@ -427,6 +427,59 @@ describe('SaveItems', () => {
     ])
   })
 
+  it('should mark items as conflicts if updating an existing item throws', async () => {
+    const useCase = createUseCase()
+
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
+    updateExistingItem.execute = jest.fn().mockRejectedValue(new Error('error'))
+
+    const result = await useCase.execute({
+      itemHashes: [itemHash1],
+      userUuid: 'user-uuid',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(result.getValue().conflicts).toEqual([
+      {
+        unsavedItem: itemHash1,
+        type: 'uuid_conflict',
+      },
+    ])
+    expect(logger.error).toHaveBeenCalled()
+  })
+
+  it('should keep the saved items when publishing a domain event fails', async () => {
+    const useCase = createUseCase()
+
+    saveNewItem.execute = jest.fn().mockImplementation(async (dto: SaveNewItemDTO) => {
+      await dto.eventPublisher?.publish({} as DomainEventInterface)
+
+      return Result.ok(savedItem)
+    })
+    domainEventPublisher.publish = jest.fn().mockRejectedValue(new Error('publish failed'))
+
+    const result = await useCase.execute({
+      itemHashes: [itemHash1],
+      userUuid: 'user-uuid',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(result.getValue().savedItems).toEqual([savedItem])
+    expect(logger.error).toHaveBeenCalled()
+  })
+
   it('should mark items as conflict if the item uuid is invalid', async () => {
     const useCase = createUseCase()
 
