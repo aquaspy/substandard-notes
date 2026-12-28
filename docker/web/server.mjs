@@ -1,13 +1,23 @@
-import http from 'node:http'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
+import fsp from 'node:fs/promises'
+import http from 'node:http'
 import path from 'node:path'
+import { promisify } from 'node:util'
+import { fileURLToPath } from 'node:url'
+import zlib from 'node:zlib'
 
-const ROOT = process.env.WEB_ROOT || '/app/dist'
-const PORT = Number(process.env.PORT || 8080)
-const API_HOST = process.env.API_HOST || 'server'
-const API_PORT = Number(process.env.API_PORT || 3000)
-const MAX_BODY_BYTES = Number(process.env.MAX_BODY_BYTES || 50 * 1024 * 1024)
-const INDEX_FILE = path.join(ROOT, 'index.html')
+const brotliCompress = promisify(zlib.brotliCompress)
+const gzip = promisify(zlib.gzip)
+
+const DEFAULT_ROOT = '/app/dist'
+const DEFAULT_PORT = 8080
+const DEFAULT_API_HOST = 'server'
+const DEFAULT_API_PORT = 3000
+const DEFAULT_MAX_BODY_BYTES = 50 * 1024 * 1024
+const MIN_COMPRESS_BYTES = 1024
+const MAX_COMPRESS_BYTES = 8 * 1024 * 1024
+const COMPRESSION_CACHE_BYTES = 32 * 1024 * 1024
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -20,11 +30,22 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
 }
 
-fs.writeFileSync(
-  path.join(ROOT, 'config.js'),
-  [
+const COMPRESSIBLE_TYPES = new Set([
+  'text/css; charset=utf-8',
+  'text/html; charset=utf-8',
+  'text/javascript; charset=utf-8',
+  'text/plain; charset=utf-8',
+  'application/json; charset=utf-8',
+  'application/manifest+json',
+  'image/svg+xml',
+])
+
+export function runtimeConfigScript() {
+  return [
     "window.defaultSyncServer = window.location.origin + '/api'",
     "window.defaultFilesHost = window.location.origin + '/api'",
     'window.enabledUnfinishedFeatures = false',
@@ -33,8 +54,32 @@ fs.writeFileSync(
     "window.plansUrl = window.location.origin + '/api'",
     "window.dashboardUrl = window.location.origin + '/api'",
     '',
-  ].join('\n'),
-)
+  ].join('\n')
+}
+
+/**
+ * Selects a response encoding from an Accept-Encoding header.
+ * Brotli wins over gzip when both are acceptable.
+ */
+export function selectEncoding(header) {
+  if (!header) return 'identity'
+  let brotliQuality = 0
+  let gzipQuality = 0
+  for (const part of String(header).split(',')) {
+    const [rawName, ...params] = part.trim().split(';')
+    const name = rawName.trim().toLowerCase()
+    let quality = 1
+    for (const param of params) {
+      const match = param.trim().match(/^q=([0-9.]+)$/i)
+      if (match) quality = Number(match[1])
+    }
+    if (name === 'br') brotliQuality = quality
+    else if (name === 'gzip' || name === 'x-gzip') gzipQuality = quality
+  }
+  if (brotliQuality > 0) return 'br'
+  if (gzipQuality > 0) return 'gzip'
+  return 'identity'
+}
 
 function sendText(res, status, text) {
   if (res.headersSent) {
@@ -44,6 +89,7 @@ function sendText(res, status, text) {
   res.writeHead(status, {
     'content-type': 'text/plain; charset=utf-8',
     'content-length': Buffer.byteLength(text),
+    'cache-control': 'no-store',
   })
   res.end(text)
 }
@@ -54,76 +100,6 @@ function rewriteCookiePath(cookie) {
   })
 }
 
-function proxyApi(req, res, url) {
-  const contentLength = Number(req.headers['content-length'])
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    req.resume()
-    sendText(res, 413, 'Payload too large')
-    return
-  }
-
-  const targetPath = (url.pathname.slice('/api'.length) || '/') + url.search
-  const host = req.headers.host || `localhost:${PORT}`
-  const remoteAddress = req.socket.remoteAddress || ''
-  const existingForwardedFor = req.headers['x-forwarded-for']
-  const headers = {
-    ...req.headers,
-    host,
-    'x-real-ip': remoteAddress,
-    'x-forwarded-for': existingForwardedFor ? `${existingForwardedFor}, ${remoteAddress}` : remoteAddress,
-    'x-forwarded-host': req.headers['x-forwarded-host'] || host,
-    'x-forwarded-proto': req.headers['x-forwarded-proto'] || 'http',
-  }
-
-  const proxyReq = http.request(
-    {
-      host: API_HOST,
-      port: API_PORT,
-      method: req.method,
-      path: targetPath,
-      headers,
-    },
-    (proxyRes) => {
-      const responseHeaders = { ...proxyRes.headers }
-      if (Array.isArray(responseHeaders['set-cookie'])) {
-        responseHeaders['set-cookie'] = responseHeaders['set-cookie'].map(rewriteCookiePath)
-      }
-      res.writeHead(proxyRes.statusCode ?? 502, responseHeaders)
-      proxyRes.on('error', () => res.destroy())
-      proxyRes.pipe(res)
-    },
-  )
-
-  let receivedBytes = 0
-  let bodyRejected = false
-
-  req.on('data', (chunk) => {
-    if (bodyRejected) {
-      return
-    }
-    receivedBytes += chunk.length
-    if (receivedBytes > MAX_BODY_BYTES) {
-      bodyRejected = true
-      req.unpipe(proxyReq)
-      proxyReq.destroy()
-      sendText(res, 413, 'Payload too large')
-      req.resume()
-    }
-  })
-
-  req.on('aborted', () => proxyReq.destroy())
-
-  proxyReq.on('error', () => {
-    if (!bodyRejected) {
-      sendText(res, 502, 'Bad gateway')
-    }
-  })
-
-  if (!bodyRejected) {
-    req.pipe(proxyReq)
-  }
-}
-
 function statPath(filePath) {
   try {
     return fs.statSync(filePath)
@@ -132,101 +108,313 @@ function statPath(filePath) {
   }
 }
 
-function serveStatic(req, res, url) {
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    sendText(res, 405, 'Method not allowed')
-    return
+export function createServer(options = {}) {
+  const root = path.resolve(options.root ?? process.env.WEB_ROOT ?? DEFAULT_ROOT)
+  const port = Number(options.port ?? process.env.PORT ?? DEFAULT_PORT)
+  const apiHost = options.apiHost ?? process.env.API_HOST ?? DEFAULT_API_HOST
+  const apiPort = Number(options.apiPort ?? process.env.API_PORT ?? DEFAULT_API_PORT)
+  const maxBodyBytes = Number(options.maxBodyBytes ?? process.env.MAX_BODY_BYTES ?? DEFAULT_MAX_BODY_BYTES)
+  const log = options.log ?? console.log
+  const indexFile = path.join(root, 'index.html')
+
+  /**
+   * Per-file cache of content hashes and compressed representations.
+   * Entries are dropped when the file's size or mtime changes.
+   */
+  const metadataCache = new Map()
+  const compressionCache = new Map()
+  let compressionCacheBytes = 0
+
+  function writeRuntimeConfig() {
+    fs.mkdirSync(root, { recursive: true })
+    fs.writeFileSync(path.join(root, 'config.js'), runtimeConfigScript())
   }
 
-  let pathname
-  try {
-    pathname = decodeURIComponent(url.pathname)
-  } catch {
-    sendText(res, 400, 'Bad request')
-    return
+  function metadataFor(filePath, fileStat) {
+    const cached = metadataCache.get(filePath)
+    if (cached && cached.size === fileStat.size && cached.mtimeMs === fileStat.mtimeMs && cached.ctimeMs === fileStat.ctimeMs) {
+      return cached
+    }
+    const content = fs.readFileSync(filePath)
+    const metadata = {
+      size: fileStat.size,
+      mtimeMs: fileStat.mtimeMs,
+      ctimeMs: fileStat.ctimeMs,
+      hash: crypto.createHash('sha256').update(content).digest('hex'),
+    }
+    metadataCache.set(filePath, metadata)
+    return metadata
   }
 
-  let filePath = path.resolve(ROOT, `.${pathname}`)
-  if (filePath !== ROOT && !filePath.startsWith(`${ROOT}${path.sep}`)) {
-    sendText(res, 403, 'Forbidden')
-    return
+  function cacheKey(filePath, encoding, metadata) {
+    return `${filePath}:${encoding}:${metadata.hash}`
   }
 
-  let fileStat = statPath(filePath)
-  if (fileStat?.isDirectory()) {
-    filePath = path.join(filePath, 'index.html')
-    fileStat = statPath(filePath)
+  function readCompressionCache(key) {
+    const entry = compressionCache.get(key)
+    if (!entry) return undefined
+    compressionCache.delete(key)
+    compressionCache.set(key, entry)
+    return entry.buffer
   }
 
-  if (!fileStat) {
-    if (path.extname(pathname)) {
+  function writeCompressionCache(key, buffer) {
+    if (buffer.length > MAX_COMPRESS_BYTES) return
+    const existing = compressionCache.get(key)
+    if (existing) {
+      compressionCacheBytes -= existing.buffer.length
+      compressionCache.delete(key)
+    }
+    compressionCache.set(key, { buffer })
+    compressionCacheBytes += buffer.length
+    while (compressionCacheBytes > COMPRESSION_CACHE_BYTES && compressionCache.size > 1) {
+      const oldest = compressionCache.keys().next().value
+      const entry = compressionCache.get(oldest)
+      compressionCache.delete(oldest)
+      compressionCacheBytes -= entry.buffer.length
+    }
+  }
+
+  async function compressFile(filePath, encoding, metadata) {
+    const key = cacheKey(filePath, encoding, metadata)
+    const cached = readCompressionCache(key)
+    if (cached) return cached
+    const source = await fsp.readFile(filePath)
+    const compressed =
+      encoding === 'br'
+        ? await brotliCompress(source, {
+            params: {
+              [zlib.constants.BROTLI_PARAM_QUALITY]: 5,
+              [zlib.constants.BROTLI_PARAM_SIZE_HINT]: source.length,
+            },
+          })
+        : await gzip(source, { level: 6 })
+    writeCompressionCache(key, compressed)
+    return compressed
+  }
+
+  function representationEtag(metadata, encoding) {
+    return `"${metadata.hash.slice(0, 32)}-${encoding}"`
+  }
+
+  function isCompressible(contentType, fileStat) {
+    return COMPRESSIBLE_TYPES.has(contentType) && fileStat.size >= MIN_COMPRESS_BYTES && fileStat.size <= MAX_COMPRESS_BYTES
+  }
+
+  async function serveStatic(req, res, url) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      sendText(res, 405, 'Method not allowed')
+      return
+    }
+
+    let pathname
+    try {
+      pathname = decodeURIComponent(url.pathname)
+    } catch {
+      sendText(res, 400, 'Bad request')
+      return
+    }
+
+    let filePath = path.resolve(root, `.${pathname}`)
+    if (filePath !== root && !filePath.startsWith(`${root}${path.sep}`)) {
+      sendText(res, 403, 'Forbidden')
+      return
+    }
+
+    let fileStat = statPath(filePath)
+    if (fileStat?.isDirectory()) {
+      filePath = path.join(filePath, 'index.html')
+      fileStat = statPath(filePath)
+    }
+
+    if (!fileStat) {
+      if (path.extname(pathname)) {
+        sendText(res, 404, 'Not found')
+        return
+      }
+      filePath = indexFile
+      fileStat = statPath(filePath)
+    }
+
+    if (!fileStat?.isFile()) {
       sendText(res, 404, 'Not found')
       return
     }
-    filePath = INDEX_FILE
-    fileStat = statPath(filePath)
-  }
 
-  if (!fileStat?.isFile()) {
-    sendText(res, 404, 'Not found')
-    return
-  }
+    const contentType = MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream'
+    const metadata = metadataFor(filePath, fileStat)
+    const compressible = isCompressible(contentType, fileStat)
+    const encoding = compressible ? selectEncoding(req.headers['accept-encoding']) : 'identity'
+    const etag = representationEtag(metadata, encoding)
 
-  const headers = {
-    'content-type': MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
-    'content-length': fileStat.size,
-  }
-
-  if (req.method === 'HEAD') {
-    res.writeHead(200, headers)
-    res.end()
-    return
-  }
-
-  const stream = fs.createReadStream(filePath)
-  stream.on('error', () => {
-    if (!res.headersSent) {
-      sendText(res, 500, 'Internal server error')
-    } else {
-      res.destroy()
+    const headers = {
+      'content-type': contentType,
+      etag,
+      'last-modified': new Date(fileStat.mtimeMs).toUTCString(),
+      'cache-control': path.basename(filePath) === 'config.js' ? 'no-store' : 'no-cache',
     }
-  })
-  stream.once('open', () => {
+    if (compressible) headers.vary = 'Accept-Encoding'
+
+    const ifNoneMatch = req.headers['if-none-match']
+    if (ifNoneMatch && (ifNoneMatch === '*' || ifNoneMatch.split(',').some((value) => value.trim() === etag))) {
+      res.writeHead(304, headers)
+      res.end()
+      return
+    }
+
+    let body
+    if (encoding === 'identity') {
+      headers['content-length'] = fileStat.size
+      if (req.method === 'HEAD') {
+        res.writeHead(200, headers)
+        res.end()
+        return
+      }
+      const stream = fs.createReadStream(filePath)
+      stream.on('error', () => {
+        if (!res.headersSent) sendText(res, 500, 'Internal server error')
+        else res.destroy()
+      })
+      stream.once('open', () => {
+        res.writeHead(200, headers)
+        stream.pipe(res)
+      })
+      return
+    }
+
+    body = await compressFile(filePath, encoding, metadata)
+    headers['content-encoding'] = encoding
+    headers['content-length'] = body.length
+
+    if (req.method === 'HEAD') {
+      res.writeHead(200, headers)
+      res.end()
+      return
+    }
+
     res.writeHead(200, headers)
-    stream.pipe(res)
+    res.end(body)
+  }
+
+  function proxyApi(req, res, url) {
+    const contentLength = Number(req.headers['content-length'])
+    if (Number.isFinite(contentLength) && contentLength > maxBodyBytes) {
+      req.resume()
+      sendText(res, 413, 'Payload too large')
+      return
+    }
+
+    const targetPath = (url.pathname.slice('/api'.length) || '/') + url.search
+    const host = req.headers.host || `localhost:${port}`
+    const remoteAddress = req.socket.remoteAddress || ''
+    const existingForwardedFor = req.headers['x-forwarded-for']
+    const headers = {
+      ...req.headers,
+      host,
+      'x-real-ip': remoteAddress,
+      'x-forwarded-for': existingForwardedFor ? `${existingForwardedFor}, ${remoteAddress}` : remoteAddress,
+      'x-forwarded-host': req.headers['x-forwarded-host'] || host,
+      'x-forwarded-proto': req.headers['x-forwarded-proto'] || 'http',
+    }
+
+    const proxyReq = http.request(
+      {
+        host: apiHost,
+        port: apiPort,
+        method: req.method,
+        path: targetPath,
+        headers,
+      },
+      (proxyRes) => {
+        const responseHeaders = { ...proxyRes.headers }
+        if (Array.isArray(responseHeaders['set-cookie'])) {
+          responseHeaders['set-cookie'] = responseHeaders['set-cookie'].map(rewriteCookiePath)
+        }
+        res.writeHead(proxyRes.statusCode ?? 502, responseHeaders)
+        proxyRes.on('error', () => res.destroy())
+        proxyRes.pipe(res)
+      },
+    )
+
+    let receivedBytes = 0
+    let bodyRejected = false
+
+    req.on('data', (chunk) => {
+      if (bodyRejected) return
+      receivedBytes += chunk.length
+      if (receivedBytes > maxBodyBytes) {
+        bodyRejected = true
+        req.unpipe(proxyReq)
+        proxyReq.destroy()
+        sendText(res, 413, 'Payload too large')
+        req.resume()
+      }
+    })
+
+    req.on('aborted', () => proxyReq.destroy())
+
+    proxyReq.on('error', () => {
+      if (!bodyRejected) sendText(res, 502, 'Bad gateway')
+    })
+
+    if (!bodyRejected) req.pipe(proxyReq)
+  }
+
+  async function handleRequest(req, res) {
+    let url
+    try {
+      url = new URL(req.url || '/', `http://localhost:${port}`)
+    } catch {
+      sendText(res, 400, 'Bad request')
+      return
+    }
+
+    if (url.pathname === '/healthz') {
+      sendText(res, 200, 'ok\n')
+      return
+    }
+
+    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+      proxyApi(req, res, url)
+      return
+    }
+
+    await serveStatic(req, res, url)
+  }
+
+  const server = http.createServer((req, res) => {
+    handleRequest(req, res).catch((error) => {
+      log('request failed', error)
+      if (!res.headersSent) sendText(res, 500, 'Internal server error')
+      else res.destroy()
+    })
   })
+
+  return {
+    server,
+    root,
+    port,
+    writeRuntimeConfig,
+    listen() {
+      writeRuntimeConfig()
+      return new Promise((resolve) => {
+        server.listen(port, '0.0.0.0', () => {
+          log(`Retro Notes web listening on port ${server.address().port}`)
+          resolve(server.address().port)
+        })
+      })
+    },
+    close() {
+      return new Promise((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()))
+      })
+    },
+  }
 }
 
-function handleRequest(req, res) {
-  let url
-  try {
-    url = new URL(req.url || '/', `http://localhost:${PORT}`)
-  } catch {
-    sendText(res, 400, 'Bad request')
-    return
-  }
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 
-  if (url.pathname === '/healthz') {
-    sendText(res, 200, 'ok\n')
-    return
-  }
-
-  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-    proxyApi(req, res, url)
-    return
-  }
-
-  serveStatic(req, res, url)
+if (invokedDirectly) {
+  const app = createServer()
+  await app.listen()
 }
-
-const server = http.createServer((req, res) => {
-  try {
-    handleRequest(req, res)
-  } catch {
-    sendText(res, 500, 'Internal server error')
-  }
-})
-
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Retro Notes web listening on port ${PORT}`)
-})

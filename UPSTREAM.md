@@ -25,3 +25,23 @@ The forks were originally maintained in two working repositories on a branch nam
 ## Docker
 
 The root `docker/` directory adds Retro Notes deployment files. It does not modify the upstream licenses or copyright notices.
+
+## Desktop build notes
+
+Retro Notes carries the desktop shell with Electron 45.8.2 instead of the
+upstream 35.2.0. The security flags are unchanged (`sandbox`,
+`contextIsolation`, no `nodeIntegration`, local assets, CSP). Electron 45 removed
+the renderer `Buffer` global, so a bundled `buffer/` polyfill is loaded before
+`app.js` and in the preload. See `scripts/perf/desktop-findings.md`.
+
+Building the desktop on a current Arch host needs three workarounds:
+
+- Yarn 3.2.1 passes `-c core.autocrlf=false` as a single argv to `git`. Git 2.56
+  rejects that key. A small `git` wrapper that splits it into `-c` and
+  `core.autocrlf=false` fixes the clone.
+- The `decrypt` git dependency pins `engines: node >=14 <17` and is packed during
+  install. Run the install with Node 16, then build with Node 22.
+- `node-gyp` under Python 3.12+ needs `setuptools` for `distutils`. A virtualenv
+  with `setuptools` and `PYTHON=<venv>/bin/python` is enough.
+
+`node-abi` is pinned to 4.45.0 so `@electron/rebuild` can resolve Electron 45.

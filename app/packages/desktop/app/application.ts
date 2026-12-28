@@ -143,5 +143,11 @@ async function finishApplicationInitialization({ app, shell, state }: { app: App
     state.windowState.trayManager.createTrayIcon()
   }
 
+  if (process.env.RETRO_NOTES_MEASURE) {
+    windowState.window.webContents.once('did-finish-load', () => {
+      console.log(`READY ${Math.round(process.uptime() * 1000)} ms`)
+    })
+  }
+
   void windowState.window.loadURL(state.startUrl)
 }

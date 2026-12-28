@@ -1,0 +1,13 @@
+{
+  "name": "retro-notes-perf",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible performance harness for Retro Notes web",
+  "scripts": {
+    "baseline": "node measure-web.mjs --label baseline",
+    "measure": "node measure-web.mjs --label after"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

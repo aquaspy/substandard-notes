@@ -1,0 +1,10 @@
+{
+  "name": "retro-notes-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end flow for a running Retro Notes stack",
+  "dependencies": {
+    "playwright-core": "1.56.1",
+    "puppeteer-core": "24.10.2"
+  }
+}

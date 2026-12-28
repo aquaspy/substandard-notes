@@ -115,6 +115,7 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
     entry: {
       preload: './app/javascripts/Renderer/Preload.ts',
       renderer: './app/javascripts/Renderer/Renderer.ts',
+      'buffer-polyfill': './app/javascripts/Renderer/BufferPolyfill.ts',
       grantLinuxPasswordsAccess: './app/javascripts/Renderer/grantLinuxPasswordsAccess.js',
     },
     output: {

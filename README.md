@@ -231,11 +231,14 @@ yarn build
 
 The web build writes to `app/packages/web/dist`. The Docker web image serves that directory with a small Node server, generates `config.js` at container startup, and proxies `/api` so the client uses the same origin and `/api` prefix.
 
+The static server compresses text assets with brotli or gzip when the client supports it and sends an ETag per representation, so repeat visits revalidate with `304`. `config.js` is never stored. See [scripts/perf/README.md](scripts/perf/README.md) for the reproducible baseline and the end-to-end flow.
+
 ## Security and limitations
 
 - Retro Notes uses the upstream Standard Notes end-to-end encryption. The server stores ciphertext and cannot recover your password.
 - There is no password reset. If you lose your password, the encrypted notes cannot be recovered.
-- The web app is the tested target. Desktop and native mobile apps are not ported.
+- The web app is the tested target. A Tauri desktop prototype loads a self-hosted server URL, and the upstream Android shell builds and was smoke-tested against the local stack. Neither desktop nor mobile is productized.
+- The Electron desktop shell uses local `file://` assets. Against a plain-HTTP self-host, Chromium does not store the session cookie, so login does not persist. The desktop client needs HTTPS with `SameSite=None; Secure`, or an architecture that loads the app same-origin.
 - Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` after creating your account on a public server.
 - Plain HTTP is for localhost only. Use an HTTPS reverse proxy for remote access so Web Crypto and cookies work in browsers.
 - The home-server uses a single SQLite database and an in-memory cache. Run one instance per data volume.

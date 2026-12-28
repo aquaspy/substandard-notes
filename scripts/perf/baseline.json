@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "environment": {
+    "timestamp": "2026-12-28T03:32:22.289Z",
+    "label": "baseline",
+    "baseUrl": "http://localhost:8080",
+    "commit": "7615371470f5fa4fb4b68a204580811928f0b158",
+    "dirty": true,
+    "node": "v26.14.0",
+    "chromium": "Chromium 159.0.8154.112 Omarchy",
+    "chromePath": "/usr/bin/chromium",
+    "os": "linux 7.3.10-6-omarchy x64",
+    "cpu": "Intel(R) Core(TM) i5-14600KF",
+    "cores": 20,
+    "totalMemBytes": 67229126656,
+    "loadAverage": [
+      0.2,
+      0.51,
+      0.36
+    ],
+    "dockerHost": "unix:///tmp/opencode/podman.sock"
+  },
+  "assets": {
+    "dist": "/home/aquasp/Projects/retro-notes/app/packages/web/dist",
+    "fileCount": 46,
+    "totals": {
+      "localBytes": 6043857,
+      "identity": 6043824,
+      "gzip": 6043824,
+      "br": 6043824
+    },
+    "appJs": {
+      "localBytes": 3174186,
+      "identity": 3174186,
+      "gzip": 3174186,
+      "br": 3174186,
+      "gzipRatio": 100,
+      "brRatio": 100,
+      "etag": null,
+      "cacheControl": null,
+      "vary": null,
+      "servedMatchesDist": true
+    },
+    "conditional": {
+      "tested": false
+    }
+  },
+  "samples": [
+    {
+      "startupMs": 345,
+      "inPageMs": 345.7,
+      "navigation": {
+        "responseEnd": 1.6,
+        "domContentLoaded": 218.2,
+        "loadEvent": 218.3,
+        "transferSize": 2119,
+        "encodedBodySize": 1819
+      },
+      "jsHeapBytes": 19774980,
+      "syncMs": 9.676,
+      "rssBytes": 1129889792,
+      "rssProcesses": 10,
+      "uiLeaks": [],
+      "run": 1
+    },
+    {
+      "startupMs": 354,
+      "inPageMs": 354.4,
+      "navigation": {
+        "responseEnd": 1.6,
+        "domContentLoaded": 227.8,
+        "loadEvent": 227.8,
+        "transferSize": 2119,
+        "encodedBodySize": 1819
+      },
+      "jsHeapBytes": 19747916,
+      "syncMs": 13.562,
+      "rssBytes": 1128914944,
+      "rssProcesses": 10,
+      "uiLeaks": [],
+      "run": 2
+    },
+    {
+      "startupMs": 348,
+      "inPageMs": 349.5,
+      "navigation": {
+        "responseEnd": 2.2,
+        "domContentLoaded": 223.1,
+        "loadEvent": 223.2,
+        "transferSize": 2119,
+        "encodedBodySize": 1819
+      },
+      "jsHeapBytes": 19727668,
+      "syncMs": 9.235,
+      "rssBytes": 1128337408,
+      "rssProcesses": 10,
+      "uiLeaks": [],
+      "run": 3
+    }
+  ],
+  "account": {
+    "email": "redacted",
+    "reused": false
+  },
+  "summary": {
+    "startupMs": {
+      "median": 348,
+      "min": 345,
+      "max": 354,
+      "count": 3
+    },
+    "jsHeapBytes": {
+      "median": 19747916,
+      "min": 19727668,
+      "max": 19774980,
+      "count": 3
+    },
+    "syncMs": {
+      "median": 9.676,
+      "min": 9.235,
+      "max": 13.562,
+      "count": 3
+    },
+    "rssBytes": {
+      "median": 1128914944,
+      "min": 1128337408,
+      "max": 1129889792,
+      "count": 3
+    }
+  }
+}

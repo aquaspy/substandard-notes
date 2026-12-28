@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import http from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
+import { after, before, test } from 'node:test'
+import zlib from 'node:zlib'
+import { createServer, selectEncoding } from './server.mjs'
+
+const APP_SOURCE = `window.retroNotes = true\n${'console.log("retro notes")\n'.repeat(4000)}`
+const INDEX_SOURCE = '<!doctype html><html><body><div id="app"></div><script src="/app.js"></script></body></html>'
+
+let root
+let upstream
+let upstreamPort
+let app
+let port
+
+function request(pathname, headers = {}, method = 'GET', body) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: '127.0.0.1', port, path: pathname, method, headers },
+      (res) => {
+        const chunks = []
+        res.on('data', (chunk) => chunks.push(chunk))
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }))
+      },
+    )
+    req.on('error', reject)
+    if (body) req.write(body)
+    req.end()
+  })
+}
+
+function listen(server) {
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)))
+}
+
+before(async () => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-notes-web-test-'))
+  fs.writeFileSync(path.join(root, 'index.html'), INDEX_SOURCE)
+  fs.writeFileSync(path.join(root, 'app.js'), APP_SOURCE)
+  fs.writeFileSync(path.join(root, 'config.js'), 'window.defaultSyncServer = "/api"\n')
+
+  upstream = http.createServer((req, res) => {
+    if (req.url === '/healthcheck') {
+      res.writeHead(200, { 'content-type': 'application/json', 'x-upstream': 'yes' })
+      res.end(JSON.stringify({ ok: true, path: req.url, forwardedFor: req.headers['x-forwarded-for'] ?? null }))
+      return
+    }
+    if (req.url === '/sessions/login') {
+      res.writeHead(200, { 'set-cookie': ['refresh_token_x=abc; Path=/v1/sessions/refresh; HttpOnly'] })
+      res.end('{"ok":true}')
+      return
+    }
+    req.resume()
+    req.on('end', () => {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ method: req.method, url: req.url }))
+    })
+  })
+  upstreamPort = await listen(upstream)
+
+  app = createServer({ root, port: 0, apiHost: '127.0.0.1', apiPort: upstreamPort, maxBodyBytes: 32, log: () => {} })
+  port = await app.listen()
+})
+
+after(async () => {
+  await app.close()
+  await new Promise((resolve) => upstream.close(resolve))
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('prefers brotli when both brotli and gzip are accepted', async () => {
+  const res = await request('/app.js', { 'accept-encoding': 'gzip, deflate, br' })
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['content-encoding'], 'br')
+  assert.equal(res.headers.vary, 'Accept-Encoding')
+  assert.equal(res.headers['cache-control'], 'no-cache')
+  assert.match(res.headers.etag, /-br"$/)
+  assert.equal(Number(res.headers['content-length']), res.body.length)
+  assert.equal(zlib.brotliDecompressSync(res.body).toString(), APP_SOURCE)
+  assert.ok(res.body.length < APP_SOURCE.length / 2)
+})
+
+test('falls back to gzip', async () => {
+  const res = await request('/app.js', { 'accept-encoding': 'gzip' })
+  assert.equal(res.headers['content-encoding'], 'gzip')
+  assert.match(res.headers.etag, /-gzip"$/)
+  assert.equal(zlib.gunzipSync(res.body).toString(), APP_SOURCE)
+})
+
+test('serves identity when the client asks for it', async () => {
+  const res = await request('/app.js')
+  assert.equal(res.headers['content-encoding'], undefined)
+  assert.match(res.headers.etag, /-identity"$/)
+  assert.equal(res.body.toString(), APP_SOURCE)
+})
+
+test('returns 304 for a matching ETag with no body', async () => {
+  const first = await request('/app.js', { 'accept-encoding': 'br' })
+  const second = await request('/app.js', { 'accept-encoding': 'br', 'if-none-match': first.headers.etag })
+  assert.equal(second.status, 304)
+  assert.equal(second.body.length, 0)
+  assert.equal(second.headers.etag, first.headers.etag)
+})
+
+test('HEAD reports the compressed length without a body', async () => {
+  const get = await request('/app.js', { 'accept-encoding': 'br' })
+  const head = await request('/app.js', { 'accept-encoding': 'br' }, 'HEAD')
+  assert.equal(head.status, 200)
+  assert.equal(head.body.length, 0)
+  assert.equal(head.headers['content-length'], get.headers['content-length'])
+  assert.equal(head.headers['content-encoding'], 'br')
+})
+
+test('config.js is never stored', async () => {
+  const res = await request('/config.js')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['cache-control'], 'no-store')
+  assert.match(res.body.toString(), /defaultSyncServer/)
+})
+
+test('unknown routes fall back to index.html, missing assets do not', async () => {
+  const route = await request('/notes/123')
+  assert.equal(route.status, 200)
+  assert.equal(route.body.toString(), INDEX_SOURCE)
+  assert.equal(route.headers['cache-control'], 'no-cache')
+
+  const asset = await request('/does-not-exist.js')
+  assert.equal(asset.status, 404)
+})
+
+test('rejects path traversal', async () => {
+  const res = await request('/%2e%2e%2fsecret.txt')
+  assert.equal(res.status, 403)
+})
+
+test('proxies /api to the upstream and forwards client headers', async () => {
+  const res = await request('/api/healthcheck', { 'x-forwarded-for': '203.0.113.7' })
+  assert.equal(res.status, 200)
+  const payload = JSON.parse(res.body.toString())
+  assert.equal(payload.path, '/healthcheck')
+  assert.match(payload.forwardedFor, /^203\.0\.113\.7, /)
+  assert.equal(res.headers['x-upstream'], 'yes')
+})
+
+test('rewrites proxied cookie paths under /api', async () => {
+  const res = await request('/api/sessions/login')
+  assert.equal(res.status, 200)
+  assert.match(res.headers['set-cookie'][0], /Path=\/api\/v1\/sessions\/refresh/)
+})
+
+test('rejects an oversized proxied body', async () => {
+  const res = await request('/api/echo', { 'content-length': '100' }, 'POST', 'x'.repeat(100))
+  assert.equal(res.status, 413)
+})
+
+test('answers 400 for a malformed URL instead of crashing', async () => {
+  const res = await request('//[')
+  assert.equal(res.status, 400)
+  const health = await request('/healthz')
+  assert.equal(health.status, 200)
+})
+
+test('invalidates the ETag when the file content changes', async () => {
+  const first = await request('/app.js', { 'accept-encoding': 'br' })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  fs.writeFileSync(path.join(root, 'app.js'), `${APP_SOURCE}\n// rebuilt\n`)
+  const second = await request('/app.js', { 'accept-encoding': 'br' })
+  assert.notEqual(second.headers.etag, first.headers.etag)
+  assert.match(zlib.brotliDecompressSync(second.body).toString(), /rebuilt/)
+})
+
+test('selectEncoding honors q-values and missing headers', () => {
+  assert.equal(selectEncoding(undefined), 'identity')
+  assert.equal(selectEncoding('br;q=0, gzip'), 'gzip')
+  assert.equal(selectEncoding('br;q=0.5, gzip;q=0.9'), 'br')
+  assert.equal(selectEncoding('identity'), 'identity')
+})

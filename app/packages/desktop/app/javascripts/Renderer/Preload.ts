@@ -1,3 +1,4 @@
+import './BufferGlobal'
 import { MessageToWebApp } from '../Shared/IpcMessages'
 import { ElectronMainEvents, MainEventHandler } from '../Shared/ElectronMainEvents'
 const { ipcRenderer } = require('electron')
