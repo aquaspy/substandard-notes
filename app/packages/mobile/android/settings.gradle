@@ -1,5 +1,10 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
+// Autolinking caches absolute module paths in build/generated/autolinking. After a
+// moved or copied checkout the cache replays paths from the old location, every
+// library project resolves to a missing directory and gets no variants, and the
+// app fails with "No matching variant". Drop the cache so it is regenerated here.
+file("$rootDir/build/generated/autolinking/autolinking.json").delete()
 extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
 rootProject.name = 'StandardNotes'
 include ':app'
