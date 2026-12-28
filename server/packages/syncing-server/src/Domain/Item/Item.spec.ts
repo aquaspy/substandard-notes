@@ -270,4 +270,26 @@ describe('Item', () => {
 
     expect(entity.calculateContentSize()).toEqual(943)
   })
+
+  it('should skip the automatic content size calculation when asked to', () => {
+    const entity = Item.create(
+      {
+        duplicateOf: null,
+        itemsKeyId: 'items-key-id',
+        content: 'content',
+        contentType: ContentType.create(ContentType.TYPES.Note).getValue(),
+        encItemKey: 'enc-item-key',
+        authHash: 'auth-hash',
+        userUuid: Uuid.create('00000000-0000-0000-0000-000000000000').getValue(),
+        deleted: false,
+        updatedWithSession: null,
+        dates: Dates.create(new Date(123), new Date(123)).getValue(),
+        timestamps: Timestamps.create(123, 123).getValue(),
+      },
+      new UniqueEntityId('00000000-0000-0000-0000-000000000000'),
+      false,
+    ).getValue()
+
+    expect(entity.props.contentSize).toBeUndefined()
+  })
 })

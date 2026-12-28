@@ -107,6 +107,7 @@ export class SaveNewItem implements UseCaseInterface<Item> {
         timestamps,
       },
       new UniqueEntityId(uuid.value),
+      false,
     )
     if (itemOrError.isFailed()) {
       return Result.fail(itemOrError.getError())

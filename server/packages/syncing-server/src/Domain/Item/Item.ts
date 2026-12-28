@@ -7,8 +7,8 @@ export class Item extends Aggregate<ItemProps> {
     super(props, id)
   }
 
-  static create(props: ItemProps, id?: UniqueEntityId): Result<Item> {
-    if (!props.contentSize) {
+  static create(props: ItemProps, id?: UniqueEntityId, calculateContentSize = true): Result<Item> {
+    if (calculateContentSize && !props.contentSize) {
       const contentSize = Buffer.byteLength(JSON.stringify(props))
       props.contentSize = contentSize
     }
