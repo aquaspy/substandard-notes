@@ -19,8 +19,8 @@ The fork combines both trees under `app/` and `server/` on the `main` branch of 
 
 | Tree | Node | Yarn (Corepack) |
 | --- | --- | --- |
-| `app` | 22.14.0 | 3.2.1 (`packageManager`) |
-| `server` | 20.10.0 (`engines >=18 <21`) | 4.0.2 (`yarnPath`; `packageManager` declares 4.1.0) |
+| `app` | 22.14.0 | 4.19.0 (`packageManager`) |
+| `server` | 22.14.0 (`engines >=22 <23`) | 4.19.0 (`yarnPath` and `packageManager`) |
 
 ## Docker
 
@@ -36,9 +36,6 @@ the renderer `Buffer` global, so a bundled `buffer/` polyfill is loaded before
 
 Building the desktop on a current Arch host needs three workarounds:
 
-- Yarn 3.2.1 passes `-c core.autocrlf=false` as a single argv to `git`. Git 2.56
-  rejects that key. A small `git` wrapper that splits it into `-c` and
-  `core.autocrlf=false` fixes the clone.
 - The `decrypt` git dependency pins `engines: node >=14 <17` and is packed during
   install. Run the install with Node 16, then build with Node 22.
 - `node-gyp` under Python 3.12+ needs `setuptools` for `distutils`. A virtualenv

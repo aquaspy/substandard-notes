@@ -98,11 +98,11 @@ jobs:
         working-directory: app
         env:
           YARN_ENABLE_SCRIPTS: 'false'
-        run: node .yarn/releases/yarn-3.2.1.cjs workspaces focus @standardnotes/mobile @standardnotes/snjs
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/mobile @standardnotes/snjs
 
       - name: Build the library the mobile bundle imports
         working-directory: app
-        run: node .yarn/releases/yarn-3.2.1.cjs workspaces foreach -p --topological-dev -R --from @standardnotes/snjs run build
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -p --topological-dev -R --from @standardnotes/snjs run build
 
       - uses: gradle/actions/setup-gradle@v4
 

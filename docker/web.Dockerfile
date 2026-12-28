@@ -4,10 +4,10 @@ WORKDIR /src
 
 COPY app/ ./
 
-RUN node .yarn/releases/yarn-3.2.1.cjs workspaces focus @standardnotes/web
+RUN node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/web
 RUN mkdir -p packages/mobile/node_modules/@notifee/react-native/dist \
     && printf 'export type Notification = unknown\n' > packages/mobile/node_modules/@notifee/react-native/dist/index.d.ts
-RUN node .yarn/releases/yarn-3.2.1.cjs build:web
+RUN node .yarn/releases/yarn-4.19.0.cjs build:web
 
 FROM node:22.14.0-bookworm-slim AS runtime
 

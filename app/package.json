@@ -13,13 +13,13 @@
     ]
   },
   "engines": {
-    "node": ">=12.19.0 <17.0.0"
+    "node": ">=22.0.0 <23.0.0"
   },
   "scripts": {
-    "lint": "yarn workspaces foreach -t --verbose run lint",
-    "test": "yarn workspaces foreach -pt --jobs 10 --verbose run test",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false yarn workspaces foreach -ptA --verbose run lint",
+    "test": "ESLINT_USE_FLAT_CONFIG=false yarn workspaces foreach -ptA --jobs 10 --verbose run test",
     "clean": "yarn workspaces foreach -ptA run clean",
-    "build:all": "yarn workspaces foreach -pt --topological-dev --verbose --exclude '{@standardnotes/docs}' run build",
+    "build:all": "yarn workspaces foreach -ptA --topological-dev --verbose --exclude '{@standardnotes/docs}' run build",
     "build:web": "yarn workspaces foreach -pt --topological-dev --verbose -R --from @standardnotes/web run build",
     "build:desktop": "yarn workspaces foreach -pt --topological-dev --verbose -R --from @standardnotes/desktop run build",
     "build:mobile": "yarn workspaces foreach -pt --topological-dev --verbose -R --from @standardnotes/mobile run build",
@@ -31,7 +31,7 @@
     "e2e:test": "yarn dlx mocha-headless-chrome --timeout 3600000 -f http://localhost:9001/mocha/test.html",
     "reset": "find . -type dir -name node_modules | xargs rm -rf && rm -rf yarn.lock && yarn install",
     "workspace:list": "yarn workspaces list",
-    "upgrade:snjs": "ncu -u '@standardnotes/*' && yarn workspaces foreach --verbose run upgrade:snjs",
+    "upgrade:snjs": "ncu -u '@standardnotes/*' && yarn workspaces foreach -A --verbose run upgrade:snjs",
     "i18n:extract": "yarn workspace @standardnotes/web i18n:extract && yarn workspace @standardnotes/desktop i18n:extract && yarn workspace @standardnotes/mobile i18n:extract && echo 'translations extracted'"
   },
   "resolutions": {
@@ -56,7 +56,7 @@
     "@typescript-eslint/eslint-plugin": "^8.32.0",
     "@typescript-eslint/parser": "^8.32.0",
     "css-loader": "^6.8.1",
-    "eslint": "^8.57.0",
+    "eslint": "^9.37.0",
     "eslint-plugin-prettier": "^5.0.0",
     "lint-staged": "^13.2.3",
     "npm-check-updates": "^16.10.17",
@@ -69,5 +69,5 @@
     "webpack-dev-server": "^4.15.1",
     "webpack-merge": "^5.9.0"
   },
-  "packageManager": "yarn@3.2.1"
+  "packageManager": "yarn@4.19.0"
 }

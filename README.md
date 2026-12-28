@@ -204,7 +204,7 @@ http://localhost:8080  (web container, Node static server)
   |-- /            static client
   |-- /api/*       proxy to server:3000/*
   v
-home-server (Node 20, SQLite, memory cache)
+home-server (Node 22, SQLite, memory cache)
   |
   v
 substandard-notes-data volume

@@ -2,7 +2,7 @@
   "name": "@standardnotes/domain-events",
   "version": "2.141.2",
   "engines": {
-    "node": ">=18.0.0 <21.0.0"
+    "node": ">=22.0.0 <23.0.0"
   },
   "description": "Domain Events SDK used in SN projects",
   "main": "dist/src/index.js",
@@ -36,6 +36,6 @@
     "@types/jest": "^29.5.1",
     "jest": "^29.5.0",
     "ts-jest": "^29.1.0",
-    "typescript": "^5.0.4"
+    "typescript": "5.8.3"
   }
 }

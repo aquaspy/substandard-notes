@@ -16,7 +16,7 @@ import {
   FileItem,
   WebAppEvent,
   NewNoteTitleFormat,
-  useBoolean,
+  useBoolean as resolveBooleanPreference,
   isTag,
   isFile,
   isSmartView,
@@ -704,49 +704,49 @@ export class ItemListController
 
     const currentSortDirection = this.displayOptions.sortDirection
     newDisplayOptions.sortDirection =
-      useBoolean(
+      resolveBooleanPreference(
         selectedTagPreferences?.sortReverse,
         this.preferences.getValue(PrefKey.SortNotesReverse, PrefDefaults[PrefKey.SortNotesReverse]),
       ) === false
         ? 'dsc'
         : 'asc'
 
-    newDisplayOptions.includeArchived = useBoolean(
+    newDisplayOptions.includeArchived = resolveBooleanPreference(
       selectedTagPreferences?.showArchived,
       this.preferences.getValue(PrefKey.NotesShowArchived, PrefDefaults[PrefKey.NotesShowArchived]),
     )
 
-    newDisplayOptions.includeTrashed = useBoolean(
+    newDisplayOptions.includeTrashed = resolveBooleanPreference(
       selectedTagPreferences?.showTrashed,
       this.preferences.getValue(PrefKey.NotesShowTrashed, PrefDefaults[PrefKey.NotesShowTrashed]),
     )
 
-    newDisplayOptions.includePinned = !useBoolean(
+    newDisplayOptions.includePinned = !resolveBooleanPreference(
       selectedTagPreferences?.hidePinned,
       this.preferences.getValue(PrefKey.NotesHidePinned, PrefDefaults[PrefKey.NotesHidePinned]),
     )
 
-    newDisplayOptions.includeProtected = !useBoolean(
+    newDisplayOptions.includeProtected = !resolveBooleanPreference(
       selectedTagPreferences?.hideProtected,
       this.preferences.getValue(PrefKey.NotesHideProtected, PrefDefaults[PrefKey.NotesHideProtected]),
     )
 
-    newWebDisplayOptions.hideNotePreview = useBoolean(
+    newWebDisplayOptions.hideNotePreview = resolveBooleanPreference(
       selectedTagPreferences?.hideNotePreview,
       this.preferences.getValue(PrefKey.NotesHideNotePreview, PrefDefaults[PrefKey.NotesHideNotePreview]),
     )
 
-    newWebDisplayOptions.hideDate = useBoolean(
+    newWebDisplayOptions.hideDate = resolveBooleanPreference(
       selectedTagPreferences?.hideDate,
       this.preferences.getValue(PrefKey.NotesHideDate, PrefDefaults[PrefKey.NotesHideDate]),
     )
 
-    newWebDisplayOptions.hideTags = useBoolean(
+    newWebDisplayOptions.hideTags = resolveBooleanPreference(
       selectedTagPreferences?.hideTags,
       this.preferences.getValue(PrefKey.NotesHideTags, PrefDefaults[PrefKey.NotesHideTags]),
     )
 
-    newWebDisplayOptions.hideEditorIcon = useBoolean(
+    newWebDisplayOptions.hideEditorIcon = resolveBooleanPreference(
       selectedTagPreferences?.hideEditorIcon,
       this.preferences.getValue(PrefKey.NotesHideEditorIcon, PrefDefaults[PrefKey.NotesHideEditorIcon]),
     )

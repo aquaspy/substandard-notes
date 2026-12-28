@@ -2,7 +2,7 @@
   "name": "@standardnotes/encryption",
   "version": "1.21.121",
   "engines": {
-    "node": ">=16.0.0 <17.0.0"
+    "node": ">=22.0.0 <23.0.0"
   },
   "description": "Payload encryption used in SNJS library",
   "main": "./src/index.ts",
@@ -19,9 +19,9 @@
     "@standardnotes/config": "2.4.3",
     "@types/jest": "^29.2.3",
     "@types/node": "^18.11.9",
-    "@typescript-eslint/eslint-plugin": "*",
-    "eslint": "*",
-    "eslint-plugin-prettier": "*",
+    "@typescript-eslint/eslint-plugin": "^8.32.1",
+    "eslint": "^9.37.0",
+    "eslint-plugin-prettier": "^5.0.0",
     "jest": "^29.3.1",
     "prettier": "*",
     "ts-jest": "^29.0.3",

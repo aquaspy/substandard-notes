@@ -2,7 +2,7 @@
   "name": "@standardnotes/revisions-server",
   "version": "1.51.25",
   "engines": {
-    "node": ">=18.0.0 <21.0.0"
+    "node": ">=22.0.0 <23.0.0"
   },
   "description": "Revisions Server",
   "main": "dist/src/index.js",
@@ -61,6 +61,6 @@
     "@types/node": "^20.5.7",
     "jest": "^29.5.0",
     "ts-jest": "^29.1.0",
-    "typescript": "^5.0.4"
+    "typescript": "5.8.3"
   }
 }

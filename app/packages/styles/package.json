@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "css-loader": "*",
-    "eslint": "*",
+    "eslint": "^9.37.0",
     "mini-css-extract-plugin": "^2.6.1",
     "prettier": "*",
     "sass": "^1.77.6",

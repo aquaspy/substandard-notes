@@ -2,7 +2,7 @@
   "name": "@standardnotes/sncrypto-node",
   "version": "1.16.4",
   "engines": {
-    "node": ">=18.0.0 <21.0.0"
+    "node": ">=22.0.0 <23.0.0"
   },
   "description": "SNCrypto for Node.js",
   "main": "dist/src/index.js",
@@ -39,7 +39,7 @@
     "regenerator-runtime": "^0.13.9",
     "ts-jest": "^29.1.0",
     "ts-loader": "^9.2.6",
-    "typescript": "^5.0.4",
+    "typescript": "5.8.3",
     "webpack": "^5.82.0"
   }
 }

@@ -8,7 +8,7 @@ The root `docker-compose.yml` builds the home-server image from `docker/server.D
 
 ## Local development
 
-Requirements: Node.js 20.10.0 and Yarn 4.x.
+Requirements: Node.js 22.14.0 and Yarn 4.x.
 
 ```bash
 cd server

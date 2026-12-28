@@ -2,7 +2,7 @@
   "name": "@standardnotes/settings",
   "version": "1.23.10",
   "engines": {
-    "node": ">=18.0.0 <21.0.0"
+    "node": ">=22.0.0 <23.0.0"
   },
   "description": "Settings SDK for Standard Notes projects",
   "main": "dist/src/index.js",
@@ -30,7 +30,7 @@
     "lint": "eslint . --ext .ts"
   },
   "devDependencies": {
-    "typescript": "^5.0.4"
+    "typescript": "5.8.3"
   },
   "dependencies": {
     "@standardnotes/domain-core": "workspace:^",

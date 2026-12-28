@@ -1,4 +1,4 @@
-FROM node:20.10.0-bookworm-slim AS build
+FROM node:22.14.0-bookworm-slim AS build
 
 WORKDIR /src
 
@@ -17,7 +17,7 @@ COPY server/ ./
 RUN node .yarn/releases/yarn-4.0.2.cjs install
 RUN node .yarn/releases/yarn-4.0.2.cjs build
 
-FROM node:20.10.0-bookworm-slim AS runtime
+FROM node:22.14.0-bookworm-slim AS runtime
 
 WORKDIR /opt/substandard-notes/server
 
