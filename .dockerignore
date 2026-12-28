@@ -1,0 +1,16 @@
+.git
+.gitignore
+*.log
+**/*.md
+**/.env
+**/node_modules
+**/.yarn/cache
+**/.yarn/unplugged
+**/.yarn/install-state.gz
+**/dist
+**/coverage
+app/packages/*/dist
+server/packages/*/dist
+server/packages/home-server/data
+server/packages/files/uploads
+server/logs

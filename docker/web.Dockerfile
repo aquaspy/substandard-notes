@@ -1,0 +1,26 @@
+FROM node:22.14.0-bookworm-slim AS build
+
+WORKDIR /src
+
+COPY app/ ./
+
+RUN node .yarn/releases/yarn-3.2.1.cjs workspaces focus @standardnotes/web
+RUN mkdir -p packages/mobile/node_modules/@notifee/react-native/dist \
+    && printf 'export type Notification = unknown\n' > packages/mobile/node_modules/@notifee/react-native/dist/index.d.ts
+RUN node .yarn/releases/yarn-3.2.1.cjs build:web
+
+FROM node:22.14.0-bookworm-slim AS runtime
+
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PORT=8080 \
+    API_HOST=server \
+    API_PORT=3000
+
+COPY --from=build /src/packages/web/dist /app/dist
+COPY docker/web/server.mjs /app/server.mjs
+
+EXPOSE 8080
+
+CMD ["node", "/app/server.mjs"]

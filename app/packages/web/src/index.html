@@ -27,17 +27,7 @@
     <meta name="og:title" content="Retro Notes, an end-to-end encrypted notes app."/>
     <meta name="og:description" content="Retro Notes is an easy-to-use encrypted plain-text notes app. Capture your notes and keep them in sync on your own server."/>
 
-    <!-- CSP script-src hash: sha256-0prMfteu9QnudDxVe3ayujVdN4AIWMcOLohBXsTYnYs= -->
-    <script>
-      window.defaultSyncServer = "http://localhost:3000";
-      window.defaultFilesHost = "http://localhost:3000";
-      window.enabledUnfinishedFeatures = false;
-      window.websocketUrl = "ws://localhost:3000";
-      window.purchaseUrl = "http://localhost:3000/purchase";
-      window.plansUrl = "http://localhost:3000/plans";
-      window.dashboardUrl = "http://localhost:3000/dashboard";
-    </script>
-
+    <script src="./config.js"></script>
     <script src="./app.js" debug="false"></script>
     <link rel="stylesheet" media="all" href="./app.css" debug="false" />
   </head>

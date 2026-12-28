@@ -1,162 +1,253 @@
 # Retro Notes
 
-Notas em texto puro, criptografadas de ponta a ponta, sincronizadas com **o seu próprio servidor** — sem conta em serviço de terceiro, sem planos pagos, sem recursos que você nunca vai usar.
+Retro Notes is an end-to-end encrypted plain-text notes app that you run on your own server. It is a focused fork of Standard Notes with plain-text notes, flat tags, themes, 2FA TOTP, note history, and sync. There are no paid plans, third-party accounts, or vendor lock-in.
 
-O Retro Notes é um fork direto do [Standard Notes](https://standardnotes.com) (web + servidor), enxutado de propósito para o essencial: **escrever, organizar com tags planas e sincronizar**. Todo o resto foi removido da interface: nada de editor rico, editores em iframe, Files, Moments, Clipper, Listed, vaults, smart views nem telas de assinatura/upgrade.
+## Goals
 
-## Funcionalidades
+- Own your notes. The server stores encrypted payloads and SQLite data you control.
+- Keep the client quiet. Retro Notes ships only what a plain-text notes workflow needs.
+- Make self-hosting simple. One Docker command starts the web app and the SQLite home-server.
+- Preserve upstream encryption. The Standard Notes protocol 004, Argon2id, XChaCha20-Poly1305, and key handling stay intact.
+- Keep data portable. Notes export as plain text and the SQLite database is a normal file in a Docker volume.
 
-- App web React completa: registro/login na sua instância, notas em texto puro (Plain Editor), tags planas, busca, arquivar/lixo, favoritos.
-- Criptografia de ponta a ponta (protocolo do Standard Notes, intocado): senha nunca sai do dispositivo; o servidor guarda só ciphertext.
-- Sincronização completa entre dispositivos que usam este cliente.
-- Histórico de notas com restauração de revisões (remotas e de sessão).
-- Autenticação em dois fatores (TOTP) liberada para qualquer conta.
-- Temas liberados para qualquer conta (incluindo os antes pagos: Midnight, Futura, Solarized Dark, Autobiography, Titanium, Dynamic Panels).
-- Exportação de notas em texto puro.
-- Servidor de instância única com **SQLite e cache em memória**: roda num laptop modesto, sem MySQL, sem Redis e sem Docker.
+## Features
 
-## O que não tem (de propósito)
+- Web client with account registration, login, and sync against your own server.
+- End-to-end encryption. Your password never leaves the browser and the server stores ciphertext.
+- Plain-text editor only.
+- Flat tags and system views for notes, starred notes, archive, trash, untagged notes, and conflicts.
+- Note history with session revision restore.
+- Two-factor authentication with TOTP for every account.
+- All themes available to every account.
+- Plain-text note export.
+- Single-instance home-server with SQLite and an in-memory cache. No MySQL, Redis, or other Compose services are required.
+- Responsive web UI for desktop and mobile browsers.
 
-- Sem Super Editor, editores Markdown/ricos em iframe, planilhas ou cofre de senhas embutido.
-- Sem Files/uploads na interface, sem Moments, Clipper, Listed, compras in-app ou qualquer paywall — não existem planos pagos.
-- Sem aninhamento de tags ("pastas") e sem smart views: só tags planas + as visões de sistema (Notas, Favoritos, Arquivadas, Lixo, Sem tag, Conflitos).
-- Sem vaults na UI (o motor de chaves continua no código, apenas invisível).
-- Sem telemetria nova e sem dependência dos servidores oficiais: o cliente aponta por padrão para o seu servidor local.
+## Non-goals
 
-Este é um fork **sem compatibilidade** com o serviço oficial: contas e dados são locais à sua instância.
+Retro Notes intentionally does not include:
 
-## Arquitetura
+- Rich-text, Markdown, iframe, spreadsheet, or Authenticator editors.
+- Files, uploads, Moments, Clipper, Listed, vaults, or smart views.
+- Nested tag folders.
+- Paid plans, subscriptions, upgrade prompts, or in-app purchases.
+- Desktop or native mobile apps in this fork.
+- Compatibility with the hosted `api.standardnotes.com` service.
 
-```
-Navegador ──> app/ (web, React, porta 3001 em dev)
-                  │  HTTPS/HTTP + cookies de sessão
-                  ▼
-             server/ (home-server, porta 3000)
-                  ├── SQLite: data/database/home_server.sqlite
-                  ├── uploads locais (serviço files desligado na prática)
-                  └── cache em memória (sessões, rate-limit, etc.)
-```
+## Self-host with Docker
 
-- `app/` — fork de `standardnotes/app` pinado (web 3.203.7). Ver `UPSTREAM.md`.
-- `server/` — fork de `standardnotes/server` pinado (home-server 1.23.9). Ver `UPSTREAM.md`.
-- O home-server força `DB_TYPE=sqlite` e `CACHE_TYPE=memory`. Os dados ficam em `server/packages/home-server/data/` (não commitar essa pasta).
-
-## Self-host rápido
-
-### Pré-requisitos
-
-| Peça | Versão |
-|---|---|
-| Node.js do servidor | **20.10.0** (`engines >=18 <21`; Node 24 quebra o servidor) |
-| Node.js do web | **22.14.0** |
-| Yarn | via Corepack (app: 3.2.1, server: 4.1.0, conforme `packageManager`) |
-| Compilação nativa do `sqlite3` | `python3-dev`, `libsqlite3-dev`, `sqlite3`, `pkg-config`, `make`, `g++` (Debian/Ubuntu) |
-
-### 1. Instale as dependências
+This is the recommended path. You need Docker Engine with the Compose plugin.
 
 ```bash
 git clone https://github.com/aquaspy/retro-notes.git
-cd retro-notes/server
-nvm use 20.10.0   # ou o seu gerenciador de Node equivalente
-corepack prepare yarn@4.1.0 --activate
-yarn install
-
-cd ../app
-nvm use 22.14.0
-corepack prepare yarn@3.2.1 --activate
-yarn install
+cd retro-notes
+docker compose up -d --build
 ```
 
-### 2. Configure o servidor (`.env`)
+Open `http://localhost:8080` and create your account. The first build takes a few minutes. Use `localhost` for local HTTP access because the default cookie domain is `localhost`.
+
+Plain HTTP access from another device is not supported. Browsers require a secure context for Web Crypto, and the default cookie domain is `localhost`. For access from other machines, put an HTTPS reverse proxy in front of the stack as shown below.
+
+The stack has two services and no reverse proxy container:
+
+- `web` serves the built web client through a small Node HTTP server and proxies `/api/*` to the server.
+- `server` runs the home-server with SQLite in the named volume `retro-notes-data`.
+
+No `.env` file is required for local HTTP use. On first start the server generates its secrets and stores them in `secrets.env` inside the data volume. The same volume holds `database/home_server.sqlite` and `uploads/`.
+
+Useful commands:
+
+```bash
+docker compose ps
+docker compose logs -f
+docker compose down
+```
+
+`docker compose down` keeps the data volume. `docker compose down -v` deletes accounts, notes, secrets, and uploads.
+
+To change the host port, create a `.env` from `.env.example` or pass the variable directly:
+
+```bash
+RETRO_NOTES_PORT=9090 docker compose up -d
+```
+
+### HTTPS behind a reverse proxy
+
+Retro Notes does not bundle a reverse proxy container. Use the Caddy, Nginx, or Traefik you already run on the server and point it at `127.0.0.1:8080`. The web container uses same-origin `/api`, so cookies are simple, no CORS configuration is needed, and your existing proxy does not need path rules for the API.
+
+Example Caddyfile:
+
+```caddy
+notes.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+Set these values in `.env`:
+
+```dotenv
+COOKIE_DOMAIN=notes.example.com
+COOKIE_SECURE=true
+COOKIE_SAME_SITE=Lax
+COOKIE_PARTITIONED=false
+```
+
+Then apply the change:
+
+```bash
+docker compose up -d
+```
+
+The web app and API share the same origin through the `/api` proxy, so `SameSite=Lax` and first-party cookies work over HTTPS. For other reverse proxies, forward the original `Host` and `X-Forwarded-Proto` headers and proxy to `127.0.0.1:8080`. The default host binding is `127.0.0.1`, so the plain HTTP port is not exposed to the network.
+
+After creating your account on a public instance, set `DISABLE_USER_REGISTRATION=true` in `.env` and run `docker compose up -d` to stop new sign-ups.
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `RETRO_NOTES_BIND` | `127.0.0.1` | Host interface for the web port. Keep `127.0.0.1` behind a reverse proxy. |
+| `RETRO_NOTES_PORT` | `8080` | Host port for the web container. |
+| `COOKIE_DOMAIN` | `localhost` | Domain for session cookies. Set it to your public domain in production. |
+| `COOKIE_SECURE` | `false` | Set to `true` behind HTTPS. |
+| `COOKIE_SAME_SITE` | `Lax` | Keep `Lax` for the same-origin reverse proxy setup. |
+| `COOKIE_PARTITIONED` | `false` | Keep `false` for the same-origin reverse proxy setup. |
+| `DISABLE_USER_REGISTRATION` | `false` | Set to `true` after creating your account to block new sign-ups. |
+| `FREE_REVISIONS_FREQUENCY` | `300` | Seconds between remote revision snapshots. |
+| `LOG_LEVEL` | `info` | Server log level. |
+| `CORS_ALLOWED_ORIGINS` | empty | Additional origins when the web app is served from another origin. |
+
+Server secrets are generated automatically on first start and saved in the data volume. They include `JWT_SECRET`, `AUTH_JWT_SECRET`, `ENCRYPTION_SERVER_KEY`, `PSEUDO_KEY_PARAMS_KEY`, `VALET_TOKEN_SECRET`, and `ADMIN_KEY`. Back them up with the database.
+
+## Data, backup, and restore
+
+The Docker volume `retro-notes-data` contains:
+
+```text
+database/home_server.sqlite
+database/... migrations and SQLite files
+uploads/
+secrets.env
+```
+
+Backup:
+
+```bash
+docker compose down
+docker run --rm \
+  -v retro-notes-data:/data:ro \
+  -v "$PWD":/backup \
+  alpine tar czf /backup/retro-notes-backup.tgz -C /data .
+docker compose up -d
+```
+
+Restore:
+
+```bash
+docker compose down
+docker run --rm \
+  -v retro-notes-data:/data \
+  -v "$PWD":/backup \
+  alpine sh -c "rm -rf /data/* && tar xzf /backup/retro-notes-backup.tgz -C /data"
+docker compose up -d
+```
+
+The backup contains encrypted notes, the SQLite database, and server secrets. Store it as a private backup. Restoring replaces the current data.
+
+Upgrade:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+The data volume survives rebuilds and SQLite migrations run when the server starts.
+
+## Architecture
+
+```text
+Browser
+  |
+  v
+http://localhost:8080  (web container, Node static server)
+  |-- /            -> static web client
+  |-- /api/*       -> proxy to server:3000/*
+  v
+home-server (Node 20, SQLite, memory cache)
+  |
+  v
+retro-notes-data volume
+  |-- database/home_server.sqlite
+  |-- uploads/
+  |-- secrets.env
+```
+
+Repository layout:
+
+```text
+app/                    Standard Notes web fork and client source
+server/                 Standard Notes server fork and home-server
+docker/                 Dockerfiles, web static server, and server entrypoint
+docker-compose.yml      Two-service production stack
+.env.example            Optional deployment overrides
+UPSTREAM.md             Upstream pins and licenses
+```
+
+## Manual self-host without Docker
+
+Manual mode is useful for development. Use Node.js 20.10.0 for the server and Node.js 22.14.0 for the web client.
 
 ```bash
 cd server
+corepack enable
+yarn install
 cp packages/home-server/.env.example packages/home-server/.env
 for v in JWT_SECRET AUTH_JWT_SECRET ENCRYPTION_SERVER_KEY PSEUDO_KEY_PARAMS_KEY VALET_TOKEN_SECRET; do
   sed -i "s/^${v}=.*/${v}=$(openssl rand -hex 32)/" packages/home-server/.env
 done
-```
-
-> ⚠️ **Não commite o `.env`** (ele já está no `.gitignore`) e não reutilize secrets entre ambientes.
-
-### 3. Suba o servidor
-
-```bash
-cd server
 PORT=3000 yarn start
-curl http://localhost:3000/healthcheck   # esperado: OK
 ```
 
-### 4. Suba o web e crie sua conta
+In another terminal:
 
 ```bash
 cd app
+yarn install
 yarn start:web
 ```
 
-Abra **http://localhost:3001** no navegador e clique em **Create free account**. O cliente já nasce apontando para `http://localhost:3000` (o seu servidor) — não é preciso digitar endereço nenhum. Pronto: crie notas, ative o 2FA em Preferências → Segurança, troque o tema em Preferências → Aparência.
+Open `http://localhost:3001`. The web client defaults to `http://localhost:3000` for API requests. For production without Docker, use the same cookie rules and keep a reverse proxy and backup plan in place.
 
-Para testar o tema escuro rápido: ícone de paleta no rodapé → Appearance → Midnight.
-
-## ⚠️ Variáveis essenciais do `.env`
-
-O sample upstream (`packages/home-server/.env.sample`) é minimalista e **não basta** para o navegador aceitar a sessão. Se o login entrar em loop ou o sync falhar com "Invalid login credentials", confira estas variáveis primeiro:
-
-| Variável | Valor para `http://localhost` | Por quê |
-|---|---|---|
-| `COOKIE_DOMAIN` | `localhost` | **Essencial e fácil de esquecer.** Sem ela, o código usa o default `standardnotes.com` e o navegador rejeita os cookies de sessão no seu host. |
-| `COOKIE_SECURE` | `false` | Só para HTTP local. Em produção HTTPS, use `true`. |
-| `COOKIE_SAME_SITE` | `Lax` | O default do código é `None`, que **exige** `Secure`. `SameSite=None` sem `Secure` é rejeitado pelo Chromium — a sessão simplesmente não persiste. Web (`:3001`) e API (`:3000`) no mesmo host são same-site, então `Lax` funciona. |
-| `COOKIE_PARTITIONED` | `false` | Cookies `Partitioned` (CHIPS) também exigem `Secure`; com HTTP local precisam estar desligados. |
-| `JWT_SECRET`, `AUTH_JWT_SECRET`, `ENCRYPTION_SERVER_KEY`, `PSEUDO_KEY_PARAMS_KEY`, `VALET_TOKEN_SECRET` | segredos longos gerados com `openssl rand -hex 32` | Obrigatórios para assinar tokens e criptografar parâmetros no servidor. Vazios = servidor sobe, login quebra. |
-| `FREE_REVISIONS_FREQUENCY` | `300` | Segundos entre revisões remotas. O default upstream trata usuário só-CORE como "free" e aplica 86400 (1/dia); como não há plano pago aqui, mantemos 300s para todo mundo ter histórico completo. |
-| `PORT` | `3000` | Porta do home-server (pode ir no comando: `PORT=3000 yarn start`). |
-
-Em **produção HTTPS** (domínio próprio com TLS), o par correto é `COOKIE_SECURE=true` + `COOKIE_SAME_SITE=None` + `COOKIE_PARTITIONED=true`, com `COOKIE_DOMAIN` igual ao seu domínio. O login cookie-based só funciona com o par coerente — `Secure`/`SameSite`/`Partitioned` inconsistentes são rejeitados silenciosamente pelo navegador.
-
-Outras observações de configuração:
-
-- **CORS**: por padrão o servidor aceita origens `http://localhost:<porta>` (desenvolvimento local). Para outro domínio do web, defina `CORS_ALLOWED_ORIGINS=https://seu-dominio` no `.env`.
-- **Docker**: existe um `server/docker-compose.example.yml` upstream (MySQL + Redis) como caminho opcional. O caminho padrão do Retro Notes é o SQLite acima, sem Docker.
-- **CSP**: o `index.html` do web tem um script inline com hash SHA-256 fixo (também no `web.webpack.dev.js`). Se você alterar esse script, recalcule o hash — senão o navegador bloqueia o script e o app abre em branco.
-- **Websockets**: este fork não usa o serviço de websockets; sync é HTTP puro.
-
-## Desenvolvimento
+## Development and tests
 
 ```bash
-# web (Node 22.14.0, na raiz de app/)
+cd app
 yarn build:web
 yarn workspace @standardnotes/web test
 
-# server (Node 20.10.0, na raiz de server/)
+cd ../server
 yarn build
-yarn workspace @standardnotes/home-server build
-yarn workspace @standardnotes/files-server test
 ```
 
-Notas rápidas de implementação:
+The web build writes to `app/packages/web/dist`. The Docker web image serves that directory with a small Node server, generates `config.js` at container startup, and proxies `/api` so the client uses the same origin and `/api` prefix.
 
-- A liberação de recursos sem plano pago mora em `GetFeatureStatusUseCase` (snjs): uma allowlist de temas nativos, 2FA TOTP e histórico retorna `Entitled`; Files, SharedVaults, U2F, Super Editor e outros recursos fora do produto retornam `NoUserSubscription`.
-- O editor é sempre o Plain Editor: criação de notas força `com.standardnotes.plain-text` e o NoteView monta apenas o editor puro (notas antigas do Super Editor abrem como texto/fallback).
-- O pacote `files` do servidor usa repositórios em memória quando `CACHE_TYPE=memory`, então **não** precisa de Redis nem de `REDIS_URL` no modo SQLite.
-- Nunca edite `packages/encryption`, `packages/sncrypto-*` nem o caminho de sincronização/derivação de chaves — criptografia e sync são o upstream intacto.
+## Security and limitations
 
-## Upstream e licenças
+- Retro Notes uses the upstream Standard Notes end-to-end encryption. The server stores ciphertext and cannot recover your password.
+- There is no password reset. If you lose your password, the encrypted notes cannot be recovered.
+- The web app is the tested target. Desktop and native mobile apps are not ported.
+- Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` after creating your account on a public server.
+- Plain HTTP is for localhost only. Use an HTTPS reverse proxy for remote access so Web Crypto and cookies work in browsers.
+- The home-server uses a single SQLite database and an in-memory cache. Run one instance per data volume.
+- Transactional email and email backups are not part of the default self-host path.
+- Remote revision snapshots are throttled by `FREE_REVISIONS_FREQUENCY`. The session history tab restores recent edits immediately.
 
-Este projeto é um fork, não um fork "oficial" — veja [UPSTREAM.md](UPSTREAM.md) para os commits exatos, versões e datas dos pins.
+## Upstream and license
 
-- `app/` deriva de [standardnotes/app](https://github.com/standardnotes/app) — **AGPL-3.0** (`app/LICENSE`).
-- `server/` deriva de [standardnotes/server](https://github.com/standardnotes/server) — **GPL-3.0** (`server/LICENSE`); alguns pacotes declaram AGPL-3.0-or-later nos seus `package.json`.
-- Os arquivos de licença e avisos de copyright upstream são mantidos integralmente nas árvores. Nomes de pacotes internos (`@standardnotes/*`) foram preservados de propósito para minimizar divergência com o upstream.
+Retro Notes is a fork, not an official Standard Notes distribution. See [`UPSTREAM.md`](UPSTREAM.md) for pinned commits, upstream versions, and license details.
 
-Se você distribuir o Retro Notes, as obrigações do AGPL/GPL se aplicam ao código distribuído — leia as licenças.
+- `app/` derives from [standardnotes/app](https://github.com/standardnotes/app), licensed under AGPL-3.0. See `app/LICENSE`.
+- `server/` derives from [standardnotes/server](https://github.com/standardnotes/server), licensed under GPL-3.0 with some packages under AGPL-3.0-or-later. See `server/LICENSE`.
+- Original license files, copyright notices, and upstream attribution are preserved in both trees.
 
-## Limitações conhecidas
-
-- App **web** é o alvo testado. Os apps desktop/mobile do upstream não foram portados nem testados neste fork.
-- Sem serviço de e-mail transacional próprio: fluxos como backup diário por e-mail dependem de configuração externa e não fazem parte do caminho padrão.
-- O downgrade visual é intencional: preferências com apenas Account, General, Security, Backups, Appearance e About.
-
-## Status
-
-MVP funcional e verificado em dezembro de 2026 em Chromium headless contra o home-server SQLite local: registro, nota em texto puro persistida após reload, tag plana aplicada e filtro pela tag, restauração de revisão da sessão, TOTP ativando e sendo exigido no login, segundo login com sync, exportação `.txt`, tema Midnight e persistência de conta, nota e tag após reiniciar o home-server. A varredura das preferências e menus não encontrou Super, Files, folders, Listed, Clipper, Moments, vaults, upgrade ou planos.
+If you distribute Retro Notes, the AGPL and GPL obligations apply to the distributed code. Read the licenses before redistributing.
