@@ -90,7 +90,9 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
-        run: node .yarn/releases/yarn-3.2.1.cjs install --immutable --mode=skip-build
+        env:
+          YARN_ENABLE_SCRIPTS: 'false'
+        run: node .yarn/releases/yarn-3.2.1.cjs workspaces focus @standardnotes/mobile
 
       - uses: gradle/actions/setup-gradle@v4
 
