@@ -9,8 +9,14 @@ import { enableExperimentalFeaturesForFileAccessFix } from './enableExperimental
 import { CommandLineArgs } from './javascripts/Shared/CommandLineArgs'
 import { setupTesting } from './javascripts/Main/Utils/Testing'
 import { isTesting } from './javascripts/Main/Utils/Utils'
+import { isLinux } from './javascripts/Main/Types/Platforms'
 
 enableExperimentalFeaturesForFileAccessFix()
+
+if (isLinux()) {
+  /** Prefer Wayland when the session exposes it, with an automatic X11 fallback. */
+  app.commandLine.appendSwitch('ozone-platform-hint', 'auto')
+}
 
 if (isTesting()) {
   setupTesting()

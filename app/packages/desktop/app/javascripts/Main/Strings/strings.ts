@@ -1,6 +1,8 @@
 import { c } from 'ttag'
-import { AppName, jtString } from '@standardnotes/features'
+import { jtString } from '@standardnotes/features'
 import { Strings } from './types'
+
+const AppName = 'Substandard Notes'
 
 export function createStrings(): Strings {
   return {
@@ -44,8 +46,8 @@ export function createStrings(): Strings {
       automaticUpdatesDisabled: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Automatic Updates Disabled`,
       disableAutomaticBackups: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Disable Automatic Backups`,
       enableAutomaticBackups: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Enable Automatic Backups`,
-      emailSupport: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Email Support`,
-      website: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Website`,
+      emailSupport: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Report an Issue`,
+      website: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Project Website`,
       gitHub: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`GitHub`,
       discord: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Discord`,
       twitter: c('B8.MobileDesktopShared.Desktop.Menu.Label').t`Twitter`,

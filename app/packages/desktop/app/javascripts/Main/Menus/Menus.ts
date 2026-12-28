@@ -1,4 +1,3 @@
-import { DiscordUrl, SupportMailtoUrl, WebsiteUrl } from '@standardnotes/features'
 import { AppState } from 'app/AppState'
 import {
   app,
@@ -181,12 +180,10 @@ const enum MenuItemTypes {
 }
 
 const Urls = {
-  Support: SupportMailtoUrl,
-  Website: WebsiteUrl,
-  GitHub: 'https://github.com/standardnotes',
-  Discord: DiscordUrl,
-  Twitter: 'https://twitter.com/StandardNotes',
-  GitHubReleases: 'https://github.com/standardnotes/app/releases',
+  Support: 'https://github.com/aquaspy/substandard-notes/issues',
+  Website: 'https://github.com/aquaspy/substandard-notes',
+  GitHub: 'https://github.com/aquaspy/substandard-notes',
+  GitHubReleases: 'https://github.com/aquaspy/substandard-notes/releases',
 }
 
 function macAppMenu(appName: string): MenuItemConstructorOptions {
@@ -470,18 +467,6 @@ function helpMenu(window: Electron.BrowserWindow, shell: Electron.Shell) {
         label: str().gitHub,
         click() {
           void shell.openExternal(Urls.GitHub)
-        },
-      },
-      {
-        label: str().discord,
-        click() {
-          void shell.openExternal(Urls.Discord)
-        },
-      },
-      {
-        label: str().twitter,
-        click() {
-          void shell.openExternal(Urls.Twitter)
         },
       },
       Separator,

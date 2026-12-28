@@ -177,13 +177,19 @@ export function createSpellcheckerManager(
     availableSpellCheckerLanguages: string[],
     userLocale: string,
   ): Set<Language> {
-    const localeIsSupported = availableSpellCheckerLanguages.includes(userLocale)
-    if (localeIsSupported && isLanguage(userLocale)) {
-      return new Set([userLocale])
+    const languages = new Set<Language>()
+    if (isLanguage(userLocale) && availableSpellCheckerLanguages.includes(userLocale)) {
+      languages.add(userLocale)
     } else {
       log(`Spellchecker doesn't support locale '${userLocale}'.`)
-      return new Set()
     }
+
+    /** Substandard Notes ships with English as a second spellcheck language. */
+    if (availableSpellCheckerLanguages.includes(Language.EN_US)) {
+      languages.add(Language.EN_US)
+    }
+
+    return languages
   }
 
   function selectedLanguageCodes(): Set<Language> {
