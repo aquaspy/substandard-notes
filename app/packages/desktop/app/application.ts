@@ -1,8 +1,6 @@
 import { App, Shell, Event } from 'electron'
 import { AppState } from './AppState'
-import { createExtensionsServer } from './javascripts/Main/ExtensionsServer'
 import { Keychain } from './javascripts/Main/Keychain/Keychain'
-import { StoreKeys } from './javascripts/Main/Store/StoreKeys'
 import { AppName, initializeStrings } from './javascripts/Main/Strings'
 import { isLinux, isMac, isWindows } from './javascripts/Main/Types/Platforms'
 import { isDev } from './javascripts/Main/Utils/Utils'
@@ -127,9 +125,6 @@ async function finishApplicationInitialization({ app, shell, state }: { app: App
   if (state.isRunningVersionForFirstTime()) {
     await windowState.window.webContents.session.clearCache()
   }
-
-  const host = createExtensionsServer()
-  state.store.set(StoreKeys.ExtServerHost, host)
 
   /**
    * Close the keychain window after the main window is created, otherwise the

@@ -1,13 +1,7 @@
-import {
-  DirectoryManagerInterface,
-  FileBackupsDevice,
-  HomeServerManagerInterface,
-} from '@web/Application/Device/DesktopSnjsExports'
-import { Component } from '../Main/Packages/PackageManagerInterface'
+import { PlaintextBackupsMapping } from '@web/Application/Device/DesktopSnjsExports'
 import { NativeLocalizationState } from '@standardnotes/snjs'
 
-export interface CrossProcessBridge extends FileBackupsDevice, DirectoryManagerInterface, HomeServerManagerInterface {
-  get extServerHost(): string
+export interface CrossProcessBridge {
   get useNativeKeychain(): boolean
   get rendererPath(): string
   get isMacOS(): boolean
@@ -22,10 +16,24 @@ export interface CrossProcessBridge extends FileBackupsDevice, DirectoryManagerI
   setKeychainValue: (value: unknown) => Promise<void>
   clearKeychainValue(): Promise<boolean>
   displayAppMenu(): void
-  syncComponents(components: Component[]): void
   onSearch(text: string): void
   destroyAllData(): void
-  askForMediaAccess(type: 'camera' | 'microphone'): Promise<boolean>
+  wasLegacyTextBackupsExplicitlyDisabled(): Promise<boolean>
+  getLegacyTextBackupsLocation(): Promise<string | undefined>
+  saveTextBackupData(location: string, data: string): Promise<void>
+  savePlaintextNoteBackup(location: string, uuid: string, name: string, tags: string[], data: string): Promise<void>
+  openLocation(path: string): Promise<void>
+  presentDirectoryPickerForLocationChangeAndTransferOld(
+    appendPath: string,
+    oldLocation?: string,
+  ): Promise<string | undefined>
+  getDirectoryManagerLastErrorMessage(): Promise<string | undefined>
+  getPlaintextBackupsMappingFile(location: string): Promise<PlaintextBackupsMapping>
+  persistPlaintextBackupsMappingFile(location: string): Promise<void>
+  getTextBackupsCount(location: string): Promise<number>
+  getUserDocumentsDirectory(): Promise<string | undefined>
+  monitorPlaintextBackupsLocationForChanges(backupsDirectory: string): Promise<void>
+  joinPaths(...paths: string[]): Promise<string>
   syncMainProcessLocalization(state: NativeLocalizationState): Promise<void>
   readWebLocaleFile(relativePath: string): Promise<string>
 }

@@ -2,7 +2,7 @@
   "name": "@standardnotes/inner-desktop",
   "productName": "Substandard Notes",
   "private": true,
-  "version": "3.108.192",
+  "version": "0.1.0",
   "description": "Encrypted plain-text notes on your own server.",
   "author": "Substandard Notes contributors",
   "main": "./dist/index.js",
@@ -10,7 +10,6 @@
     "selfReferences": true
   },
   "dependencies": {
-    "@standardnotes/home-server": "^1.23.0",
     "keytar": "^7.9.0"
   }
 }

@@ -54,12 +54,6 @@ window.onload = () => {
   void loadAndStartApplication()
 }
 
-window.onunload = () => {
-  if (window.device) {
-    void window.device.stopHomeServer()
-  }
-}
-
 /** @returns whether the keychain structure is up to date or not */
 async function migrateKeychain(remoteBridge: CrossProcessBridge): Promise<boolean> {
   if (!remoteBridge.useNativeKeychain) {
@@ -82,10 +76,9 @@ async function migrateKeychain(remoteBridge: CrossProcessBridge): Promise<boolea
 
 async function createDesktopDevice(remoteBridge: CrossProcessBridge): Promise<DesktopDevice> {
   const useNativeKeychain = await migrateKeychain(remoteBridge)
-  const extensionsServerHost = remoteBridge.extServerHost
   const appVersion = remoteBridge.appVersion
 
-  return new DesktopDevice(remoteBridge, useNativeKeychain, extensionsServerHost, appVersion)
+  return new DesktopDevice(remoteBridge, useNativeKeychain, appVersion)
 }
 
 async function configureWindow(remoteBridge: CrossProcessBridge) {
@@ -154,15 +147,6 @@ window.electronMainEvents.setConsoleLogHandler((_: IpcRendererEvent, message: un
   window.webClient.consoleLog(message as string)
 })
 
-window.electronMainEvents.setInstallComponentCompleteHandler((_: IpcRendererEvent, data: unknown) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  void window.webClient.onComponentInstallationComplete((data as any).component, undefined)
-})
-
 window.electronMainEvents.setWatchedDirectoriesChangeHandler((_: IpcRendererEvent, changes: unknown) => {
   void window.webClient.handleWatchedDirectoriesChanges(changes as DesktopWatchedDirectoriesChanges)
-})
-
-window.electronMainEvents.setHomeServerStartedHandler((_: IpcRendererEvent, serverUrl: unknown) => {
-  void window.webClient.handleHomeServerStarted(serverUrl as string)
 })

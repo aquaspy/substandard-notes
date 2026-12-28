@@ -6,12 +6,10 @@ import path from 'path'
 import { AppMessageType, MessageType } from '../../../test/TestIpcMessage'
 import { AppState } from '../../AppState'
 import { MessageToWebApp } from '../Shared/IpcMessages'
-import { FilesBackupManager } from './FileBackups/FileBackupsManager'
+import { PlaintextBackupsManager } from './Backups/PlaintextBackupsManager'
 import { Keychain } from './Keychain/Keychain'
-import { MediaManager } from './Media/MediaManager'
 import { MenuManagerInterface } from './Menus/MenuManagerInterface'
 import { buildContextMenu, createMenuManager } from './Menus/Menus'
-import { initializePackageManager } from './Packages/PackageManager'
 import { RemoteBridge } from './Remote/RemoteBridge'
 import { initializeSearchManager } from './Search/SearchManager'
 import { createSpellcheckerManager } from './SpellcheckerManager'
@@ -24,7 +22,6 @@ import { checkForUpdate, setupUpdates } from './UpdateManager'
 import { handleTestMessage, send } from './Utils/Testing'
 import { isTesting, lowercaseDriveLetter } from './Utils/Utils'
 import { initializeZoomManager } from './ZoomManager'
-import { HomeServerManager } from './HomeServer/HomeServerManager'
 import { FilesManager } from './File/FilesManager'
 import { DirectoryManager } from './Directory/DirectoryManager'
 import { registerMainProcessLocalizationCallbacks } from './Localization/MainProcessLocalization'
@@ -66,7 +63,6 @@ export async function createWindowState({
   ;(global as any).RemoteBridge = new RemoteBridge(
     window,
     Keychain,
-    services.packageManager,
     services.searchManager,
     {
       destroySensitiveDirectories: () => {
@@ -75,9 +71,7 @@ export async function createWindowState({
       },
     },
     services.menuManager,
-    services.fileBackupsManager,
-    services.mediaManager,
-    services.homeServerManager,
+    services.plaintextBackupsManager,
     services.directoryManager,
   )
 
@@ -199,19 +193,14 @@ async function createWindow(store: Store): Promise<Electron.BrowserWindow> {
 }
 
 async function createWindowServices(window: Electron.BrowserWindow, appState: AppState, appLocale: string) {
-  const packageManager = await initializePackageManager(window.webContents)
   const searchManager = initializeSearchManager(window.webContents)
   initializeZoomManager(window, appState.store)
 
   const updateManager = setupUpdates(window, appState)
   const trayManager = createTrayManager(window, appState.store)
   const spellcheckerManager = createSpellcheckerManager(appState.store, window.webContents, appLocale)
-  const mediaManager = new MediaManager()
-
   const filesManager = new FilesManager()
   const directoryManager = new DirectoryManager(filesManager)
-
-  const homeServerManager = new HomeServerManager(window.webContents, filesManager)
 
   if (isTesting()) {
     handleTestMessage(MessageType.SpellCheckerManager, () => spellcheckerManager)
@@ -232,18 +221,18 @@ async function createWindowServices(window: Electron.BrowserWindow, appState: Ap
     },
   })
 
-  const fileBackupsManager = new FilesBackupManager(appState, window.webContents, filesManager)
+  const plaintextBackupsManager = new PlaintextBackupsManager(appState, window.webContents, filesManager, {
+    documentsDir: Paths.documentsDir,
+    homeDir: Paths.homeDir,
+  })
 
   return {
     updateManager,
     trayManager,
     spellcheckerManager,
     menuManager,
-    packageManager,
     searchManager,
-    fileBackupsManager,
-    mediaManager,
-    homeServerManager,
+    plaintextBackupsManager,
     directoryManager,
   }
 }

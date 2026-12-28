@@ -8,61 +8,57 @@ import {
   PlaintextBackupsMapping,
 } from '@web/Application/Device/DesktopSnjsExports'
 import { WebOrDesktopDevice } from '@web/Application/Device/WebOrDesktopDevice'
-import { Component } from '../Main/Packages/PackageManagerInterface'
 import { CrossProcessBridge } from './CrossProcessBridge'
 
 const FallbackLocalStorageKey = 'keychain'
 
 export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceInterface {
   public environment: Environment.Desktop = Environment.Desktop
+  public extensionsServerHost = ''
 
   constructor(
     private remoteBridge: CrossProcessBridge,
     private useNativeKeychain: boolean,
-    public extensionsServerHost: string,
     appVersion: string,
   ) {
     super(appVersion)
   }
 
+  // The desktop client uses an external server and no embedded home server.
   async getHomeServerUrl(): Promise<string | undefined> {
-    return this.remoteBridge.getHomeServerUrl()
+    return undefined
   }
 
   async getHomeServerLastErrorMessage(): Promise<string | undefined> {
-    return this.remoteBridge.getHomeServerLastErrorMessage()
+    return 'The desktop client uses an external server. Start it with Docker or use substandardnotes.com.'
   }
 
   async isHomeServerRunning(): Promise<boolean> {
-    return this.remoteBridge.isHomeServerRunning()
+    return false
   }
 
-  async activatePremiumFeatures(username: string, subscriptionId: number): Promise<string | undefined> {
-    return this.remoteBridge.activatePremiumFeatures(username, subscriptionId)
+  async activatePremiumFeatures(): Promise<string | undefined> {
+    return undefined
   }
 
-  async setHomeServerConfiguration(configurationJSONString: string): Promise<void> {
-    return this.remoteBridge.setHomeServerConfiguration(configurationJSONString)
-  }
+  async setHomeServerConfiguration(): Promise<void> {}
 
   async getHomeServerConfiguration(): Promise<string | undefined> {
-    return this.remoteBridge.getHomeServerConfiguration()
+    return undefined
   }
 
-  async setHomeServerDataLocation(location: string): Promise<void> {
-    return this.remoteBridge.setHomeServerDataLocation(location)
-  }
+  async setHomeServerDataLocation(): Promise<void> {}
 
   startHomeServer(): Promise<string | undefined> {
-    return this.remoteBridge.startHomeServer()
+    return Promise.resolve('The desktop client uses an external server.')
   }
 
   stopHomeServer(): Promise<string | undefined> {
-    return this.remoteBridge.stopHomeServer()
+    return Promise.resolve(undefined)
   }
 
   getHomeServerLogs(): Promise<string[]> {
-    return this.remoteBridge.getHomeServerLogs()
+    return Promise.resolve([])
   }
 
   openLocation(path: string): Promise<void> {
@@ -80,9 +76,33 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
     return this.remoteBridge.getDirectoryManagerLastErrorMessage()
   }
 
-  getFilesBackupsMappingFile(location: string): Promise<FileBackupsMapping> {
-    return this.remoteBridge.getFilesBackupsMappingFile(location)
+  // Attachments are not part of Substandard Notes. Keep the interface methods
+  // as safe no-ops so old migrations cannot crash.
+  async getFilesBackupsMappingFile(): Promise<FileBackupsMapping> {
+    return { version: '1.0.0', files: {} }
   }
+
+  async saveFilesBackupsFile(): Promise<'success' | 'failed'> {
+    return 'failed'
+  }
+
+  async getFileBackupReadToken(): Promise<FileBackupReadToken> {
+    throw new Error('File backups are not supported.')
+  }
+
+  async readNextChunk(): Promise<FileBackupReadChunkResponse> {
+    throw new Error('File backups are not supported.')
+  }
+
+  async isLegacyFilesBackupsEnabled(): Promise<boolean> {
+    return false
+  }
+
+  async getLegacyFilesBackupsLocation(): Promise<string | undefined> {
+    return undefined
+  }
+
+  async migrateLegacyFileBackupsToNewStructure(): Promise<void> {}
 
   getPlaintextBackupsMappingFile(location: string): Promise<PlaintextBackupsMapping> {
     return this.remoteBridge.getPlaintextBackupsMappingFile(location)
@@ -98,8 +118,7 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
 
   async getKeychainValue() {
     if (this.useNativeKeychain) {
-      const keychainValue = await this.remoteBridge.getKeychainValue()
-      return keychainValue
+      return this.remoteBridge.getKeychainValue()
     } else {
       const value = window.localStorage.getItem(FallbackLocalStorageKey)
       if (value) {
@@ -124,9 +143,7 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
     }
   }
 
-  syncComponents(components: Component[]) {
-    this.remoteBridge.syncComponents(components)
-  }
+  syncComponents(): void {}
 
   onSearch(text: string) {
     this.remoteBridge.onSearch(text)
@@ -138,14 +155,6 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
     this.remoteBridge.destroyAllData()
 
     return { killsApplication: true }
-  }
-
-  public isLegacyFilesBackupsEnabled(): Promise<boolean> {
-    return this.remoteBridge.isLegacyFilesBackupsEnabled()
-  }
-
-  public getLegacyFilesBackupsLocation(): Promise<string | undefined> {
-    return this.remoteBridge.getLegacyFilesBackupsLocation()
   }
 
   wasLegacyTextBackupsExplicitlyDisabled(): Promise<boolean> {
@@ -168,31 +177,6 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
     return this.remoteBridge.savePlaintextNoteBackup(location, uuid, name, tags, data)
   }
 
-  async saveFilesBackupsFile(
-    location: string,
-    uuid: string,
-    metaFile: string,
-    downloadRequest: {
-      chunkSizes: number[]
-      valetToken: string
-      url: string
-    },
-  ): Promise<'success' | 'failed'> {
-    return this.remoteBridge.saveFilesBackupsFile(location, uuid, metaFile, downloadRequest)
-  }
-
-  getFileBackupReadToken(filePath: string): Promise<FileBackupReadToken> {
-    return this.remoteBridge.getFileBackupReadToken(filePath)
-  }
-
-  migrateLegacyFileBackupsToNewStructure(newPath: string): Promise<void> {
-    return this.remoteBridge.migrateLegacyFileBackupsToNewStructure(newPath)
-  }
-
-  readNextChunk(token: string): Promise<FileBackupReadChunkResponse> {
-    return this.remoteBridge.readNextChunk(token)
-  }
-
   monitorPlaintextBackupsLocationForChanges(backupsDirectory: string): Promise<void> {
     return this.remoteBridge.monitorPlaintextBackupsLocationForChanges(backupsDirectory)
   }
@@ -209,7 +193,7 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
     return false
   }
 
-  askForMediaAccess(type: 'camera' | 'microphone'): Promise<boolean> {
-    return this.remoteBridge.askForMediaAccess(type)
+  async askForMediaAccess(): Promise<boolean> {
+    return false
   }
 }

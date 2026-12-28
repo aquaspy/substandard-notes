@@ -1,7 +1,6 @@
 import { Language } from '../SpellcheckerManager'
 
 export enum StoreKeys {
-  ExtServerHost = 'extServerHost',
   UseSystemMenuBar = 'useSystemMenuBar',
   MenuBarVisible = 'isMenuBarVisible',
   MinimizeToTray = 'minimizeToTray',
@@ -11,17 +10,11 @@ export enum StoreKeys {
   UseNativeKeychain = 'useNativeKeychain',
   LastRunVersion = 'LastRunVersion',
 
-  HomeServerDataLocation = 'HomeServerDataLocation',
-
   LegacyTextBackupsLocation = 'backupsLocation',
   LegacyTextBackupsDisabled = 'backupsDisabled',
-
-  LegacyFileBackupsEnabled = 'fileBackupsEnabled',
-  LegacyFileBackupsLocation = 'fileBackupsLocation',
 }
 
 export interface StoreData {
-  [StoreKeys.ExtServerHost]: string
   [StoreKeys.UseSystemMenuBar]: boolean
   [StoreKeys.MenuBarVisible]: boolean
   [StoreKeys.MinimizeToTray]: boolean
@@ -33,7 +26,4 @@ export interface StoreData {
 
   [StoreKeys.LegacyTextBackupsLocation]: string
   [StoreKeys.LegacyTextBackupsDisabled]: boolean
-
-  [StoreKeys.LegacyFileBackupsEnabled]: boolean
-  [StoreKeys.LegacyFileBackupsLocation]: string
 }

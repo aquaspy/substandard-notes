@@ -18,12 +18,6 @@ process.once('loaded', function () {
     setWatchedDirectoriesChangeHandler: (handler: MainEventHandler) =>
       ipcRenderer.on(MessageToWebApp.WatchedDirectoriesChanges, handler),
 
-    setInstallComponentCompleteHandler: (handler: MainEventHandler) =>
-      ipcRenderer.on(MessageToWebApp.InstallComponentComplete, handler),
-
-    setHomeServerStartedHandler: (handler: MainEventHandler) =>
-      ipcRenderer.on(MessageToWebApp.HomeServerStarted, handler),
-
     setConsoleLogHandler: (handler: MainEventHandler) => ipcRenderer.on(MessageToWebApp.ConsoleLog, handler),
   }
 

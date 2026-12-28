@@ -3,7 +3,6 @@ import fs, { PathLike } from 'fs'
 import fse from 'fs-extra'
 import { debounce } from 'lodash'
 import path from 'path'
-import yauzl from 'yauzl'
 import { Result } from '@standardnotes/domain-core'
 import { c } from 'ttag'
 
@@ -207,75 +206,6 @@ export class FilesManager implements FilesManagerInterface {
         c('B8.MobileDesktopShared.Desktop.Error').t`Could not move directory contents: ${errorMessage}`,
       )
     }
-  }
-
-  async extractZip(source: string, dest: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      yauzl.open(source, { lazyEntries: true, autoClose: true }, (err, zipFile) => {
-        let cancelled = false
-
-        const tryReject = (err: Error) => {
-          if (!cancelled) {
-            cancelled = true
-            reject(err)
-          }
-        }
-
-        if (err) {
-          return tryReject(err)
-        }
-
-        if (!zipFile) {
-          return tryReject(new Error('zipFile === undefined'))
-        }
-
-        zipFile.readEntry()
-
-        zipFile.on('close', resolve)
-
-        zipFile.on('entry', (entry) => {
-          if (cancelled) {
-            return
-          }
-
-          const isEntryDirectory = entry.fileName.endsWith('/')
-          if (isEntryDirectory) {
-            zipFile.readEntry()
-            return
-          }
-
-          zipFile.openReadStream(entry, async (err, stream) => {
-            if (cancelled) {
-              return
-            }
-
-            if (err) {
-              return tryReject(err)
-            }
-
-            if (!stream) {
-              return tryReject(new Error('stream === undefined'))
-            }
-
-            stream.on('error', tryReject)
-
-            const filepath = path.join(dest, entry.fileName)
-
-            try {
-              await this.ensureDirectoryExists(path.dirname(filepath))
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            } catch (error: any) {
-              return tryReject(error)
-            }
-            const writeStream = fs.createWriteStream(filepath).on('error', tryReject).on('error', tryReject)
-
-            stream.pipe(writeStream).on('close', () => {
-              zipFile.readEntry()
-            })
-          })
-        })
-      })
-    })
   }
 
   async moveFiles(sources: string[], destDir: string): Promise<void[]> {

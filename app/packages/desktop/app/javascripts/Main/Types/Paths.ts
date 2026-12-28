@@ -1,4 +1,3 @@
-import decryptScript from 'decrypt/dist/decrypt.html'
 import { app } from 'electron'
 import path from 'path'
 import grantLinuxPasswordsAccess from '../../../grantLinuxPasswordsAccess.html'
@@ -9,13 +8,6 @@ function url(fileName: string): string {
     return 'file://' + path.resolve(__dirname, process.env.APP_RELATIVE_PATH as string, fileName)
   }
   return 'file://' + path.resolve(__dirname, fileName)
-}
-
-function filePath(fileName: string): string {
-  if ('APP_RELATIVE_PATH' in process.env) {
-    return path.join(__dirname, process.env.APP_RELATIVE_PATH as string, fileName)
-  }
-  return path.join(__dirname, fileName)
 }
 
 export const Urls = {
@@ -53,26 +45,11 @@ export const Paths = {
   get tempDir(): string {
     return app.getPath('temp')
   },
-  get extensionsDirRelative(): string {
-    return 'Extensions'
-  },
-  get extensionsDir(): string {
-    return path.join(Paths.userDataDir, 'Extensions')
-  },
-  get extensionsMappingJson(): string {
-    return path.join(Paths.extensionsDir, 'mapping.json')
-  },
   get windowPositionJson(): string {
     return path.join(Paths.userDataDir, 'window-position.json')
   },
-  get decryptScript(): string {
-    return filePath(decryptScript)
-  },
   get preloadJs(): string {
     return path.join(__dirname, 'javascripts/renderer/preload.js')
-  },
-  get components(): string {
-    return `${app.getAppPath()}/dist/web/components/assets`
   },
   get grantLinuxPasswordsAccessJs(): string {
     return path.join(__dirname, 'javascripts/renderer/grantLinuxPasswordsAccess.js')

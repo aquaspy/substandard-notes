@@ -1,20 +1,10 @@
 import { LoggingDomain, log } from './../../../Logging'
-import {
-  FileBackupsDevice,
-  FileBackupsMapping,
-  FileBackupReadToken,
-  FileBackupReadChunkResponse,
-  PlaintextBackupsMapping,
-  DesktopWatchedDirectoriesChange,
-} from '@web/Application/Device/DesktopSnjsExports'
+import { PlaintextBackupsMapping, DesktopWatchedDirectoriesChange } from '@web/Application/Device/DesktopSnjsExports'
 import { AppState } from 'app/AppState'
-import { promises as fs, existsSync } from 'fs'
+import { promises as fs } from 'fs'
 import { WebContents } from 'electron'
 import { StoreKeys } from '../Store/StoreKeys'
 import path from 'path'
-import { FileDownloader } from './FileDownloader'
-import { FileReadOperation } from './FileReadOperation'
-import { Paths } from '../Types/Paths'
 import { MessageToWebApp } from '../../Shared/IpcMessages'
 import { FilesManagerInterface } from '../File/FilesManagerInterface'
 import { sanitizeFileName } from '@standardnotes/utils'
@@ -22,67 +12,27 @@ import { AppName } from '../Strings'
 
 const TextBackupFileExtension = '.txt'
 
-export const FileBackupsConstantsV1 = {
-  Version: '1.0.0',
-  MetadataFileName: 'metadata.sn.json',
-  BinaryFileName: 'file.encrypted',
+/**
+ * Plaintext note backups only. The desktop client no longer stores or backs
+ * up attachments, so the old encrypted file-backup code is intentionally gone.
+ */
+type BackupsPaths = {
+  documentsDir: string | undefined
+  homeDir: string | undefined
 }
 
-export class FilesBackupManager implements FileBackupsDevice {
-  private readOperations: Map<string, FileReadOperation> = new Map()
+export class PlaintextBackupsManager {
   private plaintextMappingCache?: PlaintextBackupsMapping
 
   constructor(
     private appState: AppState,
     private webContents: WebContents,
     private filesManager: FilesManagerInterface,
+    private paths: BackupsPaths,
   ) {}
-
-  private async findUuidForPlaintextBackupFileName(
-    backupsDirectory: string,
-    targetFilename: string,
-  ): Promise<string | undefined> {
-    const mapping = await this.getPlaintextBackupsMappingFile(backupsDirectory)
-
-    const uuid = Object.keys(mapping.files).find((uuid) => {
-      const entries = mapping.files[uuid]
-      for (const entry of entries) {
-        const filePath = entry.path
-        const filename = path.basename(filePath)
-        if (filename === targetFilename) {
-          return true
-        }
-      }
-      return false
-    })
-
-    return uuid
-  }
 
   async joinPaths(...paths: string[]): Promise<string> {
     return path.join(...paths)
-  }
-
-  public async migrateLegacyFileBackupsToNewStructure(newLocation: string): Promise<void> {
-    const legacyLocation = await this.getLegacyFilesBackupsLocation()
-    if (!legacyLocation) {
-      return
-    }
-
-    await this.filesManager.ensureDirectoryExists(newLocation)
-
-    const legacyMappingLocation = path.join(legacyLocation, 'info.json')
-    const newMappingLocation = this.getFileBackupsMappingFilePath(newLocation)
-    await this.filesManager.ensureDirectoryExists(path.dirname(newMappingLocation))
-    if (existsSync(legacyMappingLocation)) {
-      await this.filesManager.moveFile(legacyMappingLocation, newMappingLocation)
-    }
-
-    await this.filesManager.moveDirContents(legacyLocation, newLocation)
-  }
-
-  public async isLegacyFilesBackupsEnabled(): Promise<boolean> {
-    return this.appState.store.get(StoreKeys.LegacyFileBackupsEnabled)
   }
 
   async wasLegacyTextBackupsExplicitlyDisabled(): Promise<boolean> {
@@ -91,11 +41,7 @@ export class FilesBackupManager implements FileBackupsDevice {
   }
 
   async getUserDocumentsDirectory(): Promise<string | undefined> {
-    return Paths.documentsDir
-  }
-
-  public async getLegacyFilesBackupsLocation(): Promise<string | undefined> {
-    return this.appState.store.get(StoreKeys.LegacyFileBackupsLocation)
+    return this.paths.documentsDir
   }
 
   async getLegacyTextBackupsLocation(): Promise<string | undefined> {
@@ -105,112 +51,12 @@ export class FilesBackupManager implements FileBackupsDevice {
     }
 
     const LegacyTextBackupsDirectory = `${AppName} Backups`
-    const homeDir = Paths.homeDir
+    const homeDir = this.paths.homeDir
     if (homeDir) {
       return path.join(homeDir, LegacyTextBackupsDirectory)
     }
 
     return undefined
-  }
-
-  private getFileBackupsMappingFilePath(backupsLocation: string): string {
-    return path.join(backupsLocation, '.settings', 'info.json')
-  }
-
-  private async getFileBackupsMappingFileFromDisk(backupsLocation: string): Promise<FileBackupsMapping | undefined> {
-    return this.filesManager.readJSONFile<FileBackupsMapping>(this.getFileBackupsMappingFilePath(backupsLocation))
-  }
-
-  private defaulFileBackupstMappingFileValue(): FileBackupsMapping {
-    return { version: FileBackupsConstantsV1.Version, files: {} }
-  }
-
-  async getFilesBackupsMappingFile(backupsLocation: string): Promise<FileBackupsMapping> {
-    const data = await this.getFileBackupsMappingFileFromDisk(backupsLocation)
-
-    if (!data) {
-      return this.defaulFileBackupstMappingFileValue()
-    }
-
-    for (const entry of Object.values(data.files)) {
-      entry.backedUpOn = new Date(entry.backedUpOn)
-    }
-
-    return data
-  }
-
-  private async saveFilesBackupsMappingFile(location: string, file: FileBackupsMapping): Promise<'success' | 'failed'> {
-    await this.filesManager.writeJSONFile(this.getFileBackupsMappingFilePath(location), file)
-
-    return 'success'
-  }
-
-  async saveFilesBackupsFile(
-    location: string,
-    uuid: string,
-    metaFile: string,
-    downloadRequest: {
-      chunkSizes: number[]
-      valetToken: string
-      url: string
-    },
-  ): Promise<'success' | 'failed'> {
-    const fileDir = path.join(location, uuid)
-    const metaFilePath = path.join(fileDir, FileBackupsConstantsV1.MetadataFileName)
-    const binaryPath = path.join(fileDir, FileBackupsConstantsV1.BinaryFileName)
-
-    await this.filesManager.ensureDirectoryExists(fileDir)
-
-    await this.filesManager.writeFile(metaFilePath, metaFile)
-
-    const downloader = new FileDownloader(
-      downloadRequest.chunkSizes,
-      downloadRequest.valetToken,
-      downloadRequest.url,
-      binaryPath,
-    )
-
-    const result = await downloader.run()
-
-    if (result === 'success') {
-      const mapping = await this.getFilesBackupsMappingFile(location)
-
-      mapping.files[uuid] = {
-        backedUpOn: new Date(),
-        relativePath: uuid,
-        metadataFileName: FileBackupsConstantsV1.MetadataFileName,
-        binaryFileName: FileBackupsConstantsV1.BinaryFileName,
-        version: FileBackupsConstantsV1.Version,
-      }
-
-      await this.saveFilesBackupsMappingFile(location, mapping)
-    }
-
-    return result
-  }
-
-  async getFileBackupReadToken(filePath: string): Promise<FileBackupReadToken> {
-    const operation = new FileReadOperation(filePath)
-
-    this.readOperations.set(operation.token, operation)
-
-    return operation.token
-  }
-
-  async readNextChunk(token: string): Promise<FileBackupReadChunkResponse> {
-    const operation = this.readOperations.get(token)
-
-    if (!operation) {
-      return Promise.reject(new Error('Invalid token'))
-    }
-
-    const result = await operation.readNextChunk()
-
-    if (result.isLast) {
-      this.readOperations.delete(token)
-    }
-
-    return result
   }
 
   async getTextBackupsCount(location: string): Promise<number> {
@@ -221,28 +67,16 @@ export class FilesBackupManager implements FileBackupsDevice {
 
   async saveTextBackupData(location: string, data: string): Promise<void> {
     log(LoggingDomain.Backups, 'Saving text backup data', 'to', location)
-    let success: boolean
 
     try {
       await this.filesManager.ensureDirectoryExists(location)
       const name = `${new Date().toISOString().replace(/:/g, '-')}${TextBackupFileExtension}`
       const filePath = path.join(location, name)
       await fs.writeFile(filePath, data)
-      success = true
+      log(LoggingDomain.Backups, 'Finished saving text backup data', { success: true })
     } catch (err) {
-      success = false
       console.error('An error occurred saving backup file', err)
-    }
-
-    log(LoggingDomain.Backups, 'Finished saving text backup data', { success })
-  }
-
-  async copyDecryptScript(location: string) {
-    try {
-      await this.filesManager.ensureDirectoryExists(location)
-      await fs.copyFile(Paths.decryptScript, path.join(location, path.basename(Paths.decryptScript)))
-    } catch (error) {
-      console.error(error)
+      log(LoggingDomain.Backups, 'Finished saving text backup data', { success: false })
     }
   }
 
@@ -331,10 +165,10 @@ export class FilesBackupManager implements FileBackupsDevice {
       if (!existingRecord) {
         mapping.files[uuid].push({
           tag: forTag,
-          path: path.join(relativePath, filename),
+          path: path.join(relativePath, sanitizedFilename),
         })
       } else {
-        existingRecord.path = path.join(relativePath, filename)
+        existingRecord.path = path.join(relativePath, sanitizedFilename)
         existingRecord.tag = forTag
       }
     }
@@ -397,5 +231,22 @@ export class FilesBackupManager implements FileBackupsDevice {
       }
       throw err
     }
+  }
+
+  private async findUuidForPlaintextBackupFileName(
+    backupsDirectory: string,
+    targetFilename: string,
+  ): Promise<string | undefined> {
+    const mapping = await this.getPlaintextBackupsMappingFile(backupsDirectory)
+
+    return Object.keys(mapping.files).find((uuid) => {
+      const entries = mapping.files[uuid]
+      for (const entry of entries) {
+        if (path.basename(entry.path) === targetFilename) {
+          return true
+        }
+      }
+      return false
+    })
   }
 }

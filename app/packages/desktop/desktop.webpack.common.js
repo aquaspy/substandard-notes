@@ -9,7 +9,7 @@ const webpack = require('webpack')
 const { DefinePlugin } = require('webpack')
 const TerserPlugin = require('terser-webpack-plugin')
 
-module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatures = false, snap = false } = {}) {
+module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatures = false } = {}) {
   const moduleConfig = {
     rules: [
       {
@@ -48,7 +48,6 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
   }
 
   const EXPERIMENTAL_FEATURES = JSON.stringify(experimentalFeatures)
-  const IS_SNAP = JSON.stringify(snap ? true : false)
 
   const electronMainConfig = {
     entry: {
@@ -67,7 +66,6 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
     module: moduleConfig,
     externals: {
       keytar: 'commonjs keytar',
-      "@standardnotes/home-server": "commonjs @standardnotes/home-server",
     },
     optimization: {
       minimizer: [
@@ -79,7 +77,6 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
     plugins: [
       new DefinePlugin({
         EXPERIMENTAL_FEATURES,
-        IS_SNAP,
       }),
       new CopyPlugin({
         patterns: [
@@ -88,11 +85,8 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
             to: 'web',
           },
           {
-            from: 'app/node_modules',
-            to: 'node_modules',
-            globOptions: {
-              ignore: ['**/@standardnotes/inner-desktop/**'],
-            },
+            from: path.resolve(__dirname, 'node_modules', 'keytar'),
+            to: 'node_modules/keytar',
           },
           {
             from: 'app/stylesheets/renderer.css',

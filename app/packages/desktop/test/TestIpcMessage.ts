@@ -17,7 +17,6 @@ export interface AppTestMessage {
 export enum AppMessageType {
   Ready,
   WindowLoaded,
-  SavedBackup,
   Log,
 }
 
@@ -36,15 +35,12 @@ export enum MessageType {
   BackupsLocation,
   PerformBackup,
   ChangeBackupsLocation,
-  CopyDecryptScript,
   MenuReloaded,
   UpdateState,
   CheckForUpdate,
   UpdateManagerNotifiedStateChange,
   Relaunch,
   DataArchive,
-  GetJSON,
-  DownloadFile,
   AutoUpdateEnabled,
   HasReloadedMenu,
   AppStateCall,

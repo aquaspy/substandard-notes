@@ -15,7 +15,6 @@ export interface FilesManagerInterface {
   isChildOfDir(parent: string, potentialChild: string): boolean
   moveDirectory(dir: string, destination: string): Promise<Result<string>>
   moveDirContents(srcDir: string, destDir: string): Promise<Result<string>>
-  extractZip(source: string, dest: string): Promise<void>
   moveFiles(sources: string[], destDir: string): Promise<void[]>
   moveFile(source: PathLike, destination: PathLike): Promise<void>
   deleteFileIfExists(filePath: PathLike): Promise<void>
