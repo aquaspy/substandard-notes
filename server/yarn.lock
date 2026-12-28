@@ -2824,16 +2824,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@grpc/grpc-js@npm:1.9.13":
-  version: 1.9.13
-  resolution: "@grpc/grpc-js@npm:1.9.13"
-  dependencies:
-    "@grpc/proto-loader": "npm:^0.7.8"
-    "@types/node": "npm:>=12.12.47"
-  checksum: c52150053ca3911bf9ec5012265aa754627aba9c60577ef07c594c5c22896e939ec0f656cc130a54a8651ea0ae23f385a4a48868fc71ff56dff54eeaec8b6912
-  languageName: node
-  linkType: hard
-
 "@grpc/grpc-js@npm:^1.7.1":
   version: 1.9.5
   resolution: "@grpc/grpc-js@npm:1.9.5"
@@ -3259,25 +3249,6 @@ __metadata:
   bin:
     node-pre-gyp: bin/node-pre-gyp
   checksum: ebdde8d64be15755cec0deed373b99d518aff48ff48a7e001db8d52da76df05dd9b76ccf532bb8f9fdc575b2c2517117885cd8cb5bacc31853ef32b6cc492533
-  languageName: node
-  linkType: hard
-
-"@mapbox/node-pre-gyp@npm:^1.0.5":
-  version: 1.0.11
-  resolution: "@mapbox/node-pre-gyp@npm:1.0.11"
-  dependencies:
-    detect-libc: "npm:^2.0.0"
-    https-proxy-agent: "npm:^5.0.0"
-    make-dir: "npm:^3.1.0"
-    node-fetch: "npm:^2.6.7"
-    nopt: "npm:^5.0.0"
-    npmlog: "npm:^5.0.1"
-    rimraf: "npm:^3.0.2"
-    semver: "npm:^7.3.5"
-    tar: "npm:^6.1.11"
-  bin:
-    node-pre-gyp: bin/node-pre-gyp
-  checksum: 59529a2444e44fddb63057152452b00705aa58059079191126c79ac1388ae4565625afa84ed4dd1bf017d1111ab6e47907f7c5192e06d83c9496f2f3e708680a
   languageName: node
   linkType: hard
 
@@ -5158,11 +5129,9 @@ __metadata:
   resolution: "@standardnotes/api-gateway@workspace:packages/api-gateway"
   dependencies:
     "@aws-sdk/client-sns": "npm:^3.490.0"
-    "@grpc/grpc-js": "npm:1.9.13"
     "@standardnotes/domain-core": "workspace:^"
     "@standardnotes/domain-events": "workspace:*"
     "@standardnotes/domain-events-infra": "workspace:*"
-    "@standardnotes/grpc": "workspace:^"
     "@standardnotes/security": "workspace:*"
     "@standardnotes/time": "workspace:*"
     "@types/cookie-parser": "npm:^1"
@@ -5218,7 +5187,6 @@ __metadata:
     "@aws-sdk/client-sqs": "npm:^3.484.0"
     "@cbor-extract/cbor-extract-linux-arm64": "npm:^2.1.1"
     "@cbor-extract/cbor-extract-linux-x64": "npm:^2.1.1"
-    "@grpc/grpc-js": "npm:1.9.13"
     "@simplewebauthn/server": "npm:^8.1.1"
     "@simplewebauthn/typescript-types": "npm:^8.0.0"
     "@standardnotes/api": "npm:^1.26.26"
@@ -5227,7 +5195,6 @@ __metadata:
     "@standardnotes/domain-events": "workspace:*"
     "@standardnotes/domain-events-infra": "workspace:*"
     "@standardnotes/features": "npm:^1.59.7"
-    "@standardnotes/grpc": "workspace:^"
     "@standardnotes/predicates": "workspace:*"
     "@standardnotes/responses": "npm:^1.13.27"
     "@standardnotes/security": "workspace:*"
@@ -5358,64 +5325,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@standardnotes/files-server@workspace:^, @standardnotes/files-server@workspace:packages/files":
-  version: 0.0.0-use.local
-  resolution: "@standardnotes/files-server@workspace:packages/files"
-  dependencies:
-    "@aws-sdk/client-s3": "npm:^3.484.0"
-    "@aws-sdk/client-sns": "npm:^3.484.0"
-    "@aws-sdk/client-sqs": "npm:^3.484.0"
-    "@standardnotes/domain-core": "workspace:^"
-    "@standardnotes/domain-events": "workspace:*"
-    "@standardnotes/domain-events-infra": "workspace:*"
-    "@standardnotes/security": "workspace:*"
-    "@standardnotes/sncrypto-common": "npm:^1.13.4"
-    "@standardnotes/sncrypto-node": "workspace:*"
-    "@standardnotes/time": "workspace:*"
-    "@types/connect-busboy": "npm:^1.0.0"
-    "@types/cors": "npm:^2.8.9"
-    "@types/express": "npm:^4.17.14"
-    "@types/ioredis": "npm:^5.0.0"
-    "@types/jest": "npm:^29.5.1"
-    "@types/jsonwebtoken": "npm:^9.0.1"
-    "@types/node": "npm:^20.5.7"
-    "@types/prettyjson": "npm:^0.0.30"
-    "@types/uuid": "npm:^9.0.3"
-    connect-busboy: "npm:^1.0.0"
-    cors: "npm:^2.8.5"
-    dayjs: "npm:^1.11.6"
-    dotenv: "npm:^16.0.1"
-    express: "npm:^4.18.2"
-    express-robots-txt: "npm:^1.0.0"
-    express-winston: "npm:^4.0.5"
-    helmet: "npm:^7.0.0"
-    inversify: "npm:^6.0.1"
-    inversify-express-utils: "npm:^6.4.3"
-    ioredis: "npm:^5.2.4"
-    jest: "npm:^29.5.0"
-    jsonwebtoken: "npm:^9.0.0"
-    prettyjson: "npm:^1.2.5"
-    reflect-metadata: "npm:^0.2.1"
-    ts-jest: "npm:^29.1.0"
-    typescript: "npm:^5.0.4"
-    uuid: "npm:^9.0.0"
-    winston: "npm:^3.8.1"
-  languageName: unknown
-  linkType: soft
-
-"@standardnotes/grpc@workspace:^, @standardnotes/grpc@workspace:packages/grpc":
-  version: 0.0.0-use.local
-  resolution: "@standardnotes/grpc@workspace:packages/grpc"
-  dependencies:
-    "@grpc/grpc-js": "npm:1.9.13"
-    "@types/google-protobuf": "npm:^3"
-    google-protobuf: "npm:^3.21.2"
-    grpc-tools: "npm:^1.12.4"
-    grpc_tools_node_protoc_ts: "npm:^5.3.3"
-    typescript: "npm:^5.0.4"
-  languageName: unknown
-  linkType: soft
-
 "@standardnotes/home-server@workspace:packages/home-server":
   version: 0.0.0-use.local
   resolution: "@standardnotes/home-server@workspace:packages/home-server"
@@ -5424,7 +5333,6 @@ __metadata:
     "@standardnotes/auth-server": "workspace:^"
     "@standardnotes/domain-core": "workspace:^"
     "@standardnotes/domain-events-infra": "workspace:^"
-    "@standardnotes/files-server": "workspace:^"
     "@standardnotes/revisions-server": "workspace:^"
     "@standardnotes/syncing-server": "workspace:^"
     "@types/cookie-parser": "npm:^1"
@@ -5551,11 +5459,6 @@ __metadata:
     ts-node: "npm:^10.9.1"
     typescript: "npm:^5.0.4"
     typescript-eslint: "npm:^8.0.0"
-  dependenciesMeta:
-    grpc-tools@1.12.4:
-      unplugged: true
-    grpc_tools_node_protoc_ts@5.3.3:
-      unplugged: true
   languageName: unknown
   linkType: soft
 
@@ -5603,13 +5506,11 @@ __metadata:
     "@aws-sdk/client-s3": "npm:^3.484.0"
     "@aws-sdk/client-sns": "npm:^3.484.0"
     "@aws-sdk/client-sqs": "npm:^3.484.0"
-    "@grpc/grpc-js": "npm:1.9.13"
     "@standardnotes/api": "npm:^1.26.26"
     "@standardnotes/common": "workspace:*"
     "@standardnotes/domain-core": "workspace:^"
     "@standardnotes/domain-events": "workspace:*"
     "@standardnotes/domain-events-infra": "workspace:*"
-    "@standardnotes/grpc": "workspace:^"
     "@standardnotes/responses": "npm:^1.13.27"
     "@standardnotes/security": "workspace:*"
     "@standardnotes/settings": "workspace:*"
@@ -5776,26 +5677,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/busboy@npm:*":
-  version: 1.5.0
-  resolution: "@types/busboy@npm:1.5.0"
-  dependencies:
-    "@types/node": "npm:*"
-  checksum: 49dd1aca77179bd24b80c6b8f73c0e1ccd47e788b5410f1ddb89d5b936ce47d11be9ba62a4d041bc0c673f2a1c2f3476d5de310b7e28f5534608e1739a21f6a8
-  languageName: node
-  linkType: hard
-
-"@types/connect-busboy@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@types/connect-busboy@npm:1.0.0"
-  dependencies:
-    "@types/busboy": "npm:*"
-    "@types/express": "npm:*"
-    "@types/node": "npm:*"
-  checksum: ccbf7bc42d2fd65aefabcba51247ccd6580633601092619dfacb026b7d3ffe4ab291087fa181fae614ce3201b0d130c51aadf5253c71ced7c79964b3c67d0bf8
-  languageName: node
-  linkType: hard
-
 "@types/connect@npm:*":
   version: 3.4.35
   resolution: "@types/connect@npm:3.4.35"
@@ -5887,13 +5768,6 @@ __metadata:
     "@types/qs": "npm:*"
     "@types/serve-static": "npm:*"
   checksum: e2959a5fecdc53f8a524891a16e66dfc330ee0519e89c2579893179db686e10cfa6079a68e0fb8fd00eedbcaf3eabfd10916461939f3bc02ef671d848532c37e
-  languageName: node
-  linkType: hard
-
-"@types/google-protobuf@npm:^3":
-  version: 3.15.10
-  resolution: "@types/google-protobuf@npm:3.15.10"
-  checksum: 29efde966ff47ae824ffe2bccfc999a3adf355745a606a24177ada0e6b7892ea49b2fdd0355400c2140dbd9175bf1d1109f20ce6fdb40ec833724ade439d03d6
   languageName: node
   linkType: hard
 
@@ -7047,15 +6921,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"busboy@npm:^1.0.0":
-  version: 1.6.0
-  resolution: "busboy@npm:1.6.0"
-  dependencies:
-    streamsearch: "npm:^1.1.0"
-  checksum: bee10fa10ea58e7e3e7489ffe4bda6eacd540a17de9f9cd21cc37e297b2dd9fe52b2715a5841afaec82900750d810d01d7edb4b2d456427f449b92b417579763
-  languageName: node
-  linkType: hard
-
 "bytes@npm:3.1.2":
   version: 3.1.2
   resolution: "bytes@npm:3.1.2"
@@ -7207,7 +7072,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chalk@npm:^2.0.0, chalk@npm:^2.4.2":
+"chalk@npm:^2.0.0":
   version: 2.4.2
   resolution: "chalk@npm:2.4.2"
   dependencies:
@@ -7420,15 +7285,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"connect-busboy@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "connect-busboy@npm:1.0.0"
-  dependencies:
-    busboy: "npm:^1.0.0"
-  checksum: e4a8cece06735e2c3e6ae4d49c61ef96ec28d14f559e9b6cfdea2c4a9be62dbe8f921d361278d426d11836cddf5b2ea32cd3b15870e34d9495f670896178ec1c
-  languageName: node
-  linkType: hard
-
 "console-control-strings@npm:^1.0.0, console-control-strings@npm:^1.1.0":
   version: 1.1.0
   resolution: "console-control-strings@npm:1.1.0"
@@ -7534,7 +7390,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cors@npm:2.8.5, cors@npm:^2.8.5":
+"cors@npm:2.8.5":
   version: 2.8.5
   resolution: "cors@npm:2.8.5"
   dependencies:
@@ -8232,18 +8088,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"express-winston@npm:^4.0.5":
-  version: 4.2.0
-  resolution: "express-winston@npm:4.2.0"
-  dependencies:
-    chalk: "npm:^2.4.2"
-    lodash: "npm:^4.17.21"
-  peerDependencies:
-    winston: ">=3.x <4"
-  checksum: 3a4fb701d81b75815ccdf19f93585adb3af7ad61b4f67e435bb324486d9e3773e85e8761fb1e4c3833b0a493f363c792e8688eba018d1920fd3ee6d2505e5b3a
-  languageName: node
-  linkType: hard
-
 "express@npm:^4.17.1, express@npm:^4.18.2":
   version: 4.18.2
   resolution: "express@npm:4.18.2"
@@ -8755,20 +8599,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"google-protobuf@npm:3.15.8":
-  version: 3.15.8
-  resolution: "google-protobuf@npm:3.15.8"
-  checksum: 0b1ea24a552e0870b658b975ce5090c13f35793dc4ff8a733ad9c27990126eb9bd375fa9d3204af4f634930ae358d8b5e78f9f4cdb1f700e35b4d857f0aac742
-  languageName: node
-  linkType: hard
-
-"google-protobuf@npm:^3.21.2":
-  version: 3.21.2
-  resolution: "google-protobuf@npm:3.21.2"
-  checksum: b376c2e47fb0419b41b901e4da8f3827fe9594ffb7887708b9c241f36005d0b9f2edc7b3f05795f6793924a241e767f67831732eae0f23bdbb337b56a6ab4e26
-  languageName: node
-  linkType: hard
-
 "graceful-fs@npm:^4.1.2, graceful-fs@npm:^4.1.6, graceful-fs@npm:^4.2.0, graceful-fs@npm:^4.2.4, graceful-fs@npm:^4.2.6, graceful-fs@npm:^4.2.9":
   version: 4.2.11
   resolution: "graceful-fs@npm:4.2.11"
@@ -8780,48 +8610,6 @@ __metadata:
   version: 1.4.0
   resolution: "graphemer@npm:1.4.0"
   checksum: 6dd60dba97007b21e3a829fab3f771803cc1292977fe610e240ea72afd67e5690ac9eeaafc4a99710e78962e5936ab5a460787c2a1180f1cb0ccfac37d29f897
-  languageName: node
-  linkType: hard
-
-"grpc-tools@npm:^1.12.4":
-  version: 1.12.4
-  resolution: "grpc-tools@npm:1.12.4"
-  dependencies:
-    "@mapbox/node-pre-gyp": "npm:^1.0.5"
-  bin:
-    grpc_tools_node_protoc: bin/protoc.js
-    grpc_tools_node_protoc_plugin: bin/protoc_plugin.js
-  checksum: 56852c756fe34be5f3b2cf75b1d432886b17ad32d438cacbcf8d30e980c7361a8e8325b1e626ce99826b8dbf1364145bedbedeb6d7feb916c4801481810a05d1
-  languageName: node
-  linkType: hard
-
-"grpc_tools_node_protoc_ts@npm:^5.3.3":
-  version: 5.3.3
-  resolution: "grpc_tools_node_protoc_ts@npm:5.3.3"
-  dependencies:
-    google-protobuf: "npm:3.15.8"
-    handlebars: "npm:4.7.7"
-  bin:
-    protoc-gen-ts: bin/protoc-gen-ts
-  checksum: 96fe57b04a7d9e7e656678fab14dd4fc8027849abbb487a7eae4d2841651aa9a481402d5b9df34b4ac3bac6f190551db2e647127d6f6736d5f89ea2fa791ff33
-  languageName: node
-  linkType: hard
-
-"handlebars@npm:4.7.7":
-  version: 4.7.7
-  resolution: "handlebars@npm:4.7.7"
-  dependencies:
-    minimist: "npm:^1.2.5"
-    neo-async: "npm:^2.6.0"
-    source-map: "npm:^0.6.1"
-    uglify-js: "npm:^3.1.4"
-    wordwrap: "npm:^1.0.0"
-  dependenciesMeta:
-    uglify-js:
-      optional: true
-  bin:
-    handlebars: bin/handlebars
-  checksum: 617b1e689b7577734abc74564bdb8cdaddf8fd48ce72afdb489f426e9c60a7d6ee2a2707c023720c4059070128243c948bded8f2716e4543378033e3971b85ea
   languageName: node
   linkType: hard
 
@@ -10500,7 +10288,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimist@npm:^1.2.0, minimist@npm:^1.2.5, minimist@npm:^1.2.6":
+"minimist@npm:^1.2.0, minimist@npm:^1.2.6":
   version: 1.2.8
   resolution: "minimist@npm:1.2.8"
   checksum: 908491b6cc15a6c440ba5b22780a0ba89b9810e1aea684e253e43c4e3b8d56ec1dcdd7ea96dde119c29df59c936cde16062159eae4225c691e19c70b432b6e6f
@@ -10682,7 +10470,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"neo-async@npm:^2.6.0, neo-async@npm:^2.6.2":
+"neo-async@npm:^2.6.2":
   version: 2.6.2
   resolution: "neo-async@npm:2.6.2"
   checksum: 1a7948fea86f2b33ec766bc899c88796a51ba76a4afc9026764aedc6e7cde692a09067031e4a1bf6db4f978ccd99e7f5b6c03fe47ad9865c3d4f99050d67e002
@@ -12096,13 +11884,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"streamsearch@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "streamsearch@npm:1.1.0"
-  checksum: 612c2b2a7dbcc859f74597112f80a42cbe4d448d03da790d5b7b39673c1197dd3789e91cd67210353e58857395d32c1e955a9041c4e6d5bae723436b3ed9ed14
-  languageName: node
-  linkType: hard
-
 "string-length@npm:^4.0.1":
   version: 4.0.2
   resolution: "string-length@npm:4.0.2"
@@ -12709,15 +12490,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"uglify-js@npm:^3.1.4":
-  version: 3.17.4
-  resolution: "uglify-js@npm:3.17.4"
-  bin:
-    uglifyjs: bin/uglifyjs
-  checksum: 4c0b800e0ff192079d2c3ce8414fd3b656a570028c7c79af5c29c53d5c532b68bbcae4ad47307f89c2ee124d11826fff7a136b59d5c5bb18422bcdf5568afe1e
-  languageName: node
-  linkType: hard
-
 "unique-filename@npm:^1.1.1":
   version: 1.1.1
   resolution: "unique-filename@npm:1.1.1"
@@ -13008,13 +12780,6 @@ __metadata:
   version: 1.2.5
   resolution: "word-wrap@npm:1.2.5"
   checksum: 1ec6f6089f205f83037be10d0c4b34c9183b0b63fca0834a5b3cee55dd321429d73d40bb44c8fc8471b5203d6e8f8275717f49a8ff4b2b0ab41d7e1b563e0854
-  languageName: node
-  linkType: hard
-
-"wordwrap@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "wordwrap@npm:1.0.0"
-  checksum: 497d40beb2bdb08e6d38754faa17ce20b0bf1306327f80cb777927edb23f461ee1f6bc659b3c3c93f26b08e1cf4b46acc5bae8fda1f0be3b5ab9a1a0211034cd
   languageName: node
   linkType: hard
 

@@ -2,7 +2,6 @@ import 'reflect-metadata'
 
 import { ControllerContainer, Result, ServiceContainer } from '@standardnotes/domain-core'
 import { Service as ApiGatewayService } from '@standardnotes/api-gateway'
-import { Service as FilesService } from '@standardnotes/files-server'
 import { DirectCallDomainEventPublisher } from '@standardnotes/domain-events-infra'
 import { Service as AuthService, AuthServiceInterface } from '@standardnotes/auth-server'
 import { Service as SyncingService } from '@standardnotes/syncing-server'
@@ -31,7 +30,6 @@ export class HomeServer implements HomeServerInterface {
     'auth-server',
     'syncing-server',
     'revisions-server',
-    'files-server',
     'api-gateway',
     'home-server',
   ]
@@ -69,7 +67,6 @@ export class HomeServer implements HomeServerInterface {
         controllerContainer,
         directCallDomainEventPublisher,
       )
-      const filesService = new FilesService(serviceContainer, directCallDomainEventPublisher)
 
       const container = Container.merge(
         (await apiGatewayService.getContainer({
@@ -86,10 +83,6 @@ export class HomeServer implements HomeServerInterface {
         })) as Container,
         (await revisionsService.getContainer({
           logger: winston.loggers.get('revisions-server'),
-          environmentOverrides,
-        })) as Container,
-        (await filesService.getContainer({
-          logger: winston.loggers.get('files-server'),
           environmentOverrides,
         })) as Container,
       )

@@ -12,5 +12,4 @@
 app/packages/*/dist
 server/packages/*/dist
 server/packages/home-server/data
-server/packages/files/uploads
 server/logs

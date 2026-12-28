@@ -42,12 +42,6 @@
       "path": "./packages/domain-events-infra"
     },
     {
-      "path": "./packages/files"
-    },
-    {
-      "path": "./packages/grpc"
-    },
-    {
       "path": "./packages/predicates"
     },
     {

@@ -1,6 +1,5 @@
 import * as winston from 'winston'
 import * as AgentKeepAlive from 'agentkeepalive'
-import * as grpc from '@grpc/grpc-js'
 import { SNSClient, SNSClientConfig } from '@aws-sdk/client-sns'
 import axios, { AxiosInstance } from 'axios'
 import Redis from 'ioredis'
@@ -17,23 +16,14 @@ import { RedisCrossServiceTokenCache } from '../Infra/Redis/RedisCrossServiceTok
 import { WebSocketAuthMiddleware } from '../Controller/WebSocketAuthMiddleware'
 import { InMemoryCrossServiceTokenCache } from '../Infra/InMemory/InMemoryCrossServiceTokenCache'
 import { DirectCallServiceProxy } from '../Service/DirectCall/DirectCallServiceProxy'
-import { MapperInterface, ServiceContainerInterface } from '@standardnotes/domain-core'
+import { ServiceContainerInterface } from '@standardnotes/domain-core'
 import { EndpointResolverInterface } from '../Service/Resolver/EndpointResolverInterface'
 import { EndpointResolver } from '../Service/Resolver/EndpointResolver'
 import { RequiredCrossServiceTokenMiddleware } from '../Controller/RequiredCrossServiceTokenMiddleware'
 import { OptionalCrossServiceTokenMiddleware } from '../Controller/OptionalCrossServiceTokenMiddleware'
 import { Transform } from 'stream'
-import { AuthClient, IAuthClient, ISyncingClient, SyncRequest, SyncResponse, SyncingClient } from '@standardnotes/grpc'
-import { GRPCServiceProxy } from '../Service/gRPC/GRPCServiceProxy'
-import { GRPCSyncingServerServiceProxy } from '../Service/gRPC/GRPCSyncingServerServiceProxy'
-import { SyncResponseHttpRepresentation } from '../Mapping/Sync/Http/SyncResponseHttpRepresentation'
-import { SyncRequestGRPCMapper } from '../Mapping/Sync/GRPC/SyncRequestGRPCMapper'
-import { SyncResponseGRPCMapper } from '../Mapping/Sync/GRPC/SyncResponseGRPCMapper'
-import { GRPCWebSocketAuthMiddleware } from '../Controller/GRPCWebSocketAuthMiddleware'
 import { DomainEventPublisherInterface } from '@standardnotes/domain-events'
 import { SNSDomainEventPublisher } from '@standardnotes/domain-events-infra'
-import { DomainEventFactoryInterface } from '../Event/DomainEventFactoryInterface'
-import { DomainEventFactory } from '../Event/DomainEventFactory'
 
 export class ContainerConfigLoader {
   async load(configuration?: {
@@ -50,7 +40,6 @@ export class ContainerConfigLoader {
     const isConfiguredForSelfHosting = env.get('MODE', true) === 'self-hosted'
     const isConfiguredForHomeServerOrSelfHosting = isConfiguredForHomeServer || isConfiguredForSelfHosting
     const isConfiguredForInMemoryCache = env.get('CACHE_TYPE', true) === 'memory'
-    const isConfiguredForGRPCProxy = env.get('SERVICE_PROXY_TYPE', true) === 'grpc'
 
     container
       .bind<boolean>(TYPES.ApiGateway_IS_CONFIGURED_FOR_HOME_SERVER_OR_SELF_HOSTING)
@@ -184,109 +173,10 @@ export class ContainerConfigLoader {
           new DirectCallServiceProxy(configuration.serviceContainer, container.get(TYPES.ApiGateway_FILES_SERVER_URL)),
         )
     } else {
-      if (isConfiguredForGRPCProxy) {
-        container.bind(TYPES.ApiGateway_AUTH_SERVER_GRPC_URL).toConstantValue(env.get('AUTH_SERVER_GRPC_URL'))
-        container.bind(TYPES.ApiGateway_SYNCING_SERVER_GRPC_URL).toConstantValue(env.get('SYNCING_SERVER_GRPC_URL'))
-        const grpcAgentKeepAliveTimeout = env.get('GRPC_AGENT_KEEP_ALIVE_TIMEOUT', true)
-          ? +env.get('GRPC_AGENT_KEEP_ALIVE_TIMEOUT', true)
-          : 20_000
-
-        const grpcMaxMessageSize = env.get('GRPC_MAX_MESSAGE_SIZE', true)
-          ? +env.get('GRPC_MAX_MESSAGE_SIZE', true)
-          : 1024 * 1024 * 50
-
-        container.bind<IAuthClient>(TYPES.ApiGateway_GRPCAuthClient).toConstantValue(
-          new AuthClient(
-            container.get<string>(TYPES.ApiGateway_AUTH_SERVER_GRPC_URL),
-            grpc.credentials.createInsecure(),
-            {
-              'grpc.keepalive_timeout_ms': grpcAgentKeepAliveTimeout,
-              'grpc.default_compression_algorithm': grpc.compressionAlgorithms.gzip,
-              'grpc.default_compression_level': 2,
-              'grpc.max_receive_message_length': grpcMaxMessageSize,
-              'grpc.max_send_message_length': grpcMaxMessageSize,
-            },
-          ),
-        )
-        container.bind<ISyncingClient>(TYPES.ApiGateway_GRPCSyncingClient).toConstantValue(
-          new SyncingClient(
-            container.get<string>(TYPES.ApiGateway_SYNCING_SERVER_GRPC_URL),
-            grpc.credentials.createInsecure(),
-            {
-              'grpc.keepalive_timeout_ms': grpcAgentKeepAliveTimeout,
-              'grpc.default_compression_algorithm': grpc.compressionAlgorithms.gzip,
-              'grpc.default_compression_level': 2,
-              'grpc.max_receive_message_length': grpcMaxMessageSize,
-              'grpc.max_send_message_length': grpcMaxMessageSize,
-            },
-          ),
-        )
-
-        container
-          .bind<MapperInterface<Record<string, unknown>, SyncRequest>>(TYPES.Mapper_SyncRequestGRPCMapper)
-          .toConstantValue(new SyncRequestGRPCMapper())
-        container
-          .bind<MapperInterface<SyncResponse, SyncResponseHttpRepresentation>>(TYPES.Mapper_SyncResponseGRPCMapper)
-          .toConstantValue(new SyncResponseGRPCMapper())
-
-        container
-          .bind<DomainEventFactoryInterface>(TYPES.ApiGateway_DomainEventFactory)
-          .toConstantValue(new DomainEventFactory(container.get<TimerInterface>(TYPES.ApiGateway_Timer)))
-
-        container
-          .bind<GRPCSyncingServerServiceProxy>(TYPES.ApiGateway_GRPCSyncingServerServiceProxy)
-          .toConstantValue(
-            new GRPCSyncingServerServiceProxy(
-              container.get<ISyncingClient>(TYPES.ApiGateway_GRPCSyncingClient),
-              container.get<MapperInterface<Record<string, unknown>, SyncRequest>>(TYPES.Mapper_SyncRequestGRPCMapper),
-              container.get<MapperInterface<SyncResponse, SyncResponseHttpRepresentation>>(
-                TYPES.Mapper_SyncResponseGRPCMapper,
-              ),
-              container.get<winston.Logger>(TYPES.ApiGateway_Logger),
-              container.get<DomainEventFactoryInterface>(TYPES.ApiGateway_DomainEventFactory),
-              isConfiguredForHomeServerOrSelfHosting
-                ? undefined
-                : container.get<DomainEventPublisherInterface>(TYPES.ApiGateway_DomainEventPublisher),
-            ),
-          )
-        container
-          .bind<ServiceProxyInterface>(TYPES.ApiGateway_ServiceProxy)
-          .toConstantValue(
-            new GRPCServiceProxy(
-              container.get<AxiosInstance>(TYPES.ApiGateway_HTTPClient),
-              container.get<string>(TYPES.ApiGateway_AUTH_SERVER_URL),
-              container.get<string>(TYPES.ApiGateway_SYNCING_SERVER_JS_URL),
-              container.get<string>(TYPES.ApiGateway_PAYMENTS_SERVER_URL),
-              container.get<string>(TYPES.ApiGateway_FILES_SERVER_URL),
-              container.get<string>(TYPES.ApiGateway_WEB_SOCKET_SERVER_URL),
-              container.get<string>(TYPES.ApiGateway_REVISIONS_SERVER_URL),
-              container.get<string>(TYPES.ApiGateway_EMAIL_SERVER_URL),
-              container.get<number>(TYPES.ApiGateway_HTTP_CALL_TIMEOUT),
-              container.get<CrossServiceTokenCacheInterface>(TYPES.ApiGateway_CrossServiceTokenCache),
-              container.get<winston.Logger>(TYPES.ApiGateway_Logger),
-              container.get<TimerInterface>(TYPES.ApiGateway_Timer),
-              container.get<IAuthClient>(TYPES.ApiGateway_GRPCAuthClient),
-              container.get<GRPCSyncingServerServiceProxy>(TYPES.ApiGateway_GRPCSyncingServerServiceProxy),
-            ),
-          )
-      } else {
-        container.bind<ServiceProxyInterface>(TYPES.ApiGateway_ServiceProxy).to(HttpServiceProxy)
-      }
+      container.bind<ServiceProxyInterface>(TYPES.ApiGateway_ServiceProxy).to(HttpServiceProxy)
     }
 
-    if (isConfiguredForGRPCProxy) {
-      container
-        .bind<GRPCWebSocketAuthMiddleware>(TYPES.ApiGateway_WebSocketAuthMiddleware)
-        .toConstantValue(
-          new GRPCWebSocketAuthMiddleware(
-            container.get<IAuthClient>(TYPES.ApiGateway_GRPCAuthClient),
-            container.get<string>(TYPES.ApiGateway_AUTH_JWT_SECRET),
-            container.get<winston.Logger>(TYPES.ApiGateway_Logger),
-          ),
-        )
-    } else {
-      container.bind<WebSocketAuthMiddleware>(TYPES.ApiGateway_WebSocketAuthMiddleware).to(WebSocketAuthMiddleware)
-    }
+    container.bind<WebSocketAuthMiddleware>(TYPES.ApiGateway_WebSocketAuthMiddleware).to(WebSocketAuthMiddleware)
 
     logger.debug('Configuration complete')
 

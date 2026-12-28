@@ -15,8 +15,6 @@ coverage
 
 yarn.build-error.log
 
-packages/files/uploads/*
-!packages/files/uploads/.gitkeep
 
 data/*
 !data/.gitkeep

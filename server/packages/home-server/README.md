@@ -28,12 +28,12 @@ curl http://localhost:3000/healthcheck
 The expected healthcheck response is `OK`. Data is stored in `packages/home-server/data/`:
 
 - `database/home_server.sqlite` holds accounts, items, revisions, and settings.
-- `uploads/` holds uploaded files. The Substandard Notes UI does not expose Files, so this directory stays empty in normal use.
+- `uploads/` is reserved for the deployment volume and stays empty because the client does not expose files.
 - `secrets.env` is created by the Docker entrypoint and is not used by manual runs.
 
 ## Fork notes
 
-- `REDIS_URL` is not required in memory cache mode. The files package uses in-memory repositories for uploads and valet tokens when `CACHE_TYPE=memory`.
+- `REDIS_URL` is not required in memory cache mode.
 - The SQLite migrations give the `CORE_USER` role `server:two-factor-auth`, so TOTP is available to self-hosted accounts.
 - CORS accepts `http://localhost:<port>` origins by default. Set `CORS_ALLOWED_ORIGINS` when serving the web client from another origin.
 - The Docker web container proxies `/api/*` on the same origin, so CORS and third-party cookies are not needed for the default stack.

@@ -36,14 +36,6 @@
     "typescript-eslint": "^8.0.0"
   },
   "packageManager": "yarn@4.1.0",
-  "dependenciesMeta": {
-    "grpc-tools@1.12.4": {
-      "unplugged": true
-    },
-    "grpc_tools_node_protoc_ts@5.3.3": {
-      "unplugged": true
-    }
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/aquaspy/substandard-notes.git"

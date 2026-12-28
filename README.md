@@ -84,6 +84,52 @@ location / {
 }
 ```
 
+### Public server checklist
+
+Before exposing the instance on the internet:
+
+1. Create your account, then set `DISABLE_USER_REGISTRATION=true` in `.env` and run `docker compose up -d`.
+2. Cap request bodies with `HTTP_REQUEST_PAYLOAD_LIMIT_MEGABYTES=10`. The server default is 50 MB for large imports; 10 MB is enough for normal notes and limits memory use per request.
+3. Put a rate limit in front of the API. Limit `/api/` rather than static assets.
+
+Nginx example:
+
+```nginx
+limit_req_zone $binary_remote_addr zone=notes_api:10m rate=20r/s;
+
+server {
+    location /api/ {
+        limit_req zone=notes_api burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+Caddy needs the `caddy-ratelimit` plugin for the same control:
+
+```caddyfile
+notes.example.com {
+  rate_limit {
+    zone notes_api {
+      key {remote_host}
+      events 20
+      window 1s
+    }
+  }
+  reverse_proxy 127.0.0.1:8080
+}
+```
+
+Cloudflare's rate limiting rules or a provider WAF are equivalent. Keep the proxy in front of the loopback-only Compose port; do not publish the server port directly.
+
 ### Updating
 
 ```bash
@@ -106,6 +152,7 @@ Copy `.env.example` to `.env` and edit it. Docker Compose reads the file from th
 | `COOKIE_SAME_SITE` | `Lax` | `Lax` for a same-origin proxy. `None` requires `COOKIE_SECURE=true`. |
 | `COOKIE_PARTITIONED` | `false` | Keep `false` for a same-origin proxy. |
 | `DISABLE_USER_REGISTRATION` | `false` | Set `true` after creating your account. |
+| `HTTP_REQUEST_PAYLOAD_LIMIT_MEGABYTES` | `50` | Maximum JSON/raw request body. Use `10` on a public instance. |
 | `FREE_REVISIONS_FREQUENCY` | `300` | Seconds between remote revision snapshots. |
 | `LOG_LEVEL` | `info` | Server log level. |
 | `CORS_ALLOWED_ORIGINS` | empty | Extra origins when the client is served from another host. |
