@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import zlib from 'node:zlib'
-import { createServer, selectEncoding } from './server.mjs'
+import { CONTENT_SECURITY_POLICY, createServer, selectEncoding } from './server.mjs'
 
 const APP_SOURCE = `window.substandardNotes = true\n${'console.log("substandard notes")\n'.repeat(4000)}`
 const INDEX_SOURCE = '<!doctype html><html><body><div id="app"></div><script src="/app.js"></script></body></html>'
@@ -170,6 +170,56 @@ test('invalidates the ETag when the file content changes', async () => {
   const second = await request('/app.js', { 'accept-encoding': 'br' })
   assert.notEqual(second.headers.etag, first.headers.etag)
   assert.match(zlib.brotliDecompressSync(second.body).toString(), /rebuilt/)
+})
+
+test('sets security headers on index.html', async () => {
+  const res = await request('/')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['content-security-policy'], CONTENT_SECURITY_POLICY)
+  assert.equal(res.headers['x-content-type-options'], 'nosniff')
+  assert.equal(res.headers['referrer-policy'], 'no-referrer')
+})
+
+test('sets security headers on 304 responses', async () => {
+  const first = await request('/app.js', { 'accept-encoding': 'br' })
+  const second = await request('/app.js', { 'accept-encoding': 'br', 'if-none-match': first.headers.etag })
+  assert.equal(second.status, 304)
+  assert.equal(second.headers['content-security-policy'], CONTENT_SECURITY_POLICY)
+  assert.equal(second.headers['x-content-type-options'], 'nosniff')
+  assert.equal(second.headers['referrer-policy'], 'no-referrer')
+})
+
+test('sets security headers on HEAD responses', async () => {
+  const res = await request('/app.js', { 'accept-encoding': 'br' }, 'HEAD')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['content-security-policy'], CONTENT_SECURITY_POLICY)
+  assert.equal(res.headers['x-content-type-options'], 'nosniff')
+  assert.equal(res.headers['referrer-policy'], 'no-referrer')
+})
+
+test('sets security headers on text error responses', async () => {
+  const res = await request('/does-not-exist.js')
+  assert.equal(res.status, 404)
+  assert.equal(res.headers['content-security-policy'], CONTENT_SECURITY_POLICY)
+  assert.equal(res.headers['x-content-type-options'], 'nosniff')
+  assert.equal(res.headers['referrer-policy'], 'no-referrer')
+})
+
+test('does not add security headers to proxied /api responses', async () => {
+  const res = await request('/api/healthcheck')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['content-security-policy'], undefined)
+  assert.equal(res.headers['x-content-type-options'], undefined)
+  assert.equal(res.headers['referrer-policy'], undefined)
+})
+
+test('content security policy has no double spaces or trailing semicolon', () => {
+  assert.equal(
+    CONTENT_SECURITY_POLICY,
+    "default-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src * ws: wss: data: blob:; style-src 'self' 'unsafe-hashes' 'sha256-jpJOxTrdc58x4woq2mVygDDIvjIAGNkLZ2yfx4ppdXo=' 'sha256-tbWZ4NP1341cpcrZVDn7B3o9bt/muXgduILAnC0Zbaw='; frame-src * blob:; img-src * data: blob:; font-src 'self' data:; media-src * blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+  )
+  assert.ok(!CONTENT_SECURITY_POLICY.includes('  '))
+  assert.ok(!CONTENT_SECURITY_POLICY.endsWith(';'))
 })
 
 test('selectEncoding honors q-values and missing headers', () => {

@@ -10,6 +10,15 @@ import zlib from 'node:zlib'
 const brotliCompress = promisify(zlib.brotliCompress)
 const gzip = promisify(zlib.gzip)
 
+export const CONTENT_SECURITY_POLICY =
+  "default-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src * ws: wss: data: blob:; style-src 'self' 'unsafe-hashes' 'sha256-jpJOxTrdc58x4woq2mVygDDIvjIAGNkLZ2yfx4ppdXo=' 'sha256-tbWZ4NP1341cpcrZVDn7B3o9bt/muXgduILAnC0Zbaw='; frame-src * blob:; img-src * data: blob:; font-src 'self' data:; media-src * blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+
+const SECURITY_HEADERS = {
+  'content-security-policy': CONTENT_SECURITY_POLICY,
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+}
+
 const DEFAULT_ROOT = '/app/dist'
 const DEFAULT_PORT = 8080
 const DEFAULT_API_HOST = 'server'
@@ -87,6 +96,7 @@ function sendText(res, status, text) {
     return
   }
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     'content-type': 'text/plain; charset=utf-8',
     'content-length': Buffer.byteLength(text),
     'cache-control': 'no-store',
@@ -248,6 +258,7 @@ export function createServer(options = {}) {
     const etag = representationEtag(metadata, encoding)
 
     const headers = {
+      ...SECURITY_HEADERS,
       'content-type': contentType,
       etag,
       'last-modified': new Date(fileStat.mtimeMs).toUTCString(),
