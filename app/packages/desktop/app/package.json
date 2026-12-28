@@ -4,12 +4,16 @@
   "private": true,
   "version": "0.1.0",
   "description": "Encrypted plain-text notes on your own server.",
-  "author": "Substandard Notes contributors",
+  "author": {
+    "name": "Substandard Notes contributors",
+    "email": "noreply@substandardnotes.com"
+  },
   "main": "./dist/index.js",
   "installConfig": {
     "selfReferences": true
   },
   "dependencies": {
     "keytar": "^7.9.0"
-  }
+  },
+  "desktopName": "substandard-notes"
 }

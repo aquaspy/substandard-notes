@@ -219,7 +219,7 @@ Repository layout:
 app/                    web client, shared packages and desktop/mobile shells
 server/                 home-server and shared server packages
 docker/                 Dockerfiles, web static server and server entrypoint
-clients/                Tauri and Electron shell prototypes
+clients/                Tauri shell prototype (desktop releases use app/packages/desktop)
 scripts/perf/           performance harness
 scripts/e2e/            browser, Android and desktop checks
 docker-compose.yml      two-service production stack
@@ -233,7 +233,7 @@ The web client is the tested target. The desktop and mobile shells are prototype
 
 The Electron desktop shell runs Electron 45 with `sandbox`, `contextIsolation`, no `nodeIntegration`, local `file://` assets and a content security policy. It loads the web client from the app package. Against a plain-HTTP self-host, Chromium does not store the session cookie, because `file://` is a cross-site origin. Use HTTPS with `COOKIE_SAME_SITE=None` and `COOKIE_SECURE=true`, or load the client from the same origin as the server.
 
-The Tauri prototype is a thin window that loads the server URL. It uses less memory than the Electron shell but has no engine sandbox enabled and no product features. See `clients/tauri/README.md`.
+The official desktop client is the Electron app in `app/packages/desktop`; releases build AppImage, deb and rpm. The Tauri shell in `clients/tauri` is a prototype only, with no engine sandbox and no product features. See `clients/tauri/README.md`.
 
 The Android shell builds with React Native and bundles the web client. The debug APK passed a register, note and reload test against the local stack. It remains a prototype.
 
@@ -283,7 +283,7 @@ For a manual server without Docker, see `server/README.md`.
 - The home-server uses one SQLite database and an in-memory cache. Run one instance per data volume.
 - Transactional email and email backups are not part of the default path.
 - The desktop shell needs HTTPS or a same-origin architecture for session cookies. A plain-HTTP self-host is web-only.
-- The Tauri prototype does not enable the WebKit sandbox. Do not ship it as is.
+- The Tauri prototype does not enable the WebKit sandbox. Do not ship it as is; use the Electron client for releases.
 
 ## Upstream and license
 

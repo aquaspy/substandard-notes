@@ -11,7 +11,11 @@ export function createPlainScrollableEditor(plainEditor: PlainEditorInterface): 
       if (!textarea) {
         return () => undefined
       }
-      return observeElementScrollState(textarea, (onChange) => plainEditor.onTextChange(onChange), callback)
+      return observeElementScrollState(
+        textarea,
+        (onChange) => plainEditor.onTextChange?.(onChange) ?? (() => undefined),
+        callback,
+      )
     },
     scrollToEnd: ({ moveCaret }) => {
       const textarea = plainEditor.getTextarea()

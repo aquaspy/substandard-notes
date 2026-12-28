@@ -9,6 +9,13 @@ module.exports = async function (params) {
   if (platformName !== 'darwin') {
     return
   }
+
+  const { APPLE_TEAM_ID, NOTARIZE_APPLE_ID, NOTARIZE_APPLE_ID_PASSWORD } = process.env
+  if (!APPLE_TEAM_ID || !NOTARIZE_APPLE_ID || !NOTARIZE_APPLE_ID_PASSWORD) {
+    console.log('Skipping macOS notarization: Apple credentials are not configured.')
+    return
+  }
+
   console.log('afterSign hook triggered')
 
   const { appId } = JSON.parse(await fs.promises.readFile('./package.json')).build
@@ -18,20 +25,13 @@ module.exports = async function (params) {
 
   console.log(`Notarizing ${appId} found at ${appPath}`)
 
-  try {
-    electronNotarize
-      .notarize({
-        teamId: process.env.APPLE_TEAM_ID,
-        appBundleId: appId,
-        appPath: appPath,
-        appleId: process.env.NOTARIZE_APPLE_ID,
-        appleIdPassword: process.env.NOTARIZE_APPLE_ID_PASSWORD,
-      })
-      .then(() => {
-        console.log(`Done notarizing ${appId}`)
-      })
-  } catch (error) {
-    console.error(error)
-    throw error
-  }
+  await electronNotarize.notarize({
+    teamId: APPLE_TEAM_ID,
+    appBundleId: appId,
+    appPath: appPath,
+    appleId: NOTARIZE_APPLE_ID,
+    appleIdPassword: NOTARIZE_APPLE_ID_PASSWORD,
+  })
+
+  console.log(`Done notarizing ${appId}`)
 }

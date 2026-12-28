@@ -20,45 +20,49 @@ concurrency:
 jobs:
   desktop:
     name: Desktop (Linux)
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
         with:
-          workspaces: clients/tauri
+          node-version: 22.14.0
 
-      - name: Install Tauri system dependencies
+      - name: Install Linux packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libssl-dev \
-            libfuse2 \
-            patchelf
+          sudo apt-get install -y --no-install-recommends             build-essential             libsecret-1-dev             libarchive-tools             rpm             fakeroot             python3
 
-      - name: Test
-        working-directory: clients/tauri
-        run: cargo test --locked
+      - name: Install JavaScript dependencies
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs install
 
-      - name: Build bundles
-        uses: tauri-apps/tauri-action@v0
-        with:
-          projectPath: clients/tauri
-          args: --bundles deb,rpm,appimage
+      - name: Build the web client
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs build:web
+
+      - name: Build the Electron main and renderer
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop build
+
+      - name: Test the desktop package
+        working-directory: app
+        run: |
+          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop tsc
+          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop lint
+          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop ava
+
+      - name: Package AppImage, deb and rpm
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop exec electron-builder --linux AppImage deb rpm --publish never
 
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-linux
           path: |
-            clients/tauri/target/release/bundle/deb/*.deb
-            clients/tauri/target/release/bundle/rpm/*.rpm
-            clients/tauri/target/release/bundle/appimage/*.AppImage
+            app/packages/desktop/dist/*.AppImage
+            app/packages/desktop/dist/*.deb
+            app/packages/desktop/dist/*.rpm
           if-no-files-found: error
 
   android:

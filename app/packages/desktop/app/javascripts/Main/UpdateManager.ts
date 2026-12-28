@@ -103,7 +103,10 @@ export function setupUpdates(window: BrowserWindow, appState: AppState): void {
 
   autoUpdater.on('error', (error: Error) => {
     const message = error.message || ''
-    const offline = /ENOTFOUND|ETIMEDOUT|ECONNREFUSED|ERR_INTERNET_DISCONNECTED|net::/i.test(message)
+    const offline =
+      /ENOTFOUND|ETIMEDOUT|ECONNREFUSED|ERR_INTERNET_DISCONNECTED|net::|ERR_UPDATER_CHANNEL_FILE_NOT_FOUND|ERR_UPDATER_LATEST_VERSION_NOT_FOUND/i.test(
+        message,
+      )
     if (!offline) {
       logError(error)
     }

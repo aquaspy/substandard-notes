@@ -3,7 +3,10 @@
   "main": "./app/dist/index.js",
   "version": "0.1.0",
   "license": "AGPL-3.0",
-  "author": "Substandard Notes contributors",
+  "author": {
+    "name": "Substandard Notes contributors",
+    "email": "noreply@substandardnotes.com"
+  },
   "private": true,
   "repository": {
     "type": "git",
@@ -121,16 +124,26 @@
     },
     "linux": {
       "category": "Office",
-      "icon": "build/icon/",
+      "icon": "build/icon.png",
       "executableName": "substandard-notes",
       "desktop": {
-        "StartupWMClass": "substandard-notes"
+        "entry": {
+          "StartupWMClass": "substandard-notes"
+        }
       },
       "target": [
         "AppImage",
         "deb",
         "rpm"
-      ]
+      ],
+      "maintainer": "Substandard Notes contributors <noreply@substandardnotes.com>",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "packageName": "substandard-notes"
+    },
+    "rpm": {
+      "packageName": "substandard-notes"
     }
   },
   "ava": {
@@ -148,5 +161,6 @@
   },
   "pre-push": [
     "lint"
-  ]
+  ],
+  "desktopName": "substandard-notes"
 }

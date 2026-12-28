@@ -1,4 +1,6 @@
-# Substandard Notes desktop client
+# Substandard Notes Tauri prototype
+
+> This is a prototype, not the official desktop client. The official desktop client is `app/packages/desktop` (Electron), and releases build that package. This Tauri shell is kept as an experiment.
 
 A small Tauri desktop client for a self-hosted Substandard Notes server. The
 window loads the configured server URL directly, so the app stays same-origin

@@ -55,7 +55,7 @@ export const PlainEditorSearchContainer = observer(
         replaceAllRanges: async (ranges, replacement) => {
           await plainEditorRef.current?.replaceAllRanges(ranges, replacement)
         },
-        onTextChange: (callback) => plainEditorRef.current?.onTextChange(callback) ?? (() => undefined),
+        onTextChange: (callback) => plainEditorRef.current?.onTextChange?.(callback) ?? (() => undefined),
       }),
       [],
     )
