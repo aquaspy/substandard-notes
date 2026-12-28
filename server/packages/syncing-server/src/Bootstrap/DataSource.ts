@@ -102,6 +102,7 @@ export class AppDataSource {
         type: 'sqlite',
         database: this.configuration.env.get('DB_SQLITE_DATABASE_PATH'),
         enableWAL: true,
+        busyTimeout: 5000,
         busyErrorRetry: 2000,
       }
 
