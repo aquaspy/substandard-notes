@@ -24,9 +24,6 @@
   "exclude": ["**/*.spec.ts", "dist", "test-setup.ts"],
   "references": [
     {
-      "path": "./packages/analytics"
-    },
-    {
       "path": "./packages/api-gateway"
     },
     {
@@ -57,9 +54,6 @@
       "path": "./packages/revisions"
     },
     {
-      "path": "./packages/scheduler"
-    },
-    {
       "path": "./packages/security"
     },
     {
@@ -70,9 +64,6 @@
     },
     {
       "path": "./packages/time"
-    },
-    {
-      "path": "./packages/websockets"
     }
   ]
 }

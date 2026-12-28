@@ -4,7 +4,7 @@ Self-host server for Substandard Notes, forked from `standardnotes/server` at co
 
 ## Default path: SQLite without MySQL or Redis
 
-The home-server forces `DB_TYPE=sqlite` and `CACHE_TYPE=memory` in `src/Server/HomeServer.ts`. No MySQL, Redis, or LocalStack is required. The upstream `docker-compose.example.yml` remains only for upstream reference and is not the Substandard Notes deployment path.
+The home-server forces `DB_TYPE=sqlite` and `CACHE_TYPE=memory` in `src/Server/HomeServer.ts`. No MySQL, Redis, or LocalStack is required. The root `docker-compose.yml` is the deployment path.
 
 ## Docker
 
