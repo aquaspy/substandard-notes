@@ -1,7 +1,7 @@
 import { SuperConverterServiceInterface } from '@standardnotes/files'
 
 /**
- * Retro Notes ships plain-text notes only. This stub satisfies the
+ * Substandard Notes ships plain-text notes only. This stub satisfies the
  * SuperConverterServiceInterface used by import/backup flows without
  * pulling in the Super Editor: nothing is a valid Super string, and
  * conversions pass text through unchanged.

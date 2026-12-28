@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Retro Notes",
+  "productName": "Substandard Notes",
   "version": "0.1.0",
-  "identifier": "com.retronotes.desktop",
+  "identifier": "com.substandardnotes.desktop",
   "build": {
     "frontendDist": "./ui"
   },

@@ -73,7 +73,7 @@ const LabsPane: FunctionComponent<Props> = ({ application }) => {
           return true
         }
 
-        // Retro Notes never shows Private vaults in Labs.
+        // Substandard Notes never shows Private vaults in Labs.
         return false
       })
     setExperimentalFeatures(experimentalFeatures)

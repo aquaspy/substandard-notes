@@ -416,7 +416,7 @@ function updateMenu(window: BrowserWindow, appState: AppState) {
   submenu.push({
     label: latestVersion ? str().latestVersion(latestVersion) : str().releaseNotes,
     click() {
-      openChangelog(updateState)
+      openChangelog()
     },
   })
 
@@ -424,7 +424,7 @@ function updateMenu(window: BrowserWindow, appState: AppState) {
     submenu.push({
       label: str().viewReleaseNotes(latestVersion),
       click() {
-        openChangelog(updateState)
+        openChangelog()
       },
     })
   }

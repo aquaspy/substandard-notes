@@ -1,11 +1,11 @@
-name: retro-notes
+name: substandard-notes
 
 services:
   server:
     build:
       context: .
       dockerfile: docker/server.Dockerfile
-    image: retro-notes-server:local
+    image: substandard-notes-server:local
     restart: unless-stopped
     environment:
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-localhost}
@@ -17,7 +17,7 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       DISABLE_USER_REGISTRATION: ${DISABLE_USER_REGISTRATION:-false}
     volumes:
-      - retro-notes-data:/opt/retro-notes/server/packages/home-server/data
+      - substandard-notes-data:/opt/substandard-notes/server/packages/home-server/data
     healthcheck:
       test:
         - CMD
@@ -29,19 +29,19 @@ services:
       retries: 12
       start_period: 15s
     networks:
-      - retro-notes
+      - substandard-notes
 
   web:
     build:
       context: .
       dockerfile: docker/web.Dockerfile
-    image: retro-notes-web:local
+    image: substandard-notes-web:local
     restart: unless-stopped
     depends_on:
       server:
         condition: service_healthy
     ports:
-      - "${RETRO_NOTES_BIND:-127.0.0.1}:${RETRO_NOTES_PORT:-8080}:8080"
+      - "${SUBSTANDARD_NOTES_BIND:-127.0.0.1}:${SUBSTANDARD_NOTES_PORT:-8080}:8080"
     healthcheck:
       test:
         - CMD
@@ -52,12 +52,12 @@ services:
       timeout: 5s
       retries: 6
     networks:
-      - retro-notes
+      - substandard-notes
 
 volumes:
-  retro-notes-data:
-    name: retro-notes-data
+  substandard-notes-data:
+    name: substandard-notes-data
 
 networks:
-  retro-notes:
-    name: retro-notes
+  substandard-notes:
+    name: substandard-notes

@@ -1,6 +1,6 @@
 # Performance harness
 
-Reproducible measurements for the Retro Notes web client. The web bundle is the
+Reproducible measurements for the Substandard Notes web client. The web bundle is the
 one artifact every client shares: browser, Docker, Android WebView and any
 desktop shell.
 
@@ -46,7 +46,7 @@ start that re-downloads and decrypts from the server.
 
 The test account is not deleted: the server has no account deletion endpoint in
 this flow. Pass `--email` to reuse an existing account and keep the database
-clean, or discard the `retro-notes-data` volume after a measurement session.
+clean, or discard the `substandard-notes-data` volume after a measurement session.
 
 ## What it records
 
@@ -98,11 +98,11 @@ model and SDK.
 
 The Tauri prototype, the minimal Electron wrapper and the desktop client all
 print `READY <ms>` when their page finishes loading. The desktop client does it
-when `RETRO_NOTES_MEASURE` is set.
+when `SUBSTANDARD_NOTES_MEASURE` is set.
 
 ```bash
 node scripts/perf/measure-desktop.mjs --runs 5 --label tauri --out /tmp/opencode/perf/tauri.json \
-  -- clients/tauri/target/release/retro-notes-desktop --server http://localhost:8080
+  -- clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080
 
 node scripts/perf/measure-desktop.mjs --runs 5 --label electron --out /tmp/opencode/perf/electron.json \
   -- clients/electron-min/node_modules/.bin/electron clients/electron-min --server http://localhost:8080
@@ -114,7 +114,7 @@ node scripts/perf/measure-desktop.mjs --runs 3 --label desktop --out /tmp/openco
 
 The desktop command expects a built app at `app/packages/desktop/app/dist`, a
 `user-preferences.json` with `useNativeKeychain: false` in the profile, and
-`ELECTRON_OZONE_PLATFORM_HINT=x11 GDK_BACKEND=x11 RETRO_NOTES_MEASURE=1` in the
+`ELECTRON_OZONE_PLATFORM_HINT=x11 GDK_BACKEND=x11 SUBSTANDARD_NOTES_MEASURE=1` in the
 environment.
 
 The harness waits for `READY`, idles for 60 seconds, then sums RSS over the
@@ -127,7 +127,7 @@ Debug builds expose the WebView over Chrome DevTools. Playwright refuses Android
 WebView's limited CDP, so this check uses `puppeteer-core`.
 
 ```bash
-adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof com.standardnotes)
+adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof com.substandardnotes)
 node scripts/e2e/android-webview.mjs
 ```
 
@@ -140,7 +140,7 @@ was `window.defaultSyncServer = "http://10.0.2.2:8080/api"` in
 ## End-to-end check
 
 ```bash
-node scripts/e2e/retro-notes-flow.mjs
+node scripts/e2e/substandard-notes-flow.mjs
 ```
 
 It registers an account, persists a note across reload, creates and applies a
@@ -154,8 +154,8 @@ Environment:
 | --- | --- |
 | `BASE_URL` | `http://localhost:8080` |
 | `COMPOSE` | `docker compose` |
-| `SHOTS_DIR` | `/tmp/opencode/retro-notes-shots` |
-| `E2E_LOG` | `/tmp/opencode/retro-notes-e2e.log` |
+| `SHOTS_DIR` | `/tmp/opencode/substandard-notes-shots` |
+| `E2E_LOG` | `/tmp/opencode/substandard-notes-e2e.log` |
 | `CHROME_PATH` | `/usr/bin/chromium` |
 
 ## Server unit tests

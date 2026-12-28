@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Reproducible baseline for the Retro Notes web client.
+ * Reproducible baseline for the Substandard Notes web client.
  *
  * Measures what the container actually serves, then the cold-start path in
  * Chromium against a real account on the real server. Output is a small JSON
@@ -399,7 +399,7 @@ function findBrowserPid(userDataDir) {
 }
 
 async function sampleBrowser({ chromium, storageState, index }) {
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), `retro-notes-perf-${index}-`))
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), `substandard-notes-perf-${index}-`))
   const logs = []
   const context = await chromium.launchPersistentContext(userDataDir, {
     executablePath: CHROME,

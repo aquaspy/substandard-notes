@@ -21,7 +21,7 @@
     "dockerHost": "unix:///tmp/opencode/podman.sock"
   },
   "assets": {
-    "dist": "/home/aquasp/Projects/retro-notes/app/packages/web/dist",
+    "dist": "/home/aquasp/Projects/substandard-notes/app/packages/web/dist",
     "fileCount": 46,
     "totals": {
       "localBytes": 6043857,

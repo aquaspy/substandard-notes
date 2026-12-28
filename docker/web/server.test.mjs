@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test'
 import zlib from 'node:zlib'
 import { createServer, selectEncoding } from './server.mjs'
 
-const APP_SOURCE = `window.retroNotes = true\n${'console.log("retro notes")\n'.repeat(4000)}`
+const APP_SOURCE = `window.substandardNotes = true\n${'console.log("substandard notes")\n'.repeat(4000)}`
 const INDEX_SOURCE = '<!doctype html><html><body><div id="app"></div><script src="/app.js"></script></body></html>'
 
 let root
@@ -37,7 +37,7 @@ function listen(server) {
 }
 
 before(async () => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-notes-web-test-'))
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'substandard-notes-web-test-'))
   fs.writeFileSync(path.join(root, 'index.html'), INDEX_SOURCE)
   fs.writeFileSync(path.join(root, 'app.js'), APP_SOURCE)
   fs.writeFileSync(path.join(root, 'config.js'), 'window.defaultSyncServer = "/api"\n')

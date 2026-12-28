@@ -12,7 +12,7 @@ type PremiumModalContextData = {
 }
 
 // showSuperDemo is kept in the context shape for existing call sites;
-// it is a no-op because Retro Notes does not ship the Super Editor.
+// it is a no-op because Substandard Notes does not ship the Super Editor.
 
 const PremiumModalContext = createContext<PremiumModalContextData | null>(null)
 

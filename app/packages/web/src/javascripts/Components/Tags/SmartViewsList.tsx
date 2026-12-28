@@ -18,7 +18,7 @@ const SmartViewsList: FunctionComponent<Props> = ({
   featuresController,
   setEditingSmartView,
 }: Props) => {
-  // Retro Notes: system views only (no Files, no custom smart views).
+  // Substandard Notes: system views only (no Files, no custom smart views).
   const allViews = navigationController.smartViews.filter(
     (view) => isSystemView(view) && view.uuid !== SystemViewId.Files,
   )

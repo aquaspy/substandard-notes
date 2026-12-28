@@ -16,7 +16,7 @@ binary.
 
 ```bash
 ./node_modules/.bin/electron . --server http://localhost:8080
-RETRO_NOTES_MEASURE=1 ./node_modules/.bin/electron . --server http://localhost:8080
+SUBSTANDARD_NOTES_MEASURE=1 ./node_modules/.bin/electron . --server http://localhost:8080
 ```
 
 It prints `READY <ms>` when the page finishes loading. Electron is pinned to

@@ -11,7 +11,7 @@ use tauri::{
 };
 
 const DEFAULT_SERVER: &str = "http://localhost:8080";
-const CONFIG_APP_DIR: &str = "retro-notes-desktop";
+const CONFIG_APP_DIR: &str = "substandard-notes-desktop";
 
 fn config_path() -> Option<PathBuf> {
     dirs::config_dir().map(|dir| dir.join(CONFIG_APP_DIR).join("config.json"))
@@ -41,7 +41,7 @@ fn persist_default(url: &str) {
     let _ = fs::write(path, body);
 }
 
-/// Resolution order: --server flag, RETRO_NOTES_SERVER, config file, default.
+/// Resolution order: --server flag, SUBSTANDARD_NOTES_SERVER, config file, default.
 fn resolve_server_url() -> String {
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -54,7 +54,7 @@ fn resolve_server_url() -> String {
             return value.to_owned();
         }
     }
-    if let Ok(value) = env::var("RETRO_NOTES_SERVER") {
+    if let Ok(value) = env::var("SUBSTANDARD_NOTES_SERVER") {
         if !value.is_empty() {
             return value;
         }
@@ -69,7 +69,7 @@ fn resolve_server_url() -> String {
 fn main() {
     let started = Instant::now();
     let server_url = resolve_server_url();
-    let measure = env::var("RETRO_NOTES_MEASURE").is_ok();
+    let measure = env::var("SUBSTANDARD_NOTES_MEASURE").is_ok();
     let reported = Once::new();
 
     tauri::Builder::default()
@@ -83,7 +83,7 @@ fn main() {
             };
 
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(target))
-                .title("Retro Notes")
+                .title("Substandard Notes")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(720.0, 480.0)
                 .on_page_load(move |_window, payload| {
@@ -102,5 +102,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("failed to run Retro Notes desktop");
+        .expect("failed to run Substandard Notes desktop");
 }

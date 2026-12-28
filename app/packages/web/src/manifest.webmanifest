@@ -19,12 +19,12 @@
       "type": "image/png"
     }
   ],
-  "name": "Retro Notes",
+  "name": "Substandard Notes",
   "description": "Encrypted plain-text notes synced with your own server",
   "version": "1.0",
   "manifest_version": 2,
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#0F172A",
+  "background_color": "#0F172A",
   "display": "standalone",
   "start_url": ".."
 }

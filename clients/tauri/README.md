@@ -1,8 +1,8 @@
-# Retro Notes desktop shell (Tauri prototype)
+# Substandard Notes desktop shell (Tauri prototype)
 
 This is a decision prototype, not a finished app. It exists to measure whether a
 Tauri shell uses less memory and starts faster than Electron while loading the
-same self-hosted Retro Notes server.
+same self-hosted Substandard Notes server.
 
 ## Design
 
@@ -19,8 +19,8 @@ No IPC, no tray, no updater, no embedded home-server in this prototype.
 Resolution order:
 
 1. `--server <url>`
-2. `RETRO_NOTES_SERVER`
-3. `$XDG_CONFIG_HOME/retro-notes-desktop/config.json` (`{"serverUrl": "..."}`)
+2. `SUBSTANDARD_NOTES_SERVER`
+3. `$XDG_CONFIG_HOME/substandard-notes-desktop/config.json` (`{"serverUrl": "..."}`)
 4. `http://localhost:8080`, written to the config file on first run
 
 A settings UI is out of scope for the prototype.
@@ -29,13 +29,13 @@ A settings UI is out of scope for the prototype.
 
 ```bash
 cargo build --release
-./target/release/retro-notes-desktop --server http://localhost:8080
+./target/release/substandard-notes-desktop --server http://localhost:8080
 ```
 
 With the measurement probe:
 
 ```bash
-RETRO_NOTES_MEASURE=1 ./target/release/retro-notes-desktop --server http://localhost:8080
+SUBSTANDARD_NOTES_MEASURE=1 ./target/release/substandard-notes-desktop --server http://localhost:8080
 ```
 
 The app prints `READY <ms>` when the page finishes loading.

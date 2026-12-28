@@ -5,7 +5,7 @@ const started = Date.now()
 function serverUrl() {
   const index = process.argv.indexOf('--server')
   if (index !== -1 && process.argv[index + 1]) return process.argv[index + 1]
-  return process.env.RETRO_NOTES_SERVER || 'http://localhost:8080'
+  return process.env.SUBSTANDARD_NOTES_SERVER || 'http://localhost:8080'
 }
 
 function main() {
@@ -14,14 +14,14 @@ function main() {
     height: 800,
     minWidth: 720,
     minHeight: 480,
-    title: 'Retro Notes',
+    title: 'Substandard Notes',
     show: true,
   })
 
   window.loadURL(serverUrl())
 
   window.webContents.on('did-finish-load', () => {
-    if (process.env.RETRO_NOTES_MEASURE) {
+    if (process.env.SUBSTANDARD_NOTES_MEASURE) {
       console.log(`READY ${Date.now() - started} ms`)
     }
   })

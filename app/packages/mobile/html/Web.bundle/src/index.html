@@ -5,16 +5,17 @@
     <meta charset="utf-8" />
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta content="viewport-fit=cover, width=device-width, initial-scale=1, maximum-scale=1.0" name="viewport" />
-    <meta content="#ffffff" name="theme-color" />
+    <meta content="#0F172A" name="theme-color" />
     <link rel="stylesheet" href="web-src/app.css" />
     <script>
-        window.defaultSyncServer = "https://api.standardnotes.com";
-        window.defaultFilesHost = "https://files.standardnotes.com";
+        /* Development default for the Android emulator. Replace with the server URL for a real build. */
+        window.defaultSyncServer = "http://10.0.2.2:8080/api";
+        window.defaultFilesHost = "http://10.0.2.2:8080/api";
         window.enabledUnfinishedFeatures = "" === 'true';
-        window.websocketUrl = "";
-        window.purchaseUrl = "https://standardnotes.com/purchase";
-        window.plansUrl = "https://standardnotes.com/plans";
-        window.dashboardUrl = "https://standardnotes.com/dashboard";
+        window.websocketUrl = "ws://10.0.2.2:8080/api";
+        window.purchaseUrl = "";
+        window.plansUrl = "";
+        window.dashboardUrl = "";
     </script>
     <script>
         window.onerror = function (message, source, lineno, colno, error) {

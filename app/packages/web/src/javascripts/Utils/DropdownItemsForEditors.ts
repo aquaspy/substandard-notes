@@ -10,7 +10,7 @@ export type EditorOption = DropdownItem & {
 }
 
 /**
- * Retro Notes ships the Plain Editor only, so the editor picker
+ * Substandard Notes ships the Plain Editor only, so the editor picker
  * (new-note defaults and header preferences) offers just that one.
  */
 export function getDropdownItemsForAllEditors(_application: WebApplicationInterface): EditorOption[] {

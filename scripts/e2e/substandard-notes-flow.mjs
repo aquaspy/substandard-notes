@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * End-to-end flow against a running Retro Notes stack.
+ * End-to-end flow against a running Substandard Notes stack.
  *
  * Covers register, note persistence across reload, tag creation, UI text scan,
  * server restart, and a fresh-context login that proves data survived.
@@ -8,8 +8,8 @@
  * Environment:
  *   BASE_URL     default http://localhost:8080
  *   COMPOSE      default "docker compose"
- *   SHOTS_DIR    default /tmp/opencode/retro-notes-shots
- *   E2E_LOG      default /tmp/opencode/retro-notes-e2e.log
+ *   SHOTS_DIR    default /tmp/opencode/substandard-notes-shots
+ *   E2E_LOG      default /tmp/opencode/substandard-notes-e2e.log
  *   CHROME_PATH  default /usr/bin/chromium
  */
 import { chromium } from 'playwright-core'
@@ -23,8 +23,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(HERE, '../..')
 const BASE = process.env.BASE_URL || 'http://localhost:8080'
 const COMPOSE = process.env.COMPOSE || 'docker compose'
-const SHOTS = process.env.SHOTS_DIR || '/tmp/opencode/retro-notes-shots'
-const LOG = process.env.E2E_LOG || '/tmp/opencode/retro-notes-e2e.log'
+const SHOTS = process.env.SHOTS_DIR || '/tmp/opencode/substandard-notes-shots'
+const LOG = process.env.E2E_LOG || '/tmp/opencode/substandard-notes-e2e.log'
 const CHROME = process.env.CHROME_PATH || '/usr/bin/chromium'
 const PASSWORD = 'TestPassw0rd!2026'
 const EMAIL = process.env.E2E_EMAIL || `e2etest+${Date.now()}@example.com`
@@ -162,7 +162,7 @@ try {
   const health = await page.request.get(`${BASE}/healthz`)
   if (health.status() !== 200) throw new Error('web server crashed on malformed URL')
 
-  const noteText = `Retro Notes E2E note ${Date.now()}`
+  const noteText = `Substandard Notes E2E note ${Date.now()}`
   await page.locator('button[aria-label^="Create a new note"]').first().click()
   await page.waitForTimeout(1000)
   await page.locator('#note-text-editor').fill(noteText)

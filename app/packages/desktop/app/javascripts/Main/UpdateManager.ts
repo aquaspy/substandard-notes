@@ -126,15 +126,9 @@ export function setupUpdates(window: BrowserWindow, appState: AppState): void {
   }
 }
 
-export function openChangelog(state: UpdateState): void {
-  const url = 'https://github.com/standardnotes/app/releases'
-  const latestVersion = state.latestVersion
-  if (latestVersion) {
-    const tagPath = `tag/%40standardnotes%2Fdesktop%40${latestVersion}`
-    void shell.openExternal(`${url}/${tagPath}`)
-  } else {
-    void shell.openExternal(url)
-  }
+export function openChangelog(): void {
+  const url = 'https://github.com/aquaspy/substandard-notes/releases'
+  void shell.openExternal(url)
 }
 
 function quitAndInstall(window: BrowserWindow) {

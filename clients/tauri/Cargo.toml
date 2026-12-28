@@ -1,8 +1,8 @@
 [package]
-name = "retro-notes-desktop"
+name = "substandard-notes-desktop"
 version = "0.1.0"
 edition = "2021"
-description = "Minimal Tauri shell for a self-hosted Retro Notes server"
+description = "Minimal Tauri shell for a self-hosted Substandard Notes server"
 license = "AGPL-3.0-or-later"
 
 [build-dependencies]

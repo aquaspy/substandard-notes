@@ -8,7 +8,7 @@ import { isLinux, isMac, isWindows } from './javascripts/Main/Types/Platforms'
 import { isDev } from './javascripts/Main/Utils/Utils'
 import { createWindowState } from './javascripts/Main/Window'
 
-const deepLinkScheme = 'standardnotes'
+const deepLinkScheme = 'substandardnotes'
 
 export function initializeApplication(args: { app: Electron.App; ipcMain: Electron.IpcMain; shell: Shell }): void {
   const { app } = args
@@ -143,7 +143,7 @@ async function finishApplicationInitialization({ app, shell, state }: { app: App
     state.windowState.trayManager.createTrayIcon()
   }
 
-  if (process.env.RETRO_NOTES_MEASURE) {
+  if (process.env.SUBSTANDARD_NOTES_MEASURE) {
     windowState.window.webContents.once('did-finish-load', () => {
       console.log(`READY ${Math.round(process.uptime() * 1000)} ms`)
     })

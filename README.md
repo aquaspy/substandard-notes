@@ -1,167 +1,151 @@
-# Retro Notes
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo-light.svg" alt="Substandard Notes" width="520">
+</picture>
 
-Retro Notes is an end-to-end encrypted plain-text notes app that you run on your own server. It is a focused fork of Standard Notes with plain-text notes, flat tags, themes, 2FA TOTP, note history, and sync. There are no paid plans, third-party accounts, or vendor lock-in.
+# Substandard Notes
+
+Substandard Notes is a self-hosted notes app for plain text. It is a fork of Standard Notes, narrowed to notes, flat tags and sync with your own server. The client encrypts every note before it leaves the device. The server stores ciphertext.
 
 ## Goals
 
-- Own your notes. The server stores encrypted payloads and SQLite data you control.
-- Keep the client quiet. Retro Notes ships only what a plain-text notes workflow needs.
-- Make self-hosting simple. One Docker command starts the web app and the SQLite home-server.
-- Preserve upstream encryption. The Standard Notes protocol 004, Argon2id, XChaCha20-Poly1305, and key handling stay intact.
-- Keep data portable. Notes export as plain text and the SQLite database is a normal file in a Docker volume.
+- Keep the client small in scope: plain-text notes and flat tags.
+- Keep encryption and sync compatible with the Standard Notes protocol used by this fork.
+- Make self-hosting a two-container Docker Compose stack with SQLite and no external services.
+- Keep every feature free. There are no plans, upgrades or purchase prompts.
 
 ## Features
 
-- Web client with account registration, login, and sync against your own server.
-- End-to-end encryption. Your password never leaves the browser and the server stores ciphertext.
-- Plain-text editor only.
-- Flat tags and system views for notes, starred notes, archive, trash, untagged notes, and conflicts.
-- Note history with session revision restore.
-- Two-factor authentication with TOTP for every account.
-- All themes available to every account.
-- Plain-text note export.
-- Single-instance home-server with SQLite and an in-memory cache. No MySQL, Redis, or other Compose services are required.
-- Responsive web UI for desktop and mobile browsers.
+- Plain-text notes with starred, archived, trash and untagged views.
+- Flat tags with note counts.
+- End-to-end encryption using protocol 004, Argon2id and XChaCha20-Poly1305.
+- Sync with your own home-server over the `/api` prefix.
+- TOTP two-factor authentication and session revision history.
+- Export to plain text and ZIP.
+- Light, dark and system themes.
+- Runtime configuration through `config.js`, with no rebuild needed for a server URL change.
 
 ## Non-goals
 
-Retro Notes intentionally does not include:
-
-- Rich-text, Markdown, iframe, spreadsheet, or Authenticator editors.
-- Files, uploads, Moments, Clipper, Listed, vaults, or smart views.
-- Nested tag folders.
-- Paid plans, subscriptions, upgrade prompts, or in-app purchases.
-- Desktop or native mobile apps in this fork.
-- Compatibility with the hosted `api.standardnotes.com` service.
+- Rich text, Markdown, spreadsheets, files, folders, vaults, listed publishing, smart views, plugins or components.
+- Accounts on a hosted service. You run the server.
+- Compatibility with the official Standard Notes hosting service.
+- Desktop and mobile apps as finished products. See [Desktop and mobile](#desktop-and-mobile).
 
 ## Self-host with Docker
 
-This is the recommended path. You need Docker Engine with the Compose plugin.
+Requirements: Docker Engine with Compose, or Podman with the Docker-compatible API. The stack exposes one HTTP port and stores data in a named volume. It does not bundle Nginx or another reverse proxy.
 
 ```bash
-git clone https://github.com/aquaspy/retro-notes.git
-cd retro-notes
+git clone https://github.com/aquaspy/substandard-notes.git
+cd substandard-notes
+cp .env.example .env
 docker compose up -d --build
 ```
 
-Open `http://localhost:8080` and create your account. The first build takes a few minutes. Use `localhost` for local HTTP access because the default cookie domain is `localhost`.
+Open `http://localhost:8080` and create the first account. After that, set `DISABLE_USER_REGISTRATION=true` in `.env` and run `docker compose up -d` again.
 
-Plain HTTP access from another device is not supported. Browsers require a secure context for Web Crypto, and the default cookie domain is `localhost`. For access from other machines, put an HTTPS reverse proxy in front of the stack as shown below.
+The stack has two services:
 
-The stack has two services and no reverse proxy container:
+- `web` serves the built client and proxies `/api` to `server`.
+- `server` runs the home-server with SQLite in the `substandard-notes-data` volume.
 
-- `web` serves the built web client through a small Node HTTP server and proxies `/api/*` to the server.
-- `server` runs the home-server with SQLite in the named volume `retro-notes-data`.
-
-No `.env` file is required for local HTTP use. On first start the server generates its secrets and stores them in `secrets.env` inside the data volume. The same volume holds `database/home_server.sqlite` and `uploads/`.
-
-Useful commands:
-
-```bash
-docker compose ps
-docker compose logs -f
-docker compose down
-```
-
-`docker compose down` keeps the data volume. `docker compose down -v` deletes accounts, notes, secrets, and uploads.
-
-To change the host port, create a `.env` from `.env.example` or pass the variable directly:
-
-```bash
-RETRO_NOTES_PORT=9090 docker compose up -d
-```
+The web container listens on `127.0.0.1:8080` by default. Change `SUBSTANDARD_NOTES_BIND` and `SUBSTANDARD_NOTES_PORT` to move it.
 
 ### HTTPS behind a reverse proxy
 
-Retro Notes does not bundle a reverse proxy container. Use the Caddy, Nginx, or Traefik you already run on the server and point it at `127.0.0.1:8080`. The web container uses same-origin `/api`, so cookies are simple, no CORS configuration is needed, and your existing proxy does not need path rules for the API.
+Run the stack on loopback and put Caddy or Nginx in front of it. A Caddy site block is enough:
 
-Example Caddyfile:
-
-```caddy
+```caddyfile
 notes.example.com {
-    reverse_proxy 127.0.0.1:8080
+  reverse_proxy 127.0.0.1:8080
 }
 ```
 
-Set these values in `.env`:
+Set these values in `.env` for HTTPS:
 
-```dotenv
+```bash
+SUBSTANDARD_NOTES_BIND=127.0.0.1
 COOKIE_DOMAIN=notes.example.com
 COOKIE_SECURE=true
 COOKIE_SAME_SITE=Lax
 COOKIE_PARTITIONED=false
 ```
 
-Then apply the change:
+`Lax` works because the client and API share one origin behind the proxy. Keep `COOKIE_PARTITIONED=false` for the same reason.
 
-```bash
-docker compose up -d
+An Nginx location is equivalent:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
 ```
 
-The web app and API share the same origin through the `/api` proxy, so `SameSite=Lax` and first-party cookies work over HTTPS. For other reverse proxies, forward the original `Host` and `X-Forwarded-Proto` headers and proxy to `127.0.0.1:8080`. The default host binding is `127.0.0.1`, so the plain HTTP port is not exposed to the network.
-
-After creating your account on a public instance, set `DISABLE_USER_REGISTRATION=true` in `.env` and run `docker compose up -d` to stop new sign-ups.
-
-## Configuration
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `RETRO_NOTES_BIND` | `127.0.0.1` | Host interface for the web port. Keep `127.0.0.1` behind a reverse proxy. |
-| `RETRO_NOTES_PORT` | `8080` | Host port for the web container. |
-| `COOKIE_DOMAIN` | `localhost` | Domain for session cookies. Set it to your public domain in production. |
-| `COOKIE_SECURE` | `false` | Set to `true` behind HTTPS. |
-| `COOKIE_SAME_SITE` | `Lax` | Keep `Lax` for the same-origin reverse proxy setup. |
-| `COOKIE_PARTITIONED` | `false` | Keep `false` for the same-origin reverse proxy setup. |
-| `DISABLE_USER_REGISTRATION` | `false` | Set to `true` after creating your account to block new sign-ups. |
-| `FREE_REVISIONS_FREQUENCY` | `300` | Seconds between remote revision snapshots. |
-| `LOG_LEVEL` | `info` | Server log level. |
-| `CORS_ALLOWED_ORIGINS` | empty | Additional origins when the web app is served from another origin. |
-
-Server secrets are generated automatically on first start and saved in the data volume. They include `JWT_SECRET`, `AUTH_JWT_SECRET`, `ENCRYPTION_SERVER_KEY`, `PSEUDO_KEY_PARAMS_KEY`, `VALET_TOKEN_SECRET`, and `ADMIN_KEY`. Back them up with the database.
-
-## Data, backup, and restore
-
-The Docker volume `retro-notes-data` contains:
-
-```text
-database/home_server.sqlite
-database/... migrations and SQLite files
-uploads/
-secrets.env
-```
-
-Backup:
-
-```bash
-docker compose down
-docker run --rm \
-  -v retro-notes-data:/data:ro \
-  -v "$PWD":/backup \
-  alpine tar czf /backup/retro-notes-backup.tgz -C /data .
-docker compose up -d
-```
-
-Restore:
-
-```bash
-docker compose down
-docker run --rm \
-  -v retro-notes-data:/data \
-  -v "$PWD":/backup \
-  alpine sh -c "rm -rf /data/* && tar xzf /backup/retro-notes-backup.tgz -C /data"
-docker compose up -d
-```
-
-The backup contains encrypted notes, the SQLite database, and server secrets. Store it as a private backup. Restoring replaces the current data.
-
-Upgrade:
+### Updating
 
 ```bash
 git pull
 docker compose up -d --build
 ```
 
-The data volume survives rebuilds and SQLite migrations run when the server starts.
+The named volume survives rebuilds. The server runs its SQLite migrations at startup.
+
+## Configuration
+
+Copy `.env.example` to `.env` and edit it. Docker Compose reads the file from the repository root.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SUBSTANDARD_NOTES_BIND` | `127.0.0.1` | Host interface for the web port. Keep loopback behind a proxy. |
+| `SUBSTANDARD_NOTES_PORT` | `8080` | Host port for the web container. |
+| `COOKIE_DOMAIN` | `localhost` | Cookie domain. Set the public host behind HTTPS. |
+| `COOKIE_SECURE` | `false` | Set `true` when the public origin uses HTTPS. |
+| `COOKIE_SAME_SITE` | `Lax` | `Lax` for a same-origin proxy. `None` requires `COOKIE_SECURE=true`. |
+| `COOKIE_PARTITIONED` | `false` | Keep `false` for a same-origin proxy. |
+| `DISABLE_USER_REGISTRATION` | `false` | Set `true` after creating your account. |
+| `FREE_REVISIONS_FREQUENCY` | `300` | Seconds between remote revision snapshots. |
+| `LOG_LEVEL` | `info` | Server log level. |
+| `CORS_ALLOWED_ORIGINS` | empty | Extra origins when the client is served from another host. |
+
+## Data, backup and restore
+
+The stack writes to the `substandard-notes-data` named volume:
+
+```text
+substandard-notes-data
+|-- database/home_server.sqlite
+|-- uploads/
+|-- secrets.env
+```
+
+Back up a running stack by archiving the volume:
+
+```bash
+docker compose stop
+docker run --rm \
+  -v substandard-notes-data:/data:ro \
+  -v "$PWD":/backup \
+  alpine tar czf /backup/substandard-notes-backup.tar.gz -C /data .
+docker compose start
+```
+
+Restore into a fresh volume:
+
+```bash
+docker compose down
+docker volume rm substandard-notes-data
+docker volume create substandard-notes-data
+docker run --rm \
+  -v substandard-notes-data:/data \
+  -v "$PWD":/backup \
+  alpine tar xzf /backup/substandard-notes-backup.tar.gz -C /data
+docker compose up -d
+```
+
+The database holds ciphertext. Without the account password, a backup cannot be decrypted.
 
 ## Architecture
 
@@ -170,13 +154,13 @@ Browser
   |
   v
 http://localhost:8080  (web container, Node static server)
-  |-- /            -> static web client
-  |-- /api/*       -> proxy to server:3000/*
+  |-- /            static client
+  |-- /api/*       proxy to server:3000/*
   v
 home-server (Node 20, SQLite, memory cache)
   |
   v
-retro-notes-data volume
+substandard-notes-data volume
   |-- database/home_server.sqlite
   |-- uploads/
   |-- secrets.env
@@ -185,72 +169,77 @@ retro-notes-data volume
 Repository layout:
 
 ```text
-app/                    Standard Notes web fork and client source
-server/                 Standard Notes server fork and home-server
-docker/                 Dockerfiles, web static server, and server entrypoint
-docker-compose.yml      Two-service production stack
-.env.example            Optional deployment overrides
-UPSTREAM.md             Upstream pins and licenses
+app/                    web client, shared packages and desktop/mobile shells
+server/                 home-server and shared server packages
+docker/                 Dockerfiles, web static server and server entrypoint
+clients/                Tauri and Electron shell prototypes
+scripts/perf/           performance harness
+scripts/e2e/            browser, Android and desktop checks
+docker-compose.yml      two-service production stack
+.env.example            deployment overrides
+UPSTREAM.md             upstream pins, licenses and build notes
 ```
 
-## Manual self-host without Docker
+## Desktop and mobile
 
-Manual mode is useful for development. Use Node.js 20.10.0 for the server and Node.js 22.14.0 for the web client.
+The web client is the tested target. The desktop and mobile shells are prototypes and are not published.
 
-```bash
-cd server
-corepack enable
-yarn install
-cp packages/home-server/.env.example packages/home-server/.env
-for v in JWT_SECRET AUTH_JWT_SECRET ENCRYPTION_SERVER_KEY PSEUDO_KEY_PARAMS_KEY VALET_TOKEN_SECRET; do
-  sed -i "s/^${v}=.*/${v}=$(openssl rand -hex 32)/" packages/home-server/.env
-done
-PORT=3000 yarn start
-```
+The Electron desktop shell runs Electron 45 with `sandbox`, `contextIsolation`, no `nodeIntegration`, local `file://` assets and a content security policy. It loads the web client from the app package. Against a plain-HTTP self-host, Chromium does not store the session cookie, because `file://` is a cross-site origin. Use HTTPS with `COOKIE_SAME_SITE=None` and `COOKIE_SECURE=true`, or load the client from the same origin as the server.
 
-In another terminal:
+The Tauri prototype is a thin window that loads the server URL. It uses less memory than the Electron shell but has no engine sandbox enabled and no product features. See `clients/tauri/README.md`.
 
-```bash
-cd app
-yarn install
-yarn start:web
-```
+The Android shell builds with React Native and bundles the web client. The debug APK passed a register, note and reload test against the local stack. It remains a prototype.
 
-Open `http://localhost:3001`. The web client defaults to `http://localhost:3000` for API requests. For production without Docker, use the same cookie rules and keep a reverse proxy and backup plan in place.
+## Performance
+
+The web server serves compressed assets. `app.js` fell from 3,174,186 bytes to 756,635 bytes with brotli. The Node server sends per-representation ETags, `304` responses and `no-cache` on fixed asset names.
+
+Electron 45 replaced Electron 35 in the desktop shell. Startup fell from 981 ms to 708 ms and CPU time to ready fell by 23 percent. RSS stayed near 1000 MB.
+
+The harness in `scripts/perf/` records the baseline and the checks. Start with `scripts/perf/README.md`.
 
 ## Development and tests
 
+Web client:
+
 ```bash
 cd app
+yarn install
 yarn build:web
 yarn workspace @standardnotes/web test
+```
 
-cd ../server
+Server:
+
+```bash
+cd server
+yarn install
 yarn build
 ```
 
-The web build writes to `app/packages/web/dist`. The Docker web image serves that directory with a small Node server, generates `config.js` at container startup, and proxies `/api` so the client uses the same origin and `/api` prefix.
+Docker checks:
 
-The static server compresses text assets with brotli or gzip when the client supports it and sends an ETag per representation, so repeat visits revalidate with `304`. `config.js` is never stored. See [scripts/perf/README.md](scripts/perf/README.md) for the reproducible baseline and the end-to-end flow.
+```bash
+node --test docker/web/server.test.mjs
+node scripts/e2e/substandard-notes-flow.mjs
+```
+
+The first command tests compression, cache validation, the `/api` proxy and malformed URLs. The second needs a running stack and drives a browser through register, note, tag, UI scan and a server restart.
+
+For a manual server without Docker, see `server/README.md`.
 
 ## Security and limitations
 
-- Retro Notes uses the upstream Standard Notes end-to-end encryption. The server stores ciphertext and cannot recover your password.
-- There is no password reset. If you lose your password, the encrypted notes cannot be recovered.
-- The web app is the tested target. A Tauri desktop prototype loads a self-hosted server URL, and the upstream Android shell builds and was smoke-tested against the local stack. Neither desktop nor mobile is productized.
-- The Electron desktop shell uses local `file://` assets. Against a plain-HTTP self-host, Chromium does not store the session cookie, so login does not persist. The desktop client needs HTTPS with `SameSite=None; Secure`, or an architecture that loads the app same-origin.
-- Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` after creating your account on a public server.
-- Plain HTTP is for localhost only. Use an HTTPS reverse proxy for remote access so Web Crypto and cookies work in browsers.
-- The home-server uses a single SQLite database and an in-memory cache. Run one instance per data volume.
-- Transactional email and email backups are not part of the default self-host path.
-- Remote revision snapshots are throttled by `FREE_REVISIONS_FREQUENCY`. The session history tab restores recent edits immediately.
+- Encryption happens in the client. The server cannot read notes and cannot reset a lost password.
+- Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` on a public instance.
+- Plain HTTP is for localhost only. Use HTTPS for remote access so Web Crypto and cookies work.
+- The home-server uses one SQLite database and an in-memory cache. Run one instance per data volume.
+- Transactional email and email backups are not part of the default path.
+- The desktop shell needs HTTPS or a same-origin architecture for session cookies. A plain-HTTP self-host is web-only.
+- The Tauri prototype does not enable the WebKit sandbox. Do not ship it as is.
 
 ## Upstream and license
 
-Retro Notes is a fork, not an official Standard Notes distribution. See [`UPSTREAM.md`](UPSTREAM.md) for pinned commits, upstream versions, and license details.
+Substandard Notes is based on Standard Notes. The client is AGPL-3.0. The server is GPL-3.0, with some packages under AGPL-3.0-or-later. Original license files and notices remain in the tree.
 
-- `app/` derives from [standardnotes/app](https://github.com/standardnotes/app), licensed under AGPL-3.0. See `app/LICENSE`.
-- `server/` derives from [standardnotes/server](https://github.com/standardnotes/server), licensed under GPL-3.0 with some packages under AGPL-3.0-or-later. See `server/LICENSE`.
-- Original license files, copyright notices, and upstream attribution are preserved in both trees.
-
-If you distribute Retro Notes, the AGPL and GPL obligations apply to the distributed code. Read the licenses before redistributing.
+Upstream commits, the Electron version change and desktop build notes are in `UPSTREAM.md`.

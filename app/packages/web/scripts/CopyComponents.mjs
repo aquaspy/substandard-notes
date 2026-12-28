@@ -6,7 +6,7 @@ import { doesDirExist, emptyExistingDir, ensureDirExists, copyFileOrDir } from '
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-// Retro Notes: iframe editors are not shipped. Plain Editor only.
+// Substandard Notes: iframe editors are not shipped. Plain Editor only.
 const components = {}
 
 const BasePath = path.join(__dirname, '../../../node_modules')

@@ -399,7 +399,7 @@ export function createServer(options = {}) {
       writeRuntimeConfig()
       return new Promise((resolve) => {
         server.listen(port, '0.0.0.0', () => {
-          log(`Retro Notes web listening on port ${server.address().port}`)
+          log(`Substandard Notes web listening on port ${server.address().port}`)
           resolve(server.address().port)
         })
       })

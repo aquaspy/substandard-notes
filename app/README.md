@@ -1,6 +1,6 @@
-# Retro Notes web
+# Substandard Notes web
 
-Web client for Retro Notes, a focused fork of Standard Notes pinned at `9cd8ddcf6aca08cca504310ad3b3aa144dc93079` (web 3.203.7, snjs 2.212.12). The client ships plain-text notes, flat tags, themes, 2FA TOTP, note history, and sync with your own server. See [`../UPSTREAM.md`](../UPSTREAM.md) for upstream pins and attribution.
+Web client for Substandard Notes, a fork of Standard Notes pinned at `9cd8ddcf6aca08cca504310ad3b3aa144dc93079` (web 3.203.7, snjs 2.212.12). The client has plain-text notes, flat tags, themes, 2FA TOTP, note history and sync with your own server. See [`../UPSTREAM.md`](../UPSTREAM.md) for upstream pins and attribution.
 
 ## Run locally
 
@@ -27,4 +27,4 @@ The production build is written to `packages/web/dist`.
 
 ## License and origin
 
-This code derives from [standardnotes/app](https://github.com/standardnotes/app) and keeps the AGPL-3.0 license in `LICENSE`. Internal package names (`@standardnotes/*`) are preserved to reduce divergence from upstream. If you distribute Retro Notes, the AGPL-3.0 obligations apply to the distributed code.
+This code derives from [standardnotes/app](https://github.com/standardnotes/app) and keeps the AGPL-3.0 license in `LICENSE`. Internal package names (`@standardnotes/*`) are preserved to reduce divergence from upstream. If you distribute Substandard Notes, the AGPL-3.0 obligations apply to the distributed code.

@@ -101,16 +101,16 @@ export class FeaturesController extends AbstractViewController implements Intern
   }
 
   public async showPremiumAlert(featureName?: FeatureName | string): Promise<void> {
-    // Retro Notes has no paid plans: never show upgrade prompts.
+    // Substandard Notes has no paid plans: never show upgrade prompts.
     return
   }
 
   showPurchaseSuccessAlert = () => {
-    // Retro Notes has no paid plans: nothing to celebrate or sell.
+    // Substandard Notes has no paid plans: nothing to celebrate or sell.
   }
 
   showSuperDemoModal = () => {
-    // Retro Notes does not ship the Super Editor.
+    // Substandard Notes does not ship the Super Editor.
   }
 
   public closePremiumAlert() {
@@ -118,22 +118,22 @@ export class FeaturesController extends AbstractViewController implements Intern
   }
 
   private isEntitledToFiles(): boolean {
-    // Retro Notes does not offer Files.
+    // Substandard Notes does not offer Files.
     return false
   }
 
   private isEntitledToFolders(): boolean {
-    // Retro Notes uses flat tags only: no nesting/folders.
+    // Substandard Notes uses flat tags only: no nesting/folders.
     return false
   }
 
   private isEntitledToSmartViews(): boolean {
-    // Retro Notes is plain text + flat tags: no smart views.
+    // Substandard Notes is plain text + flat tags: no smart views.
     return false
   }
 
   isVaultsEnabled(): boolean {
-    // Retro Notes hides vaults in the UI; the key-system engine stays parked.
+    // Substandard Notes hides vaults in the UI; the key-system engine stays parked.
     return false
   }
 
@@ -154,7 +154,7 @@ export class FeaturesController extends AbstractViewController implements Intern
   }
 
   isEntitledToSharedVaults(): boolean {
-    // Retro Notes hides vaults in the UI; shared vaults stay unavailable.
+    // Substandard Notes hides vaults in the UI; shared vaults stay unavailable.
     return false
   }
 

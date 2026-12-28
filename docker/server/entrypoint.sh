@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 
-DATA_DIR="/opt/retro-notes/server/packages/home-server/data"
+DATA_DIR="/opt/substandard-notes/server/packages/home-server/data"
 SECRETS_FILE="${DATA_DIR}/secrets.env"
-ENV_FILE="/opt/retro-notes/server/packages/home-server/.env"
+ENV_FILE="/opt/substandard-notes/server/packages/home-server/.env"
 
 mkdir -p "${DATA_DIR}/database" "${DATA_DIR}/uploads"
 
@@ -58,5 +58,5 @@ if [ -n "${CORS_ALLOWED_ORIGINS:-}" ]; then
   printf 'CORS_ALLOWED_ORIGINS=%s\n' "${CORS_ALLOWED_ORIGINS}" >> "${ENV_FILE}"
 fi
 
-cd /opt/retro-notes/server
+cd /opt/substandard-notes/server
 exec node .yarn/releases/yarn-4.0.2.cjs workspace @standardnotes/home-server start

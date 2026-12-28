@@ -1,7 +1,7 @@
 # Desktop shell findings (PR6)
 
 Measured on 2026-12-28 on Omarchy, Linux 7.3.10, i5-14600KF, 62 GiB RAM, under
-XWayland. Both shells loaded the same running Retro Notes stack at
+XWayland. Both shells loaded the same running Substandard Notes stack at
 `http://localhost:8080`, the same web build and the same signed-out UI. Three
 runs per side, 60 seconds idle before sampling.
 
@@ -10,9 +10,9 @@ runs per side, 60 seconds idle before sampling.
 | Metric | Tauri 2.11.4 | Electron 35.2.0 | Difference |
 | --- | ---: | ---: | ---: |
 | Startup median | 235 ms | 259 ms | 9% faster, inside the spread |
-| Startup range | 233–239 ms | 229–562 ms | Electron has one outlier |
+| Startup range | 233 to 239 ms | 229 to 562 ms | Electron has one outlier |
 | RSS after idle, median | 540 MB | 916 MB | 41% lower |
-| RSS range | 540–540 MB | 907–920 MB | |
+| RSS range | 540 MB | 907 to 920 MB | |
 | Shell binary | 12.5 MB | 273 MB installed Electron tree | |
 
 RSS is the sum of `VmRSS` over the whole process tree, so shared pages are

@@ -1,4 +1,4 @@
-export const AppName = 'Retro Notes'
+export const AppName = 'Substandard Notes'
 
 export const ListedName = 'Listed'
 export const SuperName = 'Super'

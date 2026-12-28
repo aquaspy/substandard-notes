@@ -4,7 +4,7 @@ import { DecryptedItemInterface } from '@standardnotes/models'
 import { Subscription } from '@standardnotes/responses'
 import { FeatureStatus, ItemManagerInterface } from '@standardnotes/services'
 
-const RetroNotesEntitledNativeFeatures = new Set<string>([
+const SubstandardNotesEntitledNativeFeatures = new Set<string>([
   NativeFeatureIdentifier.TYPES.AutobiographyTheme,
   NativeFeatureIdentifier.TYPES.DarkTheme,
   NativeFeatureIdentifier.TYPES.DynamicTheme,
@@ -66,7 +66,7 @@ export class GetFeatureStatusUseCase {
   private getNativeFeatureFeatureStatus(dto: {
     featureId: NativeFeatureIdentifier | Uuid
   }): FeatureStatus {
-    return RetroNotesEntitledNativeFeatures.has(dto.featureId.value)
+    return SubstandardNotesEntitledNativeFeatures.has(dto.featureId.value)
       ? FeatureStatus.Entitled
       : FeatureStatus.NoUserSubscription
   }

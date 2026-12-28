@@ -1,5 +1,5 @@
 {
-  "name": "retro-notes-electron-min",
+  "name": "substandard-notes-electron-min",
   "private": true,
   "version": "0.1.0",
   "description": "Minimal Electron shell used only to compare shell overhead against Tauri",

@@ -24,7 +24,7 @@ const HelpAndFeedback = () => {
           <Subtitle>{c('B6.Preferences.Other.Label').t`About this app`}</Subtitle>
           <Text>
             {c('B6.Preferences.Other.Label')
-              .t`Retro Notes is a community fork of Standard Notes, kept deliberately simple: plain-text notes, flat tags, end-to-end encryption, and sync with your own server. There is no subscription — every feature this app offers is available to every account.`}
+              .t`Substandard Notes is a community fork of Standard Notes. It keeps plain-text notes, flat tags, end-to-end encryption and sync with your own server. There are no subscriptions. Every feature in this app is available to every account.`}
           </Text>
         </PreferencesSegment>
         <HorizontalSeparator classes="my-4" />

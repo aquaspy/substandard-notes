@@ -267,7 +267,7 @@ export class WebApplication extends SNApplication implements WebApplicationInter
   }
 
   canShowPurchaseFlow(): boolean {
-    // Retro Notes has no paid plans or purchase flow.
+    // Substandard Notes has no paid plans or purchase flow.
     return false
   }
 
@@ -276,7 +276,7 @@ export class WebApplication extends SNApplication implements WebApplicationInter
   }
 
   get hideOutboundSubscriptionLinks() {
-    // Retro Notes has no outbound subscription links.
+    // Substandard Notes has no outbound subscription links.
     return true
   }
 

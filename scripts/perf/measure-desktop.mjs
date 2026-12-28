@@ -3,12 +3,12 @@
  * Startup and idle-memory measurement for a desktop shell that loads a URL.
  *
  * The shell must print `READY <ms>` on stdout once its page finishes loading
- * when RETRO_NOTES_MEASURE is set. Both the Tauri prototype and the minimal
+ * when SUBSTANDARD_NOTES_MEASURE is set. Both the Tauri prototype and the minimal
  * Electron wrapper do this.
  *
  * Usage:
  *   node scripts/perf/measure-desktop.mjs --runs 5 --out /tmp/opencode/perf/tauri.json \
- *     -- ./clients/tauri/target/release/retro-notes-desktop --server http://localhost:8080
+ *     -- ./clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080
  */
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -98,7 +98,7 @@ async function runOnce(index) {
   return new Promise((resolve) => {
     const child = spawn(command, commandArgs, {
       detached: true,
-      env: { ...process.env, RETRO_NOTES_MEASURE: '1' },
+      env: { ...process.env, SUBSTANDARD_NOTES_MEASURE: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let stdout = ''

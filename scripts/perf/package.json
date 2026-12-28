@@ -1,8 +1,8 @@
 {
-  "name": "retro-notes-perf",
+  "name": "substandard-notes-perf",
   "private": true,
   "type": "module",
-  "description": "Reproducible performance harness for Retro Notes web",
+  "description": "Reproducible performance harness for Substandard Notes web",
   "scripts": {
     "baseline": "node measure-web.mjs --label baseline",
     "measure": "node measure-web.mjs --label after"

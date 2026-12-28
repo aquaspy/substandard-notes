@@ -1,10 +1,10 @@
 {
   "name": "@standardnotes/inner-desktop",
-  "productName": "Standard Notes",
+  "productName": "Substandard Notes",
   "private": true,
   "version": "3.108.192",
-  "description": "An end-to-end encrypted notes app for digitalists and professionals.",
-  "author": "Standard Notes <help@standardnotes.com>",
+  "description": "Encrypted plain-text notes on your own server.",
+  "author": "Substandard Notes contributors",
   "main": "./dist/index.js",
   "installConfig": {
     "selfReferences": true

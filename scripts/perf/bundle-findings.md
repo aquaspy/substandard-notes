@@ -2,7 +2,7 @@
 
 Measured on 2026-12-28 from `7615371` with
 `node scripts/perf/bundle-report.mjs --top 400`. The report attributes generated
-(minified) characters from `app.js.map`, so it shows what ships, not source
+(minified) characters from `app.js.map`, so it shows what the bundle contains, not source
 size. Treat it as an approximation: a minified line that holds code from
 several modules is charged to the segment that starts it.
 
@@ -52,7 +52,7 @@ None of that is removable without changing the product or its crypto.
   web, snjs, services, models, ui-services or api. Deleting it would save 0.7%,
   but it is a public helper in a shared package and a future editor import would
   bring it back.
-- **Premium, vault, files and purchase UI** still ships, but module by module it
+- **Premium, vault, files and purchase UI** still included, but module by module it
   is small. The largest affected modules are `FilesController` (13.6 KiB),
   `SuperExportModal` (4.7 KiB), `EditVaultModal` (5.8 KiB), `Vaults` (5.3 KiB)
   and `FilePreviewModal` (6.5 KiB). Removing the whole set is unlikely to reach

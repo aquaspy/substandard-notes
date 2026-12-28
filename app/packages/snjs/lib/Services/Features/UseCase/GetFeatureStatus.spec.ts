@@ -159,7 +159,7 @@ describe('GetFeatureStatusUseCase', () => {
       ).toEqual(FeatureStatus.Entitled)
     })
   })
-  describe('Retro Notes feature entitlements', () => {
+  describe('Substandard Notes feature entitlements', () => {
     const executeFor = (featureType: string) =>
       usecase.execute({
         featureId: NativeFeatureIdentifier.create(featureType).getValue(),

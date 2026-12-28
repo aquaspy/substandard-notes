@@ -19,7 +19,7 @@ RUN node .yarn/releases/yarn-4.0.2.cjs build
 
 FROM node:20.10.0-bookworm-slim AS runtime
 
-WORKDIR /opt/retro-notes/server
+WORKDIR /opt/substandard-notes/server
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -28,8 +28,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /src/ ./
-COPY docker/server/entrypoint.sh /usr/local/bin/retro-notes-entrypoint.sh
-RUN chmod +x /usr/local/bin/retro-notes-entrypoint.sh
+COPY docker/server/entrypoint.sh /usr/local/bin/substandard-notes-entrypoint.sh
+RUN chmod +x /usr/local/bin/substandard-notes-entrypoint.sh
 
 ENV NODE_ENV=production \
     PORT=3000 \
@@ -39,4 +39,4 @@ ENV NODE_ENV=production \
 
 EXPOSE 3000
 
-ENTRYPOINT ["retro-notes-entrypoint.sh"]
+ENTRYPOINT ["substandard-notes-entrypoint.sh"]

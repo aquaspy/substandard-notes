@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cold-start and memory measurement for a Retro Notes Android build.
+# Cold-start and memory measurement for a Substandard Notes Android build.
 #
 # Usage:
 #   scripts/perf/measure-android.sh --apk path/to/app-prod-debug.apk \
@@ -11,7 +11,7 @@ set -euo pipefail
 
 APK=""
 RUNS=5
-PKG="com.standardnotes"
+PKG="com.substandardnotes"
 ACTIVITY=".MainActivity"
 OUT=""
 ADB="${ADB:-adb}"

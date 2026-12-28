@@ -88,8 +88,15 @@
     "webpack-merge": "*"
   },
   "build": {
-    "appId": "org.standardnotes.standardnotes",
-    "artifactName": "standard-notes-${version}-${os}-${arch}.${ext}",
+    "appId": "com.substandardnotes.desktop",
+    "artifactName": "substandard-notes-${version}-${os}-${arch}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "aquaspy",
+        "repo": "substandard-notes"
+      }
+    ],
     "afterSign": "scripts/notarizeMac.js",
     "files": [
       "compiled/**/*",
@@ -103,9 +110,9 @@
     ],
     "protocols": [
       {
-        "name": "Standard Notes",
+        "name": "Substandard Notes",
         "schemes": [
-          "standardnotes"
+          "substandardnotes"
         ]
       }
     ],
@@ -114,19 +121,10 @@
       "hardenedRuntime": true,
       "entitlements": "./build/entitlements.mac.inherit.plist",
       "entitlementsInherit": "./build/entitlements.mac.inherit.plist",
-      "extendInfo": {
-        "NSCameraUsageDescription": "Standard Notes requires access to your camera to enable the Moments feature."
-      },
       "target": [
         "dmg",
         "zip"
       ]
-    },
-    "win": {
-      "certificateSubjectName": "Proton AG",
-      "publisherName": "Proton AG",
-      "signDlls": true,
-      "sign": "./scripts/windowsSign.js"
     },
     "nsis": {
       "deleteAppDataOnUninstall": true
@@ -134,9 +132,9 @@
     "linux": {
       "category": "Office",
       "icon": "build/icon/",
-      "executableName": "standard-notes",
+      "executableName": "substandard-notes",
       "desktop": {
-        "StartupWMClass": "standard notes"
+        "StartupWMClass": "substandard notes"
       },
       "target": [
         "AppImage",

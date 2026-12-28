@@ -1,14 +1,14 @@
-# Retro Notes home-server
+# Substandard Notes home-server
 
-Self-host server for Retro Notes, forked from `standardnotes/server` at commit `b6029d5fd8c7835cfb41edb1d17392b12c500cf0` (home-server 1.23.9). See [`../../../UPSTREAM.md`](../../../UPSTREAM.md) for pins and licenses. This package is GPL-3.0 with some dependencies under AGPL-3.0-or-later.
+Self-host server for Substandard Notes, forked from `standardnotes/server` at commit `b6029d5fd8c7835cfb41edb1d17392b12c500cf0` (home-server 1.23.9). See [`../../../UPSTREAM.md`](../../../UPSTREAM.md) for pins and licenses. This package is GPL-3.0 with some dependencies under AGPL-3.0-or-later.
 
 ## Default path: SQLite without MySQL or Redis
 
-The home-server forces `DB_TYPE=sqlite` and `CACHE_TYPE=memory` in `src/Server/HomeServer.ts`. No MySQL, Redis, or LocalStack is required. The upstream `docker-compose.example.yml` remains only for upstream reference and is not the Retro Notes deployment path.
+The home-server forces `DB_TYPE=sqlite` and `CACHE_TYPE=memory` in `src/Server/HomeServer.ts`. No MySQL, Redis, or LocalStack is required. The upstream `docker-compose.example.yml` remains only for upstream reference and is not the Substandard Notes deployment path.
 
 ## Docker
 
-Use the root [`docker-compose.yml`](../../../docker-compose.yml). The server container generates missing secrets on first start, persists them in `/opt/retro-notes/server/packages/home-server/data/secrets.env`, and mounts that directory on the `retro-notes-data` volume.
+Use the root [`docker-compose.yml`](../../../docker-compose.yml). The server container generates missing secrets on first start, persists them in `/opt/substandard-notes/server/packages/home-server/data/secrets.env`, and mounts that directory on the `substandard-notes-data` volume.
 
 ## Manual run
 
@@ -28,7 +28,7 @@ curl http://localhost:3000/healthcheck
 The expected healthcheck response is `OK`. Data is stored in `packages/home-server/data/`:
 
 - `database/home_server.sqlite` holds accounts, items, revisions, and settings.
-- `uploads/` holds uploaded files. The Retro Notes UI does not expose Files, so this directory stays empty in normal use.
+- `uploads/` holds uploaded files. The Substandard Notes UI does not expose Files, so this directory stays empty in normal use.
 - `secrets.env` is created by the Docker entrypoint and is not used by manual runs.
 
 ## Fork notes

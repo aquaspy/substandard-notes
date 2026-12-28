@@ -127,7 +127,7 @@ export class NoteHistoryController {
       return
     }
 
-    // Retro Notes has no paid plans: full history is available to every user.
+    // Substandard Notes has no paid plans: full history is available to every user.
 
     this.setContentState(RevisionContentState.Loading)
     this.clearSelection()
