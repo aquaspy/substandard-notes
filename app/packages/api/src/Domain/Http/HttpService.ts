@@ -69,6 +69,10 @@ export class HttpService implements HttpServiceInterface {
     return this.host
   }
 
+  setApiVersion(apiVersion: ApiVersion): void {
+    this.apiVersion = apiVersion
+  }
+
   private getSessionAccessToken(): string | undefined {
     if (!this.session) {
       return undefined

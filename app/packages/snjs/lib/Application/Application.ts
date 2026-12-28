@@ -6,7 +6,7 @@ import { FeaturesService } from '@Lib/Services/Features/FeaturesService'
 import { PreferencesService } from './../Services/Preferences/PreferencesService'
 import { ProtectionService } from './../Services/Protection/ProtectionService'
 import { SessionManager } from './../Services/Session/SessionManager'
-import { HttpService, HttpServiceInterface, UserRegistrationResponseBody } from '@standardnotes/api'
+import { ApiVersion, HttpService, HttpServiceInterface, UserRegistrationResponseBody } from '@standardnotes/api'
 import { ApplicationIdentifier, compareVersions, ProtocolVersion, KeyParamsOrigination } from '@standardnotes/common'
 import {
   DeinitCallback,
@@ -444,6 +444,8 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
 
     this.http.setHost(host)
 
+    this.http.setApiVersion(this.apiVersionForHost(host))
+
     this.sockets.loadWebSocketUrl()
 
     this.settings.initializeFromDisk()
@@ -587,7 +589,23 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
   public async setCustomHost(host: string, websocketUrl?: string): Promise<void> {
     await this.setHost.execute(host)
 
+    this.http.setApiVersion(this.apiVersionForHost(host))
+
     this.sockets.setWebSocketUrl(websocketUrl)
+  }
+
+  /**
+   * Cookie-based sessions only work when the app and the API are same-site.
+   * A custom server is usually cross-site, so negotiate the header-based
+   * session protocol the mobile client already uses. Same-site and the default
+   * host keep the configured version, which preserves cookie sessions.
+   */
+  private apiVersionForHost(host: string): ApiVersion {
+    if (this.options.apiVersion !== ApiVersion.v1) {
+      return this.options.apiVersion
+    }
+
+    return host === this.options.defaultHost ? ApiVersion.v1 : ApiVersion.v0
   }
 
   public getUserPasswordCreationDate(): Date | undefined {

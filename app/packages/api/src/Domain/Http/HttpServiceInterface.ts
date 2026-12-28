@@ -1,12 +1,14 @@
 import { LegacySession, Result, Session } from '@standardnotes/domain-core'
 import { HttpRequest, HttpRequestParams, HttpResponse, HttpResponseMeta } from '@standardnotes/responses'
 
+import { ApiVersion } from '../Api/ApiVersion'
 import { HttpRequestOptions } from './HttpRequestOptions'
 import { SessionRefreshResponseBody } from '../Response'
 
 export interface HttpServiceInterface {
   setHost(host: string): void
   getHost(): string
+  setApiVersion(apiVersion: ApiVersion): void
 
   get<T>(path: string, params?: HttpRequestParams, options?: HttpRequestOptions): Promise<HttpResponse<T>>
   getExternal<T>(url: string, params?: HttpRequestParams): Promise<HttpResponse<T>>
