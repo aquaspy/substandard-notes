@@ -134,7 +134,7 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
     },
     plugins: [
       new webpack.DefinePlugin({
-        DEFAULT_SYNC_SERVER: JSON.stringify(process.env.DEFAULT_SYNC_SERVER || 'http://localhost:8080/api'),
+        DEFAULT_SYNC_SERVER: JSON.stringify(process.env.DEFAULT_SYNC_SERVER || 'https://substandardnotes.com/api'),
         PURCHASE_URL: JSON.stringify(process.env.PURCHASE_URL),
         PLANS_URL: JSON.stringify(process.env.PLANS_URL),
         DASHBOARD_URL: JSON.stringify(process.env.DASHBOARD_URL),

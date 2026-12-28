@@ -10,7 +10,7 @@ use url::Url;
 
 use crate::security::is_loopback_host;
 
-pub const DEFAULT_SERVER: &str = "http://localhost:8080";
+pub const DEFAULT_SERVER: &str = "https://substandardnotes.com";
 const CONFIG_APP_DIR: &str = "substandard-notes-desktop";
 
 /// Raw on-disk config shape. Parsed once at the boundary into an [`Endpoint`].
@@ -235,6 +235,13 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_server_is_an_https_remote_endpoint() {
+        let endpoint = Endpoint::parse(DEFAULT_SERVER).unwrap();
+        assert_eq!(endpoint.url.as_str(), "https://substandardnotes.com/");
+        assert_eq!(endpoint.exposure, Exposure::Remote);
+    }
 
     #[test]
     fn accepts_https_remote() {

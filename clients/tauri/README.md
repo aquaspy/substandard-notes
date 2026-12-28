@@ -42,7 +42,10 @@ Resolution order:
 1. `--server <url>` or `--server=<url>`
 2. `SUBSTANDARD_NOTES_SERVER`
 3. `$XDG_CONFIG_HOME/substandard-notes-desktop/config.json` (`{"serverUrl": "..."}`)
-4. `http://localhost:8080`, persisted atomically on first run
+4. `https://substandardnotes.com`, persisted atomically on first run
+
+The default is the official instance. Any other instance works by passing it
+with `--server`, the environment variable, or the config file.
 
 The config directory is created with mode `0700` and the config file with mode
 `0600` on Unix. Writes use a temporary file and rename.

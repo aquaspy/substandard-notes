@@ -5,7 +5,7 @@ const started = Date.now()
 function serverUrl() {
   const index = process.argv.indexOf('--server')
   if (index !== -1 && process.argv[index + 1]) return process.argv[index + 1]
-  return process.env.SUBSTANDARD_NOTES_SERVER || 'http://localhost:8080'
+  return process.env.SUBSTANDARD_NOTES_SERVER || 'https://substandardnotes.com'
 }
 
 function main() {
