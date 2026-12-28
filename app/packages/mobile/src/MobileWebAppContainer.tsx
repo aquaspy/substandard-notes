@@ -13,8 +13,6 @@ import CustomAndroidWebView from './CustomAndroidWebView'
 import { MobileDevice, MobileDeviceEvent } from './Lib/MobileDevice'
 import { IsDev } from './Lib/Utils'
 import { ReceivedSharedItemsHandler } from './ReceivedSharedItemsHandler'
-import { ReviewService } from './ReviewService'
-import notifee, { EventType } from '@notifee/react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { c } from 'ttag'
 
@@ -41,7 +39,6 @@ const MobileWebAppContents = ({ destroyAndReload }: { destroyAndReload: () => vo
     () => new MobileDevice(stateService, androidBackHandlerService, colorSchemeService),
     [androidBackHandlerService, colorSchemeService, stateService],
   )
-  const _reviewService = useRef(new ReviewService(device))
 
   const [showAndroidWebviewUpdatePrompt, setShowAndroidWebviewUpdatePrompt] = useState(false)
   const [didLoadEnd, setDidLoadEnd] = useState(false)
@@ -184,34 +181,6 @@ const MobileWebAppContents = ({ destroyAndReload }: { destroyAndReload: () => vo
       appStateListener.remove()
     }
   }, [applyDynamicTypeFontScale])
-
-  useEffect(() => {
-    return notifee.onForegroundEvent(({ type, detail }) => {
-      if (type !== EventType.ACTION_PRESS) {
-        return
-      }
-
-      const { notification, pressAction } = detail
-
-      if (!notification || !pressAction) {
-        return
-      }
-
-      if (pressAction.id !== 'open-file') {
-        return
-      }
-
-      webViewRef.current?.postMessage(
-        JSON.stringify({
-          reactNativeEvent: ReactNativeToWebEvent.OpenFilePreview,
-          messageType: 'event',
-          messageData: {
-            id: notification.id,
-          },
-        }),
-      )
-    })
-  }, [])
 
   useEffect(() => {
     const observer = device.addMobileDeviceEventReceiver((event) => {

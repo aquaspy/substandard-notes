@@ -6,8 +6,6 @@ import { AppleIAPReceipt } from '../Subscription/AppleIAPReceipt'
 import { ApplicationEvent } from '../Event/ApplicationEvent'
 import { NativeLocalizationState } from './NativeLocalizationState'
 
-import type { Notification } from '../../../../mobile/node_modules/@notifee/react-native/dist/index'
-
 export interface MobileDeviceInterface extends DeviceInterface {
   environment: Environment.Mobile
   platform: Platform.Ios | Platform.Android
@@ -40,7 +38,7 @@ export interface MobileDeviceInterface extends DeviceInterface {
   notifyApplicationEvent(event: ApplicationEvent): void
 
   canDisplayNotifications(): Promise<boolean>
-  displayNotification(options: Notification): Promise<string>
+  displayNotification(options: Record<string, unknown>): Promise<string>
   cancelNotification(notificationId: string): Promise<void>
 
   syncMobileLocalization(state: NativeLocalizationState): Promise<void>

@@ -1,7 +1,7 @@
 {
   "name": "@standardnotes/mobile",
-  "version": "3.59.7",
-  "author": "Standard Notes.",
+  "version": "0.1.0",
+  "author": "Substandard Notes contributors",
   "private": true,
   "license": "AGPL-3.0",
   "scripts": {
@@ -9,21 +9,22 @@
     "android-prod-debug": "react-native run-android --mode prodDebug",
     "android-prod-release": "yarn run android:bundle && react-native run-android --mode prodRelease",
     "android:bundle": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/build/intermediates/res/merged/release/",
-    "build": "yarn bundle:web && yarn install:pods && yarn android:bundle",
+    "build": "yarn bundle:web && yarn android:bundle",
     "clear-cache": "watchman watch-del-all && rm -rf $TMPDIR/react-native-packager-cache-* && rm -rf $TMPDIR/metro-bundler-cache-*",
     "format:fix": "yarn format --write",
     "format": "prettier ./src",
     "install:pods": "yarn pod-install ios",
     "ios-dev": "react-native run-ios --scheme StandardNotesDev",
     "ios-prod": "react-native run-ios --scheme StandardNotes",
-    "lint:fix": "yarn lint --fix",
-    "lint": "yarn eslint src --ext .ts,.tsx",
+    "lint:fix": "ESLINT_USE_FLAT_CONFIG=false eslint src --ext .ts,.tsx --fix",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint src --ext .ts,.tsx",
     "pods": "yarn install:pods",
     "start": "react-native start",
     "tsc": "tsc --noEmit",
     "upgrade:snjs": "ncu -u '@standardnotes/*'",
     "bundle:web": "mkdir -p html/Web.bundle/src/web-src/ html/Web.bundle/locales && cp -r ../web/dist/. html/Web.bundle/src/web-src/ && cp locales/*.json html/Web.bundle/locales/",
-    "i18n:extract": "echo 'ttag: extract mobile'; mkdir -p po && ttag extract src -o po/template.pot"
+    "i18n:extract": "echo 'ttag: extract mobile'; mkdir -p po && ttag extract src -o po/template.pot",
+    "build:ios": "yarn bundle:web && yarn install:pods"
   },
   "installConfig": {
     "hoistingLimits": "workspaces"
@@ -49,7 +50,6 @@
     "@typescript-eslint/eslint-plugin": "^8.32.1",
     "@typescript-eslint/parser": "^8.32.1",
     "babel-jest": "^29.3.1",
-    "detox": "^20.0.3",
     "eslint": "^9.37.0",
     "eslint-plugin-prettier": "^5.0.0",
     "get-yarn-workspaces": "^1.0.2",
@@ -59,11 +59,9 @@
     "prettier-plugin-organize-imports": "^3.2.0",
     "react": "^18.3.1",
     "react-native": "0.78.1",
-    "react-native-file-viewer": "^2.1.5",
     "react-native-fingerprint-scanner": "standardnotes/react-native-fingerprint-scanner#b55d1c0ca627a87a130f758603f12911fbac200f",
     "react-native-flag-secure-android": "standardnotes/react-native-flag-secure-android#cb08e74583c22a5d912842459b35ebbbb4bcd852",
     "react-native-fs": "^2.20.0",
-    "react-native-iap": "^12.16.2",
     "react-native-keychain": "standardnotes/react-native-keychain#618c3e1f253e6980866ee02a80c3ea66fa6f5bad",
     "react-native-mmkv": "^3.2.0",
     "react-native-privacy-snapshot": "standardnotes/react-native-privacy-snapshot#653e904c90fc6f2b578da59138f2bfe5d7f942fe",
@@ -76,10 +74,12 @@
     "node": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "@notifee/react-native": "^9.1.8",
     "@standardnotes/snjs": "workspace:*",
     "react-native-safe-area-context": "^5.5.1",
-    "react-native-store-review": "^0.4.3",
     "ttag": "^1.8.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aquaspy/substandard-notes.git"
   }
 }

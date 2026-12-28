@@ -32,7 +32,6 @@ import {
   Platform,
   StatusBar,
 } from 'react-native'
-import FileViewer from 'react-native-file-viewer'
 import FingerprintScanner from 'react-native-fingerprint-scanner'
 import FlagSecure from 'react-native-flag-secure-android'
 import {
@@ -50,12 +49,10 @@ import { hide, show } from 'react-native-privacy-snapshot'
 import Share from 'react-native-share'
 import { AndroidBackHandlerService } from '../AndroidBackHandlerService'
 import { AppStateObserverService } from '../AppStateObserverService'
-import { PurchaseManager } from '../PurchaseManager'
 import { Database } from './Database/Database'
 import { isLegacyIdentifier } from './Database/LegacyIdentifier'
 import { LegacyKeyValueStore } from './Database/LegacyKeyValueStore'
 import Keychain from './Keychain'
-import notifee, { AuthorizationStatus, Notification, NotificationSettings } from '@notifee/react-native'
 import { c } from 'ttag'
 import { applyMobileLocalization } from './MobileLocalization'
 
@@ -80,14 +77,11 @@ export class MobileDevice implements MobileDeviceInterface {
   private keyValueStore = new LegacyKeyValueStore()
   private databases = new Map<string, Database>()
 
-  private notificationSettings: NotificationSettings | undefined
-
   constructor(
     private stateObserverService?: AppStateObserverService,
     private androidBackHandlerService?: AndroidBackHandlerService,
     private colorSchemeService?: ColorSchemeObserverService,
   ) {
-    this.initializeNotifications().catch(console.error)
     this.reloadStatusBarStyle(false)
   }
 
@@ -96,58 +90,7 @@ export class MobileDevice implements MobileDeviceInterface {
       return
     }
 
-    await this.updateFilesNotificationChannel()
     this.notifyMobileDeviceEvent(MobileDeviceEvent.LocaleChanged)
-  }
-
-  async initializeNotifications() {
-    if (Platform.OS !== 'android') {
-      return
-    }
-
-    await this.updateFilesNotificationChannel()
-
-    const didAskForPermission = await this.keyValueStore.getValue<boolean>('didAskForNotificationPermission')
-
-    if (!didAskForPermission) {
-      this.notificationSettings = await notifee.requestPermission()
-      await this.keyValueStore.set('didAskForNotificationPermission', 'true')
-    }
-
-    this.notificationSettings = await notifee.getNotificationSettings()
-  }
-
-  private async updateFilesNotificationChannel(): Promise<void> {
-    if (Platform.OS !== 'android') {
-      return
-    }
-
-    await notifee.createChannel({
-      id: 'files',
-      name: c('B8.MobileDesktopShared.Mobile.Notifications.Label').t`File Upload/Download`,
-    })
-  }
-
-  async canDisplayNotifications(): Promise<boolean> {
-    if (!this.notificationSettings) {
-      return false
-    }
-
-    return this.notificationSettings.authorizationStatus >= AuthorizationStatus.AUTHORIZED
-  }
-
-  async displayNotification(options: Notification): Promise<string> {
-    return await notifee.displayNotification({
-      ...options,
-      android: {
-        ...options.android,
-        channelId: 'files',
-      },
-    })
-  }
-
-  async cancelNotification(notificationId: string): Promise<void> {
-    await notifee.cancelNotification(notificationId)
   }
 
   async removeRawStorageValuesForIdentifier(identifier: string): Promise<void> {
@@ -175,9 +118,20 @@ export class MobileDevice implements MobileDeviceInterface {
     }
   }
 
-  purchaseSubscriptionIAP(plan: AppleIAPProductId): Promise<AppleIAPReceipt | undefined> {
-    return PurchaseManager.getInstance().purchase(plan)
+  async purchaseSubscriptionIAP(_plan: AppleIAPProductId): Promise<AppleIAPReceipt | undefined> {
+    // Substandard Notes is free; billing is intentionally not implemented.
+    return undefined
   }
+
+  async canDisplayNotifications(): Promise<boolean> {
+    return false
+  }
+
+  async displayNotification(): Promise<string> {
+    return ''
+  }
+
+  async cancelNotification(): Promise<void> {}
 
   private findOrCreateDatabase(identifier: ApplicationIdentifier): Database {
     const existing = this.databases.get(identifier)
@@ -559,26 +513,9 @@ export class MobileDevice implements MobileDeviceInterface {
     return content
   }
 
-  async previewFile(base64: string, filename: string): Promise<boolean> {
-    const tempLocation = await this.downloadBase64AsFile(base64, filename, true)
-
-    if (!tempLocation) {
-      this.consoleLog('Error: Could not download file to preview')
-      return false
-    }
-
-    try {
-      await FileViewer.open(tempLocation, {
-        onDismiss: async () => {
-          await this.deleteFileAtPathIfExists(tempLocation)
-        },
-      })
-    } catch (error) {
-      this.consoleLog(error)
-      return false
-    }
-
-    return true
+  async previewFile(): Promise<boolean> {
+    // Binary attachments are not part of Substandard Notes.
+    return false
   }
 
   exitApp(shouldConfirm?: boolean) {
