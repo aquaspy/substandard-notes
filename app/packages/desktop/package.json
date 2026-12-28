@@ -16,7 +16,7 @@
   },
   "scripts": {
     "build:remove-unpacked": "rimraf dist/{linux-*,mac,win-*}",
-    "build": "yarn run webpack --config desktop.webpack.prod.js",
+    "build": "yarn clean:build && yarn run webpack --config desktop.webpack.prod.js",
     "clean:build": "rimraf app/dist/",
     "clean:tests": "rimraf test/data/tmp/",
     "dev": "NODE_ENV=development webpack --config desktop.webpack.dev.js --watch",
@@ -90,7 +90,6 @@
     ],
     "afterSign": "scripts/notarizeMac.js",
     "files": [
-      "compiled/**/*",
       "dist/**/*",
       "stylesheets/**/*",
       "assets/**/*",

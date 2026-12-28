@@ -83,6 +83,9 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
           {
             from: '../web/dist',
             to: 'web',
+            globOptions: {
+              ignore: ['**/*.map'],
+            },
           },
           {
             from: path.resolve(__dirname, 'node_modules', 'keytar'),

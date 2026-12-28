@@ -1,7 +1,6 @@
 import { compareVersions } from 'compare-versions'
 import { BrowserWindow, dialog, shell } from 'electron'
 import electronLog from 'electron-log'
-import { autoUpdater } from 'electron-updater'
 import { action, computed, makeObservable, observable } from 'mobx'
 import { MessageType } from '../../../test/TestIpcMessage'
 import { AppState } from '../../AppState'
@@ -92,6 +91,7 @@ export function setupUpdates(window: BrowserWindow, appState: AppState): void {
   }
   const { store } = appState
 
+  const { autoUpdater } = require('electron-updater') as typeof import('electron-updater')
   autoUpdater.logger = electronLog
 
   const updateState = appState.updates
@@ -101,7 +101,13 @@ export function setupUpdates(window: BrowserWindow, appState: AppState): void {
     updateState.autoUpdateHasBeenDownloaded(info.version || null)
   })
 
-  autoUpdater.on('error', logError)
+  autoUpdater.on('error', (error: Error) => {
+    const message = error.message || ''
+    const offline = /ENOTFOUND|ETIMEDOUT|ECONNREFUSED|ERR_INTERNET_DISCONNECTED|net::/i.test(message)
+    if (!offline) {
+      logError(error)
+    }
+  })
   autoUpdater.on(MessageToWebApp.UpdateAvailable, (info: { version?: string }) => {
     updateState.checkedForUpdate(info.version || null)
     if (updateState.enableAutoUpdate) {
@@ -133,6 +139,7 @@ export function openChangelog(): void {
 
 function quitAndInstall(window: BrowserWindow) {
   setTimeout(() => {
+    const { autoUpdater } = require('electron-updater') as typeof import('electron-updater')
     // index.js prevents close event on some platforms
     window.removeAllListeners('close')
     window.close()
@@ -160,6 +167,8 @@ export async function showUpdateInstallationDialog(parentWindow: BrowserWindow, 
 }
 
 export async function checkForUpdate(appState: AppState, state: UpdateState, userTriggered = false): Promise<void> {
+  const { autoUpdater } = require('electron-updater') as typeof import('electron-updater')
+
   if (!autoUpdatingAvailable) {
     return
   }
