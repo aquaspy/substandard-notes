@@ -47,17 +47,15 @@ function hideWindowsTaskbarPreviewThumbnail(window: BrowserWindow) {
 export async function createWindowState({
   shell,
   appState,
-  appLocale,
   teardown,
 }: {
   shell: Shell
-  appLocale: string
   appState: AppState
   teardown: () => void
 }): Promise<WindowState> {
   const window = await createWindow(appState.store)
 
-  const services = await createWindowServices(window, appState, appLocale)
+  const services = await createWindowServices(window, appState)
 
   const remoteBridge = new RemoteBridge(
     window,
@@ -201,13 +199,13 @@ async function createWindow(store: Store): Promise<Electron.BrowserWindow> {
   return window
 }
 
-async function createWindowServices(window: Electron.BrowserWindow, appState: AppState, appLocale: string) {
+async function createWindowServices(window: Electron.BrowserWindow, appState: AppState) {
   const searchManager = initializeSearchManager(window.webContents)
   initializeZoomManager(window, appState.store)
 
   const updateManager = setupUpdates(window, appState)
   const trayManager = createTrayManager(window, appState.store)
-  const spellcheckerManager = createSpellcheckerManager(appState.store, window.webContents, appLocale)
+  const spellcheckerManager = createSpellcheckerManager(appState.store, window.webContents)
   const filesManager = new FilesManager()
   const directoryManager = new DirectoryManager(filesManager)
 

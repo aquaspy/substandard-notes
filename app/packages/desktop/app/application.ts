@@ -116,7 +116,6 @@ async function finishApplicationInitialization({ app, shell, state }: { app: App
   const windowState = await createWindowState({
     shell,
     appState: state,
-    appLocale: app.getLocale(),
     teardown() {
       state.windowState = undefined
     },

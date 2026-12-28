@@ -57,14 +57,6 @@ export enum Language {
   KO = 'ko',
 }
 
-function isLanguage(language: any): language is Language {
-  return Object.values(Language).includes(language)
-}
-
-function log(...message: any) {
-  console.log('spellcheckerMaager:', ...message)
-}
-
 export interface SpellcheckerManager {
   languages(): Array<{
     code: string
@@ -78,7 +70,6 @@ export interface SpellcheckerManager {
 export function createSpellcheckerManager(
   store: Store,
   webContents: Electron.WebContents,
-  userLocale: string,
 ): SpellcheckerManager | undefined {
   /**
    * On MacOS the system spellchecker is used and every related Electron method
@@ -159,38 +150,8 @@ export function createSpellcheckerManager(
     console.error(`Found unsupported language code: ${firstOutlier}`)
   }
 
-  setSpellcheckerLanguages()
-
-  function setSpellcheckerLanguages() {
-    const { session } = webContents
-    let selectedCodes = store.get(StoreKeys.SelectedSpellCheckerLanguageCodes)
-
-    if (selectedCodes === null) {
-      /** First-time setup. Set a default language */
-      selectedCodes = determineDefaultSpellcheckerLanguageCodes(session.availableSpellCheckerLanguages, userLocale)
-      store.set(StoreKeys.SelectedSpellCheckerLanguageCodes, selectedCodes)
-    }
-    session.setSpellCheckerLanguages([...selectedCodes])
-  }
-
-  function determineDefaultSpellcheckerLanguageCodes(
-    availableSpellCheckerLanguages: string[],
-    userLocale: string,
-  ): Set<Language> {
-    const languages = new Set<Language>()
-    if (isLanguage(userLocale) && availableSpellCheckerLanguages.includes(userLocale)) {
-      languages.add(userLocale)
-    } else {
-      log(`Spellchecker doesn't support locale '${userLocale}'.`)
-    }
-
-    /** Substandard Notes ships with English as a second spellcheck language. */
-    if (availableSpellCheckerLanguages.includes(Language.EN_US)) {
-      languages.add(Language.EN_US)
-    }
-
-    return languages
-  }
+  /** First-time setup starts with no languages enabled. The user picks them from the menu. */
+  session.setSpellCheckerLanguages(Array.from(selectedLanguageCodes()))
 
   function selectedLanguageCodes(): Set<Language> {
     return store.get(StoreKeys.SelectedSpellCheckerLanguageCodes) || new Set()
