@@ -6,7 +6,7 @@ plugins { id("com.facebook.react.settings") }
 // app fails with "No matching variant". Drop the cache so it is regenerated here.
 file("$rootDir/build/generated/autolinking/autolinking.json").delete()
 extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
-rootProject.name = 'StandardNotes'
+rootProject.name = 'SubstandardNotes'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
 
