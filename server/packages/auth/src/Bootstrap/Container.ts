@@ -698,7 +698,9 @@ export class ContainerConfigLoader {
     container.bind(TYPES.Auth_CAPTCHA_SERVER_URL).toConstantValue(captchaServerUrl)
     container.bind(TYPES.Auth_CAPTCHA_UI_URL).toConstantValue(captchaUIUrl)
     container.bind<boolean>(TYPES.Auth_HUMAN_VERIFICATION_ENABLED).toConstantValue(!!captchaServerUrl && !!captchaUIUrl)
-    container.bind<boolean>(TYPES.Auth_FORCE_LEGACY_SESSIONS).toConstantValue(env.get('E2E_TESTING', true) === 'true')
+    const forceLegacySessions =
+      env.get('FORCE_LEGACY_SESSIONS', true) === 'true' || env.get('E2E_TESTING', true) === 'true'
+    container.bind<boolean>(TYPES.Auth_FORCE_LEGACY_SESSIONS).toConstantValue(forceLegacySessions)
 
     if (isConfiguredForInMemoryCache) {
       container

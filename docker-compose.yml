@@ -12,6 +12,8 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       COOKIE_SAME_SITE: ${COOKIE_SAME_SITE:-Lax}
       COOKIE_PARTITIONED: ${COOKIE_PARTITIONED:-false}
+      # Optional header sessions for cross-site or older web clients. See .env.example.
+      FORCE_LEGACY_SESSIONS: ${FORCE_LEGACY_SESSIONS:-false}
       FREE_REVISIONS_FREQUENCY: ${FREE_REVISIONS_FREQUENCY:-300}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
