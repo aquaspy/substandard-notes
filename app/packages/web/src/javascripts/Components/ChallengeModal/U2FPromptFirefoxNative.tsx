@@ -1,7 +1,6 @@
 import { log, LoggingDomain } from '@/Logging'
 import { getU2fRelyingPartyId } from '@/Constants/U2FConstants'
-import { startAuthentication } from '@simplewebauthn/browser'
-import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/typescript-types'
+import { startAuthentication, type PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser'
 import { RefObject, useCallback, useState } from 'react'
 import { c } from 'ttag'
 
@@ -51,8 +50,10 @@ const U2FPromptFirefoxNative = ({ contextData, onResponse, apiHost, buttonRef }:
       })
 
       const assertionResponse = await startAuthentication({
-        ...options,
-        rpId,
+        optionsJSON: {
+          ...options,
+          rpId,
+        },
       })
 
       log(LoggingDomain.U2F, 'Native WebAuthn authentication completed', { id: assertionResponse.id })

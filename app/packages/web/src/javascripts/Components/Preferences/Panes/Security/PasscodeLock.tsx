@@ -71,8 +71,8 @@ const PasscodeLock = ({ application }: Props) => {
     const encryptionStatusString = hasUser
       ? StringE2EEnabled()
       : hasPasscode
-      ? StringLocalEncEnabled()
-      : StringEncNotEnabled()
+        ? StringLocalEncEnabled()
+        : StringEncNotEnabled()
 
     setEncryptionStatusString(encryptionStatusString)
     setIsEncryptionEnabled(encryptionEnabled)

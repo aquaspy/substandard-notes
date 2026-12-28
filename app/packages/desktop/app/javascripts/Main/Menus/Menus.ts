@@ -250,22 +250,20 @@ function spellcheckerMenu(spellcheckerManager: SpellcheckerManager, reload: () =
   return {
     id: MenuId.SpellcheckerLanguages,
     label: str().spellcheckerLanguages,
-    submenu: spellcheckerManager.languages().map(
-      ({ name, code, enabled }): MenuItemConstructorOptions => ({
-        ...{},
-        label: name,
-        type: MenuItemTypes.CheckBox,
-        checked: enabled,
-        click: () => {
-          if (enabled) {
-            spellcheckerManager.removeLanguage(code)
-          } else {
-            spellcheckerManager.addLanguage(code)
-          }
-          reload()
-        },
-      }),
-    ),
+    submenu: spellcheckerManager.languages().map(({ name, code, enabled }): MenuItemConstructorOptions => ({
+      ...{},
+      label: name,
+      type: MenuItemTypes.CheckBox,
+      checked: enabled,
+      click: () => {
+        if (enabled) {
+          spellcheckerManager.removeLanguage(code)
+        } else {
+          spellcheckerManager.addLanguage(code)
+        }
+        reload()
+      },
+    })),
   }
 }
 

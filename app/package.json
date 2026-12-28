@@ -35,11 +35,6 @@
     "i18n:extract": "yarn workspace @standardnotes/web i18n:extract && yarn workspace @standardnotes/desktop i18n:extract && yarn workspace @standardnotes/mobile i18n:extract && echo 'translations extracted'"
   },
   "resolutions": {
-    "@types/styled-components/@types/react": "17.0.2",
-    "@types/styled-components-react-native/@types/react": "17.0.2",
-    "@types/react-native-vector-icons/@types/react": "17.0.2",
-    "@types/react-native/@types/react": "17.0.2",
-    "@types/hoist-non-react-statics/@types/react": "17.0.2",
     "node-abi": "4.45.0",
     "@typescript-eslint/eslint-plugin": "8.32.1",
     "@typescript-eslint/parser": "8.32.1"
@@ -48,8 +43,8 @@
     "@standardnotes/snjs": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "^7.22.9",
-    "@babel/preset-env": "^7.22.9",
+    "@babel/core": "^7.29.21",
+    "@babel/preset-env": "^7.29.20",
     "@commitlint/cli": "^17.6.7",
     "@commitlint/config-conventional": "^17.6.7",
     "@standardnotes/config": "^2.4.3",
@@ -60,13 +55,13 @@
     "eslint-plugin-prettier": "^5.0.0",
     "lint-staged": "^13.2.3",
     "npm-check-updates": "^16.10.17",
-    "prettier": "3.0.0",
+    "prettier": "^3.10.3",
     "sass-loader": "^13.3.2",
     "ttag-cli": "^1.11.2",
     "typescript": "5.8.3",
-    "webpack": "^5.88.2",
+    "webpack": "^5.114.4",
     "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^4.15.1",
+    "webpack-dev-server": "^5.2.7",
     "webpack-merge": "^5.9.0"
   },
   "packageManager": "yarn@4.19.0"

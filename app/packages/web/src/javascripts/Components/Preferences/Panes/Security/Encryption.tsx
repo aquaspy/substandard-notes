@@ -18,8 +18,8 @@ const Encryption: FunctionComponent = () => {
   const encryptionStatusString = hasUser
     ? StringE2EEnabled()
     : hasPasscode
-    ? StringLocalEncEnabled()
-    : StringEncNotEnabled()
+      ? StringLocalEncEnabled()
+      : StringEncNotEnabled()
 
   return (
     <PreferencesGroup>

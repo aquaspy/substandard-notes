@@ -15,9 +15,9 @@ type Props = {
 
 const FilePreviewError = ({ file, filesController, isFilePreviewable, tryAgainCallback, errorDetail }: Props) => {
   const description = isFilePreviewable
-    ? errorDetail ??
+    ? (errorDetail ??
       c('B7.FilesSubscriptionHelp.Files.Error')
-        .t`There was an error loading the file. Try again, or download the file and open it using another application.`
+        .t`There was an error loading the file. Try again, or download the file and open it using another application.`)
     : c('B7.FilesSubscriptionHelp.Files.Info').t`To view this file, download it and open it using another application.`
 
   return (

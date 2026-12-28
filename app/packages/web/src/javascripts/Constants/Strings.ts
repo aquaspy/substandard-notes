@@ -242,8 +242,8 @@ export function StringKeyStorageInfo(application: SNApplication): string | null 
     platform === Platform.WindowsDesktop
       ? c('B5.SecuritySync.Passcode.Label').t`credential manager`
       : platform === Platform.MacDesktop
-      ? c('B5.SecuritySync.Passcode.Label').t`keychain`
-      : c('B5.SecuritySync.Passcode.Label').t`password manager`
+        ? c('B5.SecuritySync.Passcode.Label').t`keychain`
+        : c('B5.SecuritySync.Passcode.Label').t`password manager`
   return jtString(
     c('B5.SecuritySync.Passcode.Info')
       .jt`Your keys are currently stored in your operating system's ${keychainName}. Adding a passcode prevents even your operating system from reading them.`,

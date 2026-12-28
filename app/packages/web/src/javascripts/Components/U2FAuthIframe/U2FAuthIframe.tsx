@@ -86,7 +86,7 @@ const U2FAuthIframe = () => {
 
       setInfo(c('B1.Account.SignIn.Status').t`Waiting for security key...`)
 
-      const assertionResponse = await startAuthentication(jsonResponse.data.options)
+      const assertionResponse = await startAuthentication({ optionsJSON: jsonResponse.data.options })
 
       ;(source as WindowProxy).postMessage(
         {

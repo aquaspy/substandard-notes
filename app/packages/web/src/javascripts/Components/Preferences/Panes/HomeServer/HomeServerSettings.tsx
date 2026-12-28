@@ -52,8 +52,8 @@ const HomeServerSettings = () => {
         result.status === 'on'
           ? c('B6.Preferences.HomeServer.Status').t`Online`
           : result.errorMessage
-          ? c('B6.Preferences.HomeServer.Status').t`Offline`
-          : c('B6.Preferences.HomeServer.Status').t`Starting...`,
+            ? c('B6.Preferences.HomeServer.Status').t`Offline`
+            : c('B6.Preferences.HomeServer.Status').t`Starting...`,
       description:
         result.status === 'on' ? (
           <>
@@ -63,7 +63,7 @@ const HomeServerSettings = () => {
             </a>
           </>
         ) : (
-          result.errorMessage ?? c('B6.Preferences.HomeServer.Info').t`Your home server is offline.`
+          (result.errorMessage ?? c('B6.Preferences.HomeServer.Info').t`Your home server is offline.`)
         ),
     })
   }, [homeServerService, setStatus])

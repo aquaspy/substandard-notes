@@ -661,8 +661,8 @@ export class SyncService
         !canExecuteSync
           ? 'Another function call has begun preparing for sync.'
           : syncInProgress
-          ? 'Attempting to sync while existing sync in progress.'
-          : 'Attempting to sync before local database has loaded.',
+            ? 'Attempting to sync while existing sync in progress.'
+            : 'Attempting to sync before local database has loaded.',
         options,
       )
     }
@@ -1285,13 +1285,12 @@ export class SyncService
     return Promise.all(
       payloads.map(async (encrypted) => {
         const previouslyProcessedItemsKey:
-          | DecryptedPayloadInterface<ItemsKeyContent | KeySystemItemsKeyContent>
-          | undefined = map[encrypted.items_key_id as string]
+          DecryptedPayloadInterface<ItemsKeyContent | KeySystemItemsKeyContent> | undefined =
+          map[encrypted.items_key_id as string]
 
         const itemsKey = previouslyProcessedItemsKey
           ? (CreateDecryptedItemFromPayload(previouslyProcessedItemsKey) as
-              | ItemsKeyInterface
-              | KeySystemItemsKeyInterface)
+              ItemsKeyInterface | KeySystemItemsKeyInterface)
           : undefined
 
         const keyedSplit: KeyedDecryptionSplit = {}

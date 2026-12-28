@@ -38,8 +38,8 @@ const MultitaskingPrivacy = ({ application }: Props) => {
       ? c('B6.Preferences.Security.Action').t`Disable Multitasking Privacy`
       : c('B6.Preferences.Security.Action').t`Disable Multitasking/Screenshot Privacy`
     : isIOS()
-    ? c('B6.Preferences.Security.Action').t`Enable Multitasking Privacy`
-    : c('B6.Preferences.Security.Action').t`Enable Multitasking/Screenshot Privacy`
+      ? c('B6.Preferences.Security.Action').t`Enable Multitasking Privacy`
+      : c('B6.Preferences.Security.Action').t`Enable Multitasking/Screenshot Privacy`
 
   return (
     <div>

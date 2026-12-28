@@ -841,8 +841,8 @@ export class ComponentViewer implements ComponentViewerInterface {
             lockedCount === 1
               ? c('B4.Notes.EditingUI.Error').t`The item you are attempting to save has editing disabled.`
               : lockedNoteCount === lockedCount
-              ? c('B4.Notes.EditingUI.Error').t`The notes you are attempting to save have editing disabled.`
-              : c('B4.Notes.EditingUI.Error').t`The items you are attempting to save have editing disabled.`
+                ? c('B4.Notes.EditingUI.Error').t`The notes you are attempting to save have editing disabled.`
+                : c('B4.Notes.EditingUI.Error').t`The items you are attempting to save have editing disabled.`
           void this.services.alerts.alert(
             editingDisabledMessage,
             c('B4.Notes.EditingUI.Title').t`Items have Editing Disabled`,

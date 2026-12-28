@@ -27,12 +27,12 @@ const TwoFactorAuthView: FunctionComponent<Props> = ({ auth, application, canDis
     ? auth.status.activationStep === 'scan-qr-code'
       ? c('B6.Preferences.Security.Title').t`Step 1 of 3 - Scan QR code`
       : auth.status.activationStep === 'save-secret-key'
-      ? c('B6.Preferences.Security.Title').t`Step 2 of 3 - Save secret key`
-      : auth.status.activationStep === 'verification'
-      ? c('B6.Preferences.Security.Title').t`Step 3 of 3 - Verification`
-      : auth.status.activationStep === 'success'
-      ? c('B6.Preferences.Security.Title').t`Successfully Enabled`
-      : ''
+        ? c('B6.Preferences.Security.Title').t`Step 2 of 3 - Save secret key`
+        : auth.status.activationStep === 'verification'
+          ? c('B6.Preferences.Security.Title').t`Step 3 of 3 - Verification`
+          : auth.status.activationStep === 'success'
+            ? c('B6.Preferences.Security.Title').t`Successfully Enabled`
+            : ''
     : ''
 
   const closeActivationModal = () => {
@@ -73,8 +73,8 @@ const TwoFactorAuthView: FunctionComponent<Props> = ({ auth, application, canDis
             auth.status.activationStep === 'scan-qr-code'
               ? auth.status.openSaveSecretKey
               : auth.status.activationStep === 'save-secret-key'
-              ? auth.status.openVerification
-              : auth.status.enable2FA,
+                ? auth.status.openVerification
+                : auth.status.enable2FA,
           type: 'primary',
           mobileSlot: 'right',
           hidden: auth.status.activationStep === 'success',

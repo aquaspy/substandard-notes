@@ -130,10 +130,15 @@ export class WebApplication extends SNApplication implements WebApplicationInter
       allowMultipleSelection: deviceInterface.environment !== Environment.Mobile,
       allowNoteSelectionStatePersistence: deviceInterface.environment !== Environment.Mobile,
       u2fAuthenticatorRegistrationPromptFunction: ((registrationOptions: Record<string, unknown>) =>
-        startRegistration(
-          prepareWebAuthnRegistrationOptions(registrationOptions) as unknown as Parameters<typeof startRegistration>[0],
-        )) as unknown as (registrationOptions: Record<string, unknown>) => Promise<Record<string, unknown>>,
-      u2fAuthenticatorVerificationPromptFunction: startAuthentication as unknown as (
+        startRegistration({
+          optionsJSON: prepareWebAuthnRegistrationOptions(registrationOptions),
+        } as unknown as Parameters<typeof startRegistration>[0])) as unknown as (
+        registrationOptions: Record<string, unknown>,
+      ) => Promise<Record<string, unknown>>,
+      u2fAuthenticatorVerificationPromptFunction: ((authenticationOptions: Record<string, unknown>) =>
+        startAuthentication({
+          optionsJSON: authenticationOptions,
+        } as unknown as Parameters<typeof startAuthentication>[0])) as unknown as (
         authenticationOptions: Record<string, unknown>,
       ) => Promise<Record<string, unknown>>,
     })
