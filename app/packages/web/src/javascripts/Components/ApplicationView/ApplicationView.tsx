@@ -49,6 +49,7 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
 
   const currentWriteErrorDialog = useRef<Promise<void> | null>(null)
   const currentLoadErrorDialog = useRef<Promise<void> | null>(null)
+  const sessionRejectedHostRef = useRef<string | undefined>(undefined)
 
   useEffect(() => {
     const desktopService = application.desktopManager
@@ -118,7 +119,7 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
       onAppLaunch()
     }
 
-    const removeAppObserver = application.addEventObserver(async (eventName) => {
+    const removeAppObserver = application.addEventObserver(async (eventName, data) => {
       if (eventName === ApplicationEvent.Started) {
         onAppStart()
       } else if (eventName === ApplicationEvent.Launched) {
@@ -148,6 +149,23 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
           type: ToastType.Error,
           message: c('B2.NavSharedUI.Error').t`Too many requests. Please try again later.`,
         })
+      } else if (eventName === ApplicationEvent.FailedSync) {
+        const status = (data as { status?: number } | undefined)?.status
+        if (status === 401) {
+          const host = application.getHost.execute().getValue()
+          if (sessionRejectedHostRef.current !== host) {
+            sessionRejectedHostRef.current = host
+            void alertDialog({
+              text: c('B2.NavSharedUI.Error')
+                .t`The server at ${host} rejected the session (401). If this is a self-hosted server on a different domain, set FORCE_LEGACY_SESSIONS=true on the server or serve the app and the API on the same site.`,
+            }).catch(console.error)
+          }
+        }
+      } else if (
+        eventName === ApplicationEvent.SignedIn ||
+        eventName === ApplicationEvent.SignedOut
+      ) {
+        sessionRejectedHostRef.current = undefined
       }
     })
 

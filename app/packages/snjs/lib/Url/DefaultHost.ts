@@ -1,4 +1,4 @@
 export enum DefaultHost {
-  Api = 'http://localhost:3000',
-  WebSocket = 'ws://localhost:3000',
+  Api = 'https://substandardnotes.com/api',
+  WebSocket = 'wss://substandardnotes.com/api',
 }

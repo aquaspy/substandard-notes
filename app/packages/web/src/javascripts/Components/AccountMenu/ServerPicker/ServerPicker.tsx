@@ -5,17 +5,66 @@ import Icon from '@/Components/Icon/Icon'
 import { useApplication } from '@/Components/ApplicationProvider'
 import { isDesktopApplication } from '@/Utils'
 import RadioButtonGroup from '@/Components/RadioButtonGroup/RadioButtonGroup'
-import { DefaultHost } from '@standardnotes/snjs'
 import { c } from 'ttag'
 
 type Props = {
   className?: string
 }
 
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:[/?#]|$)/i
+
+/**
+ * External data crosses a boundary here: trim, add a scheme when missing,
+ * reject non-http(s) and credentials, and drop the trailing slash so the same
+ * server always compares equal to the stored host.
+ */
+export function normalizeServerUrl(raw: string): { url?: string; error?: string } {
+  const trimmed = raw.trim()
+  if (!trimmed) {
+    return { error: c('B1.Account.SignIn.Error').t`Enter a server address.` }
+  }
+
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+  const candidate = hasScheme ? trimmed : (LOCAL_HOST.test(trimmed) ? 'http://' : 'https://') + trimmed
+
+  let parsed: URL
+  try {
+    parsed = new URL(candidate)
+  } catch {
+    return { error: c('B1.Account.SignIn.Error').t`Enter a valid server address.` }
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { error: c('B1.Account.SignIn.Error').t`Only http and https servers are supported.` }
+  }
+
+  if (parsed.username || parsed.password) {
+    return { error: c('B1.Account.SignIn.Error').t`Remove the username and password from the server address.` }
+  }
+
+  parsed.hash = ''
+
+  return { url: parsed.toString().replace(/\/$/, '') }
+}
+
+export function deriveWebSocketUrl(host: string): string | undefined {
+  try {
+    const url = new URL(host)
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+    url.hash = ''
+    return url.toString().replace(/\/$/, '')
+  } catch {
+    return undefined
+  }
+}
+
 const ServerPicker = ({ className }: Props) => {
   const application = useApplication()
+  const defaultHost = application.options.defaultHost
 
   const [currentType, setCurrentType] = useState<ServerType>('standard')
+  const [customServerInput, setCustomServerInput] = useState('')
+  const [validationError, setValidationError] = useState<string | undefined>()
 
   const { server, setServer } = application.accountMenuController
 
@@ -23,12 +72,12 @@ const ServerPicker = ({ className }: Props) => {
     const homeServerUrl = await application.homeServer?.getHomeServerUrl()
     if (homeServerUrl && server === homeServerUrl) {
       setCurrentType('home server')
-    } else if (server === DefaultHost.Api) {
+    } else if (server === defaultHost) {
       setCurrentType('standard')
     } else {
       setCurrentType('custom')
     }
-  }, [application.homeServer, server])
+  }, [application.homeServer, server, defaultHost])
 
   const handleSyncServerChange = useCallback(
     (server: string, websocketUrl?: string) => {
@@ -43,10 +92,30 @@ const ServerPicker = ({ className }: Props) => {
     void determineServerType()
   }, [application, server, determineServerType])
 
+  useEffect(() => {
+    setCustomServerInput(server ?? '')
+  }, [server])
+
+  const commitCustomServer = useCallback(() => {
+    const result = normalizeServerUrl(customServerInput)
+    if (!result.url) {
+      setValidationError(result.error)
+      return
+    }
+
+    setValidationError(undefined)
+    setCustomServerInput(result.url)
+    handleSyncServerChange(result.url, deriveWebSocketUrl(result.url))
+  }, [customServerInput, handleSyncServerChange])
+
   const selectTab = async (type: ServerType) => {
     setCurrentType(type)
+    setValidationError(undefined)
     if (type === 'standard') {
-      handleSyncServerChange(DefaultHost.Api, DefaultHost.WebSocket)
+      setCustomServerInput(defaultHost)
+      handleSyncServerChange(defaultHost, application.options.webSocketUrl)
+    } else if (type === 'custom') {
+      setCustomServerInput(server ?? defaultHost)
     } else if (type === 'home server') {
       if (!application.homeServer) {
         application.alerts
@@ -94,16 +163,31 @@ const ServerPicker = ({ className }: Props) => {
       <div className="mb-2 flex font-bold">{c('B1.Account.SignIn.Label').t`Sync Server`}</div>
       <RadioButtonGroup value={currentType} items={options} onChange={selectTab} />
       {currentType === 'custom' && (
-        <DecoratedInput
-          className={{
-            container: 'mt-1',
-          }}
-          type="text"
-          left={[<Icon type="server" className="text-neutral" />]}
-          placeholder={DefaultHost.Api}
-          value={server}
-          onChange={handleSyncServerChange}
-        />
+        <>
+          <DecoratedInput
+            className={{
+              container: 'mt-1',
+            }}
+            type="text"
+            left={[<Icon type="server" className="text-neutral" />]}
+            placeholder={defaultHost}
+            value={customServerInput}
+            onChange={(value) => {
+              setCustomServerInput(value)
+              setValidationError(undefined)
+            }}
+            onBlur={commitCustomServer}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                commitCustomServer()
+              }
+            }}
+            spellcheck={false}
+            autocomplete={false}
+          />
+          {validationError && <div className="mt-1 px-1 text-xs text-danger">{validationError}</div>}
+        </>
       )}
     </div>
   )
