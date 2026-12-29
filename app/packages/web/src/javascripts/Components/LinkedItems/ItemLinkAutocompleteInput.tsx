@@ -5,6 +5,7 @@ import {
   forwardRef,
   useDeferredValue,
   useEffect,
+  useImperativeHandle,
   useRef,
 } from 'react'
 import { observer } from 'mobx-react-lite'
@@ -22,7 +23,10 @@ import { Slot } from '@radix-ui/react-slot'
 import Icon from '../Icon/Icon'
 import { PremiumFeatureIconName } from '../Icon/PremiumFeatureIcon'
 import { KeyboardKey } from '@standardnotes/ui-services'
-import { mergeRefs } from '@/Hooks/mergeRefs'
+
+export type ItemLinkAutocompleteInputHandle = {
+  focusAndOpen: () => void
+}
 
 type Props = {
   linkingController: LinkingController
@@ -36,7 +40,7 @@ type Props = {
 const ItemLinkAutocompleteInput = forwardRef(
   (
     { linkingController, focusPreviousItem, focusedId, setFocusedId, hoverLabel, item }: Props,
-    forwardedRef: ForwardedRef<HTMLInputElement>,
+    forwardedRef: ForwardedRef<ItemLinkAutocompleteInputHandle>,
   ) => {
     const application = useApplication()
 
@@ -48,9 +52,18 @@ const ItemLinkAutocompleteInput = forwardRef(
     const value = combobox.useState('value')
     const searchQuery = useDeferredValue(value)
 
-    const { unlinkedItems, shouldShowCreateTag } = getLinkingSearchResults(searchQuery, application, item)
+    const { unlinkedItems, shouldShowCreateTag } = getLinkingSearchResults(searchQuery, application, item, {
+      returnEmptyIfQueryEmpty: false,
+    })
 
     const inputRef = useRef<HTMLInputElement | null>(null)
+
+    useImperativeHandle(forwardedRef, () => ({
+      focusAndOpen: () => {
+        inputRef.current?.focus()
+        combobox.show()
+      },
+    }))
 
     const onFormSubmit: FormEventHandler = async (event) => {
       event.preventDefault()
@@ -96,7 +109,7 @@ const ItemLinkAutocompleteInput = forwardRef(
               )}
               title={hoverLabel}
               id={ElementIds.ItemLinkAutocompleteInput}
-              ref={mergeRefs([inputRef, forwardedRef])}
+              ref={inputRef}
               onFocus={handleFocus}
               onKeyDown={onKeyDown}
             />

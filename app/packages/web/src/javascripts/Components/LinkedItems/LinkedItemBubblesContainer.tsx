@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite'
 import { c } from 'ttag'
-import ItemLinkAutocompleteInput from './ItemLinkAutocompleteInput'
+import ItemLinkAutocompleteInput, { ItemLinkAutocompleteInputHandle } from './ItemLinkAutocompleteInput'
 import { LinkingController } from '@/Controllers/LinkingController'
 import LinkedItemBubble from './LinkedItemBubble'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -60,12 +60,12 @@ const LinkedItemBubblesContainer = ({
     [filesLinkedToItem, notesLinkedToItem, tagsLinkedToItem],
   )
 
-  const linkInputRef = useRef<HTMLInputElement>(null)
+  const linkInputRef = useRef<ItemLinkAutocompleteInputHandle>(null)
   useEffect(() => {
     const focusInput = () => {
       const input = linkInputRef.current
       if (input) {
-        setTimeout(() => input.focus())
+        setTimeout(() => input.focusAndOpen())
       }
     }
     return mergeRegister(

@@ -68,7 +68,7 @@ export function getLinkingSearchResults(
       continue
     }
 
-    if (searchQuery.length && !doesItemMatchSearchQuery(item, searchQuery, application)) {
+    if (!doesItemMatchSearchQuery(item, searchQuery, application)) {
       continue
     }
 
@@ -113,6 +113,7 @@ export function getLinkingSearchResults(
   unlinkedItems = [...unlinkedTags, ...unlinkedNotes, ...unlinkedFiles]
 
   shouldShowCreateTag =
+    searchQuery.trim().length > 0 &&
     !linkedResults.find((link) => isSearchResultExistingTag(link.item, searchQuery)) &&
     !unlinkedItems.find((item) => isSearchResultExistingTag(item, searchQuery))
 
