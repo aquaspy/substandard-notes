@@ -63,6 +63,7 @@ jobs:
             app/packages/desktop/dist/*.AppImage
             app/packages/desktop/dist/*.deb
             app/packages/desktop/dist/*.rpm
+            app/packages/desktop/dist/latest-linux.yml
           if-no-files-found: error
 
   desktop-windows:
@@ -101,7 +102,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-windows
-          path: app/packages/desktop/dist/*.exe
+          path: |
+            app/packages/desktop/dist/*.exe
+            app/packages/desktop/dist/*.exe.blockmap
+            app/packages/desktop/dist/latest.yml
           if-no-files-found: error
 
   desktop-macos:
@@ -143,6 +147,8 @@ jobs:
           path: |
             app/packages/desktop/dist/*.dmg
             app/packages/desktop/dist/*.zip
+            app/packages/desktop/dist/*.zip.blockmap
+            app/packages/desktop/dist/latest-mac.yml
           if-no-files-found: error
 
   android:
