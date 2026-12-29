@@ -1,7 +1,7 @@
 import { localizationStore } from '@/Controllers/Localization/LocalizationStore'
 import { FeaturesController } from '@/Controllers/FeaturesController'
 import { AbstractViewController } from '@/Controllers/Abstract/AbstractViewController'
-import { DEFAULT_LOCALE, resolveLocale } from '@standardnotes/i18n'
+import { resolveLocale } from '@standardnotes/i18n'
 import { getWebLocaleService } from '@/Controllers/Localization/WebLocaleService'
 import { configureDateLocale } from '@/Utils/DateLocale'
 import { syncDesktopMainProcessLocalization } from '@/Application/Device/SyncDesktopMainProcessLocalization'
@@ -23,7 +23,6 @@ import {
 } from '@standardnotes/snjs'
 
 export class LocalizationController extends AbstractViewController implements InternalEventHandlerInterface {
-  private initializedWithLocalizationDisabled = false
   private availableLocalesRequested = false
 
   constructor(
@@ -53,10 +52,6 @@ export class LocalizationController extends AbstractViewController implements In
 
   async changeLocaleAndReload(locale: string): Promise<boolean> {
     if (locale === localizationStore.currentLocale && locale === getPersistedLocale(this.workspaceIdentifier)) {
-      return false
-    }
-
-    if (!this.featuresController.isLocalizationEnabled()) {
       return false
     }
 
@@ -111,16 +106,8 @@ export class LocalizationController extends AbstractViewController implements In
     return resolvedLocale
   }
 
-  private updatePersistedLocale(localizationEnabled: boolean, locale: string): boolean {
+  private updatePersistedLocale(locale: string): boolean {
     const persistedLocale = getPersistedLocale(this.workspaceIdentifier)
-
-    if (!localizationEnabled) {
-      if (!persistedLocale) {
-        return false
-      }
-      clearPersistedLocale(this.workspaceIdentifier)
-      return true
-    }
 
     if (persistedLocale === locale) {
       return false
@@ -153,32 +140,22 @@ export class LocalizationController extends AbstractViewController implements In
   private async initializeLocalization(activeLocale = getWebLocaleService().getCurrentLocale()): Promise<boolean> {
     void this.preloadAvailableLocales()
 
-    const localizationEnabled = this.featuresController.isLocalizationEnabled()
-    if (!localizationEnabled && this.initializedWithLocalizationDisabled) {
-      return false
-    }
-    this.initializedWithLocalizationDisabled = !localizationEnabled
-
     const localeService = getWebLocaleService()
 
     try {
-      const catalog = localizationEnabled ? await localeService.getAvailableLocales() : undefined
-      const locale = catalog
-        ? resolveLocale({
-            savedLocale: getPersistedLocale(this.workspaceIdentifier),
-            availableLocales: Object.keys(catalog),
-          })
-        : DEFAULT_LOCALE
+      const catalog = await localeService.getAvailableLocales()
+      const locale = resolveLocale({
+        savedLocale: getPersistedLocale(this.workspaceIdentifier),
+        availableLocales: Object.keys(catalog),
+      })
 
-      const persistedLocaleChanged = this.updatePersistedLocale(localizationEnabled, locale)
-      if (locale !== activeLocale && (persistedLocaleChanged || !localizationEnabled)) {
+      const persistedLocaleChanged = this.updatePersistedLocale(locale)
+      if (locale !== activeLocale && persistedLocaleChanged) {
         this.reloadAndShowToast(locale)
         return true
       }
 
-      if (catalog) {
-        localizationStore.setAvailableLocales(catalog)
-      }
+      localizationStore.setAvailableLocales(catalog)
     } catch (error) {
       console.error('Failed to load locale catalog', error)
       localizationStore.setAvailableLocalesFailedToLoad()
@@ -190,14 +167,14 @@ export class LocalizationController extends AbstractViewController implements In
 
     await this.syncDateFormatting(activeLocale)
     localizationStore.setCurrentLocale(activeLocale)
-    this.syncNativeShellLocalization(localizationEnabled, activeLocale)
+    this.syncNativeShellLocalization(activeLocale)
     return false
   }
 
-  private syncNativeShellLocalization(localizationEnabled: boolean, locale: string): void {
+  private syncNativeShellLocalization(locale: string): void {
     const state = {
-      localizationEnabled,
-      locale: localizationEnabled ? locale : undefined,
+      localizationEnabled: true,
+      locale,
     }
 
     syncDesktopMainProcessLocalization(state)
