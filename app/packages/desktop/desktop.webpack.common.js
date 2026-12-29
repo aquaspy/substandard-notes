@@ -65,9 +65,6 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
     },
     resolve,
     module: moduleConfig,
-    externals: {
-      keytar: 'commonjs keytar',
-    },
     optimization: {
       minimizer: [
         new TerserPlugin({
@@ -87,10 +84,6 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
             globOptions: {
               ignore: ['**/*.map'],
             },
-          },
-          {
-            from: path.resolve(__dirname, 'node_modules', 'keytar'),
-            to: 'node_modules/keytar',
           },
           {
             from: 'app/stylesheets/renderer.css',

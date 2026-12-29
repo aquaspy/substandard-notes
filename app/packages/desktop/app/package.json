@@ -12,8 +12,5 @@
   "installConfig": {
     "selfReferences": true
   },
-  "dependencies": {
-    "keytar": "^7.9.0"
-  },
   "desktopName": "substandard-notes"
 }

@@ -31,7 +31,6 @@
     "release:mac": "node scripts/build.mjs mac",
     "start": "electron ./app --enable-logging --icon _icon/icon.png",
     "ava": "NODE_ENV=development tsc --project test/tsconfig.json && ava --serial",
-    "rebuild:keytar": "yarn app/node_modules/keytar build ",
     "i18n:extract": "echo 'ttag: extract desktop'; mkdir -p po && ttag extract app/javascripts -o po/template.pot"
   },
   "installConfig": {

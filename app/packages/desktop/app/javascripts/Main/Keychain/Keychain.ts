@@ -1,100 +1,53 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
-import keytar from 'keytar'
-import { MessageToMainProcess } from '../../Shared/IpcMessages'
+import { BrowserWindow, safeStorage } from 'electron'
+import path from 'path'
 import { Store } from '../Store/Store'
 import { StoreKeys } from '../Store/StoreKeys'
-import { AppName } from '../Strings'
-import { keychainAccessIsUserConfigurable } from '../Types/Constants'
-import { Paths, Urls } from '../Types/Paths'
+import { Paths } from '../Types/Paths'
 import { isLinux } from '../Types/Platforms'
-import { isDev, isTesting } from '../Utils/Utils'
 import { KeychainInterface } from './KeychainInterface'
+import { KeychainStore } from './KeychainStore'
 
-const ServiceName = isTesting() ? AppName + ' (Testing)' : isDev() ? AppName + ' (Development)' : AppName
-const AccountName = 'Substandard Notes Account'
+const keychainFileName = 'keychain.safe.json'
+
+function getKeychainStore(): KeychainStore {
+  return new KeychainStore(path.join(Paths.userDataDir, keychainFileName), process.platform, {
+    isEncryptionAvailable: () => safeStorage.isAsyncEncryptionAvailable(),
+    encryptString: (plainText) => safeStorage.encryptStringAsync(plainText),
+    decryptString: async (encrypted) => (await safeStorage.decryptStringAsync(encrypted)).result,
+    getSelectedStorageBackend: () => safeStorage.getSelectedStorageBackend(),
+  })
+}
 
 async function ensureKeychainAccess(store: Store): Promise<BrowserWindow | undefined> {
   if (!isLinux()) {
     /** Assume keychain is accessible */
     return
   }
-  const useNativeKeychain = store.get(StoreKeys.UseNativeKeychain)
-  if (useNativeKeychain === null) {
+
+  try {
+    await getKeychainStore().checkAvailable()
+  } catch (error) {
     /**
-     * App has never attempted to access keychain before. Do it and set the
-     * store value according to what happens
+     * Never fall back to localStorage/plaintext or Electron's hardcoded-password
+     * basic_text backend. Keep the native keychain path selected so the failure
+     * surfaces instead of writing account keys without OS keyring protection.
      */
-    try {
-      await getKeychainValue()
-      store.set(StoreKeys.UseNativeKeychain, true)
-    } catch {
-      /** Can't access keychain. */
-      if (keychainAccessIsUserConfigurable) {
-        return askForKeychainAccess(store)
-      } else {
-        /** User can't configure keychain access, fall back to local storage */
-        store.set(StoreKeys.UseNativeKeychain, false)
-      }
-    }
+    console.error('Secure keychain is unavailable; refusing to fall back to plaintext storage.', error)
   }
-}
 
-function askForKeychainAccess(store: Store): Promise<BrowserWindow> {
-  const window = new BrowserWindow({
-    width: 540,
-    height: 400,
-    center: true,
-    show: false,
-    webPreferences: {
-      preload: Paths.grantLinuxPasswordsAccessJs,
-      nodeIntegration: false,
-      contextIsolation: true,
-    },
-    autoHideMenuBar: true,
-  })
-
-  window.on('ready-to-show', window.show)
-
-  void window.loadURL(Urls.grantLinuxPasswordsAccessHtml)
-
-  const quit = () => {
-    app.quit()
-  }
-  ipcMain.once(MessageToMainProcess.Quit, quit)
-  window.once('close', quit)
-
-  ipcMain.on(MessageToMainProcess.LearnMoreAboutKeychainAccess, () => {
-    window.setSize(window.getSize()[0], 600, true)
-  })
-
-  return new Promise((resolve) => {
-    ipcMain.once(MessageToMainProcess.UseLocalstorageForKeychain, () => {
-      store.set(StoreKeys.UseNativeKeychain, false)
-      ipcMain.removeListener(MessageToMainProcess.Quit, quit)
-      window.removeListener('close', quit)
-      resolve(window)
-    })
-  })
+  store.set(StoreKeys.UseNativeKeychain, true)
 }
 
 async function getKeychainValue(): Promise<unknown> {
-  try {
-    const value = await keytar.getPassword(ServiceName, AccountName)
-    if (value) {
-      return JSON.parse(value)
-    }
-  } catch (error) {
-    console.error(error)
-    throw error
-  }
+  return getKeychainStore().get()
 }
 
-function setKeychainValue(value: unknown): Promise<void> {
-  return keytar.setPassword(ServiceName, AccountName, JSON.stringify(value))
+async function setKeychainValue(value: unknown): Promise<void> {
+  return getKeychainStore().set(value)
 }
 
-function clearKeychainValue(): Promise<boolean> {
-  return keytar.deletePassword(ServiceName, AccountName)
+async function clearKeychainValue(): Promise<boolean> {
+  return getKeychainStore().clear()
 }
 
 export const Keychain: KeychainInterface = {

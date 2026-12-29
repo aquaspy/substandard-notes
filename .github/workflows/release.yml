@@ -30,7 +30,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential \
-            libsecret-1-dev \
             libarchive-tools \
             rpm \
             fakeroot \
