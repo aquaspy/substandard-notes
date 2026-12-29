@@ -22,6 +22,36 @@ describe('getItemTitleInContextOfLinkBubble', () => {
     const item = { title: '', content_type: ContentType.TYPES.Tag } as jest.Mocked<SNNote>
     expect(getItemTitleInContextOfLinkBubble(item as DecryptedItemInterface<ItemContent>)).toBe('')
   })
+
+  it('does not leak the preview of an untitled protected note', () => {
+    const item = {
+      preview_plain: 'Secret protected content',
+      title: '',
+      protected: true,
+      content_type: ContentType.TYPES.Note,
+    } as jest.Mocked<SNNote>
+    expect(getItemTitleInContextOfLinkBubble(item as DecryptedItemInterface<ItemContent>)).toBe('Untitled')
+  })
+
+  it('does not leak the preview of an untitled note with a hidden preview', () => {
+    const item = {
+      preview_plain: 'Secret hidden content',
+      title: '',
+      hidePreview: true,
+      content_type: ContentType.TYPES.Note,
+    } as jest.Mocked<SNNote>
+    expect(getItemTitleInContextOfLinkBubble(item as DecryptedItemInterface<ItemContent>)).toBe('Untitled')
+  })
+
+  it('still returns the title of a titled protected note', () => {
+    const item = {
+      preview_plain: 'Secret protected content',
+      title: 'Visible Title',
+      protected: true,
+      content_type: ContentType.TYPES.Note,
+    } as jest.Mocked<SNNote>
+    expect(getItemTitleInContextOfLinkBubble(item as DecryptedItemInterface<ItemContent>)).toBe('Visible Title')
+  })
 })
 
 describe('doesItemMatchSearchQuery', () => {

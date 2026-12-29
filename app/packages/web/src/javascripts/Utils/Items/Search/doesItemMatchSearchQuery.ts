@@ -1,8 +1,18 @@
 import { DecryptedItemInterface, ItemContent, isNote, isTag } from '@standardnotes/snjs'
 import { WebApplicationInterface } from '@standardnotes/ui-services'
+import { c } from 'ttag'
 
 export function getItemTitleInContextOfLinkBubble(item: DecryptedItemInterface<ItemContent>) {
-  return item.title && item.title.length > 0 ? item.title : isNote(item) ? item.preview_plain : ''
+  if (item.title && item.title.length > 0) {
+    return item.title
+  }
+  if (isNote(item)) {
+    if (item.protected || item.hidePreview) {
+      return c('B2.NavSharedUI.Placeholder').t`Untitled`
+    }
+    return item.preview_plain
+  }
+  return ''
 }
 
 function getItemSearchableString(item: DecryptedItemInterface<ItemContent>, application: WebApplicationInterface) {
