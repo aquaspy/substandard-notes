@@ -208,10 +208,9 @@ jobs:
           node .yarn/releases/yarn-4.19.0.cjs build
 
   audit-app:
-    name: App dependency audit (report)
+    name: App dependency audit gate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -227,17 +226,74 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs npm audit --all --recursive --json > ../audit-app.json || true
 
+      - name: Gate app runtime advisories
+        working-directory: app
+        run: |
+          node - <<'NODE'
+          const fs = require('fs')
+          // Runtime packages that can ship in the web/desktop/mobile bundle.
+          // Build tooling (tar/node-forge/electron tooling, RN CLI etc.) is reported in the artifact but is not a gate.
+          const allow = new Set([
+            'dompurify',
+            'lodash',
+            'semver',
+            'crypto-js',
+            'uuid',
+            'nanoid',
+            '@babel/runtime',
+          ])
+          const raw = fs.readFileSync('../audit-app.json', 'utf8').trim()
+          const records = raw
+            ? raw
+                .split('\n')
+                .filter(Boolean)
+                .map((line) => {
+                  try {
+                    return JSON.parse(line)
+                  } catch {
+                    return null
+                  }
+                })
+                .filter(Boolean)
+            : []
+          const advisories = records.filter((record) => record.children && record.children.URL)
+          const severities = {}
+          for (const advisory of advisories) {
+            const severity = advisory.children.Severity
+            severities[severity] = (severities[severity] || 0) + 1
+          }
+          console.log(`App audit: ${advisories.length} advisories`, severities)
+          const blocking = advisories.filter(
+            (record) => ['critical', 'high'].includes(record.children.Severity) && allow.has(record.value),
+          )
+          const other = [
+            ...new Set(
+              advisories
+                .filter((record) => ['critical', 'high'].includes(record.children.Severity) && !allow.has(record.value))
+                .map((record) => record.value),
+            ),
+          ]
+          console.log(`Known tooling critical/high outside runtime allowlist: ${other.join(', ') || 'none'}`)
+          if (blocking.length > 0) {
+            for (const record of blocking) {
+              console.error(`BLOCKED ${record.value} ${record.children.Severity}: ${record.children.Issue}`)
+            }
+            process.exit(1)
+          }
+          console.log('No critical/high advisory in runtime allowlist')
+          NODE
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: audit-app
           path: audit-app.json
           if-no-files-found: error
 
   audit-server:
-    name: Server dependency audit (report)
+    name: Server dependency audit gate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -253,7 +309,68 @@ jobs:
         working-directory: server
         run: node .yarn/releases/yarn-4.19.0.cjs npm audit --all --recursive --json > ../audit-server.json || true
 
+      - name: Gate server runtime advisories
+        working-directory: server
+        run: |
+          node - <<'NODE'
+          const fs = require('fs')
+          // Request-path server runtime packages. Install-time tar (sqlite3) and
+          // dev tooling are reported in the artifact but are not a gate; dompurify/semver
+          // copies here come from published @standardnotes packages and are not used by server code.
+          const allow = new Set([
+            'express',
+            'path-to-regexp',
+            'body-parser',
+            'qs',
+            'proxy-addr',
+            'jws',
+            'mysql2',
+            'fast-xml-parser',
+            'protobufjs',
+          ])
+          const raw = fs.readFileSync('../audit-server.json', 'utf8').trim()
+          const records = raw
+            ? raw
+                .split('\n')
+                .filter(Boolean)
+                .map((line) => {
+                  try {
+                    return JSON.parse(line)
+                  } catch {
+                    return null
+                  }
+                })
+                .filter(Boolean)
+            : []
+          const advisories = records.filter((record) => record.children && record.children.URL)
+          const severities = {}
+          for (const advisory of advisories) {
+            const severity = advisory.children.Severity
+            severities[severity] = (severities[severity] || 0) + 1
+          }
+          console.log(`Server audit: ${advisories.length} advisories`, severities)
+          const blocking = advisories.filter(
+            (record) => ['critical', 'high'].includes(record.children.Severity) && allow.has(record.value),
+          )
+          const other = [
+            ...new Set(
+              advisories
+                .filter((record) => ['critical', 'high'].includes(record.children.Severity) && !allow.has(record.value))
+                .map((record) => record.value),
+            ),
+          ]
+          console.log(`Known tooling/published transitive critical/high outside runtime allowlist: ${other.join(', ') || 'none'}`)
+          if (blocking.length > 0) {
+            for (const record of blocking) {
+              console.error(`BLOCKED ${record.value} ${record.children.Severity}: ${record.children.Issue}`)
+            }
+            process.exit(1)
+          }
+          console.log('No critical/high advisory in runtime allowlist')
+          NODE
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: audit-server
           path: audit-server.json
