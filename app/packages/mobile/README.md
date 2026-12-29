@@ -6,7 +6,7 @@ Android is the active target and release APKs can be signed in CI. iOS is PWA-on
 
 ## Android build
 
-Requirements: Node.js 22.14.0, JDK 17, Android SDK 36, build-tools 36.0.0, NDK 27.1.12297006 and CMake 3.22.1.
+Requirements: Node.js 22.24.0, JDK 17, Android SDK 36, build-tools 36.0.0, NDK 27.1.12297006 and CMake 3.22.1.
 
 React Native 0.78 peers on React 19. Keep the mobile package on `react@19.0.0`; do not let it resolve the web client's React 18. The React 19 renderer requires `ReactSharedInternals.S`, and an 18.x runtime crashes at boot with `Cannot read property 'S' of undefined`.
 

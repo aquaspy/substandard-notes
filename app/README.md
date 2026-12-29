@@ -4,7 +4,7 @@ Web client for Substandard Notes, a fork of Standard Notes pinned at `9cd8ddcf6a
 
 ## Run locally
 
-Requirements: Node.js 22.14.0 and Yarn 3.2.1.
+Requirements: Node.js 22.24.0 and Yarn 4.19.0.
 
 ```bash
 cd app

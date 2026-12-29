@@ -19,8 +19,8 @@ The fork combines both trees under `app/` and `server/` on the `main` branch of 
 
 | Tree | Node | Yarn (Corepack) |
 | --- | --- | --- |
-| `app` | 22.14.0 | 4.19.0 (`packageManager`) |
-| `server` | 22.14.0 (`engines >=22 <23`) | 4.19.0 (`yarnPath` and `packageManager`) |
+| `app` | 22.24.0 | 4.19.0 (`packageManager`) |
+| `server` | 22.24.0 (`engines >=22 <23`) | 4.19.0 (`yarnPath` and `packageManager`) |
 
 ## Docker
 

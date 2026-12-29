@@ -61,4 +61,4 @@ if [ -n "${CORS_ALLOWED_ORIGINS:-}" ]; then
 fi
 
 cd /opt/substandard-notes/server
-exec node .yarn/releases/yarn-4.0.2.cjs workspace @standardnotes/home-server start
+exec node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/home-server start

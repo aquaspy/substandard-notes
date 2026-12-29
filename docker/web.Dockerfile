@@ -1,4 +1,4 @@
-FROM node:22.14.0-bookworm-slim AS build
+FROM node:22.24.0-bookworm-slim AS build
 
 WORKDIR /src
 
@@ -9,7 +9,7 @@ RUN mkdir -p packages/mobile/node_modules/@notifee/react-native/dist \
     && printf 'export type Notification = unknown\n' > packages/mobile/node_modules/@notifee/react-native/dist/index.d.ts
 RUN node .yarn/releases/yarn-4.19.0.cjs build:web
 
-FROM node:22.14.0-bookworm-slim AS runtime
+FROM node:22.24.0-bookworm-slim AS runtime
 
 WORKDIR /app
 

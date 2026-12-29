@@ -27,7 +27,7 @@
     "prestart": "yarn clean",
     "start": "tsc -p tsconfig.json --watch",
     "build": "tsc --build",
-    "lint": "eslint . --ext .ts"
+    "lint": "node ../../scripts/run-eslint.cjs . --ext .ts"
   },
   "devDependencies": {
     "typescript": "5.8.3"

@@ -15,7 +15,7 @@ Electron 45 removed the renderer `Buffer` global. A bundled `buffer/` polyfill l
 
 ## Development
 
-Requirements: Node.js 22.14.0 and Yarn 4.19.0. Native `keytar` builds need the usual `node-gyp` toolchain. See `../../UPSTREAM.md`.
+Requirements: Node.js 22.24.0 and Yarn 4.19.0. Native `keytar` builds need the usual `node-gyp` toolchain. See `../../UPSTREAM.md`.
 
 From the repository root:
 

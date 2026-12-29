@@ -21,8 +21,8 @@
   "scripts": {
     "clean": "rm -fr dist",
     "build": "tsc --build",
-    "lint": "eslint . --ext .ts",
-    "lint:fix": "eslint . --ext .ts --fix",
+    "lint": "node ../../scripts/run-eslint.cjs . --ext .ts",
+    "lint:fix": "node ../../scripts/run-eslint.cjs . --ext .ts --fix",
     "start": "yarn node dist/bin/server.js"
   },
   "dependencies": {
