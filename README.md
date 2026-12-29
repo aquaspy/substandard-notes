@@ -19,7 +19,7 @@ Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standa
 
 ## Stack
 
-Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 18.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.78.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
+Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.89.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
 
 ### iOS status
 

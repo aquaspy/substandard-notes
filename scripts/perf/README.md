@@ -168,3 +168,20 @@ Covers brotli/gzip/identity negotiation, ETag per representation, `304`, `HEAD`,
 `no-store` for `config.js`, SPA fallback, traversal rejection, proxy forwarding,
 cookie path rewrite, body limit, malformed URLs and ETag invalidation after a
 rebuild.
+
+## Concurrent sync benchmark
+
+`scripts/perf/sync-benchmark.mjs` starts a disposable home-server with a fresh SQLite database,
+registers a synthetic account over HTTP, and drives concurrent clients through `POST /v1/items`.
+It reports write/read throughput, p50/p95/p99 latency, and verifies every uploaded ciphertext in
+SQLite with `PRAGMA integrity_check` and `PRAGMA synchronous` (FULL = 2).
+
+```bash
+node scripts/perf/sync-benchmark.mjs --label baseline
+node scripts/perf/sync-benchmark.mjs --server-root /path/to/isolated/server --label variant
+```
+
+Defaults: 8 clients, 25 writes per client, 10 read-only syncs per client, 768-byte payloads.
+Use `--clients`, `--requests-per-client`, `--reads-per-client`, `--port` and `--out` to adjust or
+save the JSON report. It exits non-zero on any HTTP failure, missing item, mismatched content or
+failed integrity check.

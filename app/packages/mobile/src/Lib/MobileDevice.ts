@@ -558,7 +558,13 @@ export class MobileDevice implements MobileDeviceInterface {
 
   async getAppState(): Promise<AppStateStatus> {
     const state = AppState.currentState
-    if (state === 'active' || state === 'background' || state === 'inactive' || state === 'extension' || state === 'unknown') {
+    if (
+      state === 'active' ||
+      state === 'background' ||
+      state === 'inactive' ||
+      state === 'extension' ||
+      state === 'unknown'
+    ) {
       return state
     }
     return 'unknown'
