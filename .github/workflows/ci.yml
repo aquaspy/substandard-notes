@@ -155,8 +155,8 @@ jobs:
             android-launch.log
           if-no-files-found: ignore
 
-  app-test:
-    name: App Jest tests
+  app-lint-test:
+    name: App lint, Jest and tsc
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -170,15 +170,25 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
+      - name: Run app lint
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs lint
+
       - name: Run app Jest suite
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs test
 
-  server-test:
-    name: Server lint, test and build (report)
+      - name: Typecheck web, desktop and mobile
+        working-directory: app
+        run: |
+          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/web tsc
+          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop tsc
+          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile tsc
+
+  server-lint-test:
+    name: Server lint, test and build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -197,8 +207,8 @@ jobs:
           node .yarn/releases/yarn-4.19.0.cjs test
           node .yarn/releases/yarn-4.19.0.cjs build
 
-  audit:
-    name: Dependency audit (report)
+  audit-app:
+    name: App dependency audit (report)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     continue-on-error: true
@@ -213,13 +223,31 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
-      - name: Install server dependencies
-        working-directory: server
-        run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
-
       - name: Capture app audit
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs npm audit --all --recursive --json > ../audit-app.json || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-app
+          path: audit-app.json
+          if-no-files-found: error
+
+  audit-server:
+    name: Server dependency audit (report)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+
+      - name: Install server dependencies
+        working-directory: server
+        run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
       - name: Capture server audit
         working-directory: server
@@ -227,8 +255,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dependency-audit
-          path: |
-            audit-app.json
-            audit-server.json
+          name: audit-server
+          path: audit-server.json
           if-no-files-found: error
