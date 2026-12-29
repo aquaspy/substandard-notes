@@ -45,7 +45,6 @@ export class TypeORMSubscriptionSetting {
 
   @Column({
     type: 'tinyint',
-    width: 1,
     nullable: false,
     default: 0,
   })

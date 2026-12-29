@@ -1,8 +1,10 @@
 import { DataSource, EntityTarget, LoggerOptions, ObjectLiteral, Repository } from 'typeorm'
-import { MysqlConnectionOptions } from 'typeorm/driver/mysql/MysqlConnectionOptions'
+import { DriverFactory } from 'typeorm/driver/DriverFactory'
+import { DriverUtils } from 'typeorm/driver/DriverUtils'
+import { installSqlite3TypeOrmDriver, Sqlite3DataSourceOptions } from '@standardnotes/common'
+import { MysqlDataSourceOptions } from 'typeorm/driver/mysql/MysqlDataSourceOptions'
 
 import { Env } from './Env'
-import { SqliteConnectionOptions } from 'typeorm/driver/sqlite/SqliteConnectionOptions'
 import { SQLRevision } from '../Infra/TypeORM/SQL/SQLRevision'
 
 export class AppDataSource {
@@ -70,7 +72,7 @@ export class AppDataSource {
         restoreNodeTimeout: 5,
       }
 
-      const mySQLDataSourceOptions: MysqlConnectionOptions = {
+      const mySQLDataSourceOptions: MysqlDataSourceOptions = {
         ...commonDataSourceOptions,
         type: 'mysql',
         charset: 'utf8mb4',
@@ -86,7 +88,9 @@ export class AppDataSource {
 
       this._dataSource = new DataSource(mySQLDataSourceOptions)
     } else {
-      const sqliteDataSourceOptions: SqliteConnectionOptions = {
+      installSqlite3TypeOrmDriver(DriverFactory.prototype as never, DriverUtils as never)
+
+      const sqliteDataSourceOptions: Sqlite3DataSourceOptions = {
         ...commonDataSourceOptions,
         type: 'sqlite',
         database: this.configuration.env.get('DB_SQLITE_DATABASE_PATH'),
@@ -95,7 +99,7 @@ export class AppDataSource {
         busyErrorRetry: 2000,
       }
 
-      this._dataSource = new DataSource(sqliteDataSourceOptions)
+      this._dataSource = new DataSource(sqliteDataSourceOptions as never)
     }
 
     return this._dataSource

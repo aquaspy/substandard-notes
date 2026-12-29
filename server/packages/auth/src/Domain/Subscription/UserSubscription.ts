@@ -41,7 +41,6 @@ export class UserSubscription {
 
   @Column({
     type: 'tinyint',
-    width: 1,
     nullable: false,
     default: 0,
   })
@@ -50,7 +49,6 @@ export class UserSubscription {
   @Column({
     name: 'subscription_id',
     type: 'int',
-    width: 11,
     nullable: true,
   })
   declare subscriptionId: number | null

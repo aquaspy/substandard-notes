@@ -39,7 +39,6 @@ export class OfflineUserSubscription {
 
   @Column({
     type: 'tinyint',
-    width: 1,
     nullable: false,
     default: 0,
   })
@@ -48,7 +47,6 @@ export class OfflineUserSubscription {
   @Column({
     name: 'subscription_id',
     type: 'int',
-    width: 11,
     nullable: true,
   })
   declare subscriptionId: number | null

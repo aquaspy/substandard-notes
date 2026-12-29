@@ -48,7 +48,6 @@ export class SharedSubscriptionInvitation {
   @Column({
     name: 'subscription_id',
     type: 'int',
-    width: 11,
   })
   declare subscriptionId: number
 
