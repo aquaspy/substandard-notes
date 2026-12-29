@@ -5,25 +5,29 @@
 
 # Substandard Notes
 
-Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standard Notes, narrowed to notes, flat tags and sync with your own server. The client encrypts every note with the Standard Notes protocol 004 (Argon2id and XChaCha20-Poly1305) before it leaves the device. The server stores ciphertext and never receives the password or the decryption keys: it is zero-knowledge by design.
+Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standard Notes, narrowed to notes, flat tags and sync with your own server. The client encrypts every note with the Standard Notes protocol 004 (Argon2id and XChaCha20-Poly1305) before it leaves the device. The server stores ciphertext and never receives the plaintext account password or decryption keys.
 
 ## What it is today
 
 | Platform | Status |
 | --- | --- |
-| **Web** | The tested target. Static client served by the Docker stack, with real support for a custom server on another origin. |
-| **Desktop (Linux)** | Official Electron client. Hardened window, typed IPC, Wayland auto-detection and multi-language spellcheck. Releases build AppImage, deb and rpm. |
-| **Android** | Active target. A thin React Native WebView shell with Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backup import/export. Release APKs are signed in CI when the keystore secrets are configured. |
-| **iOS** | No native app yet. Use the web app as a PWA in Safari. See the honest note below. |
+| **Web** | The primary target. Static client served by the Docker stack, with support for a custom server on another origin. |
+| **Desktop (Electron)** | Official Electron 45.8.2 client with sandbox, context isolation, typed IPC, Wayland auto-detection and spellcheck. Releases build Linux AppImage, deb and rpm, Windows NSIS and unsigned macOS dmg and zip. |
+| **Android** | Active target. A thin React Native WebView shell with Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backup import/export. It needs Android System WebView (or Chrome) 111 or newer. Release APKs are signed in CI when the keystore secrets are configured. |
+| **iOS** | No native app yet. Use the web app as a PWA in Safari. |
 | **Tauri desktop** | Prototype only. Kept as an experiment; releases use the Electron client. |
 
-### An honest note about iOS
+## Stack
+
+Node.js 22.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 18.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.78.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
+
+### iOS status
 
 The current focus is **Android, Desktop (Electron) and Web**. There is no native iPhone app in the App Store.
 
 On an iPhone you can use Substandard Notes today by opening the web app in Safari and adding it to the Home Screen. That works without an Apple Developer account and without an expiration date.
 
-A native iOS app would need an Apple Developer Program membership, which costs **US$ 99 per year**, plus a Mac and ongoing maintenance. It will only be considered if the project gains real traction or receives donations that cover that recurring cost. Until then, iOS is intentionally PWA-only.
+A native iOS app would need an Apple Developer Program membership, which costs **US$ 99 per year**, plus a Mac and ongoing maintenance. It will only be considered if the project grows enough or receives donations to cover that recurring cost. Until then, iOS is intentionally PWA-only.
 
 ## Goals
 
@@ -60,9 +64,9 @@ A native iOS app would need an Apple Developer Program membership, which costs *
 - **Plain text only.** No Super Editor, no editor extensions, no iframes, no components/plugins, no smart views and no folders/vaults in the client.
 - **No billing.** No plans, subscriptions, App Store/Play billing, purchase prompts or paid features.
 - **No files or attachments.** The client does not upload, download, preview or back up binary attachments.
-- **Lean server.** The home-server is a single SQLite-backed Node process with an in-memory cache. The default path has no MySQL, Redis, LocalStack, S3, SQS, SNS, gRPC or separate files service.
-- **Small, explicit clients.** Web, Electron and Android load the same plain-text client. Tauri remains a prototype.
-- **Self-hosting first.** The default deployment is a two-container Compose stack, not a hosted account.
+- **Single-process server.** The home-server is a single SQLite-backed Node process with an in-memory cache. The default path has no MySQL, Redis, LocalStack, S3, SQS, SNS, gRPC or separate files service.
+- **One shared client.** Web, Electron and Android load the same plain-text client. Tauri remains an experiment.
+- **Self-hosted by default.** The default deployment is a two-container Compose stack you run yourself, not a hosted account.
 
 ## Self-host with Docker
 
@@ -236,7 +240,7 @@ Browser / Electron / Android WebView
 Web client (plain text, E2EE protocol 004)
   |
   v
-home-server (Node 22, SQLite, memory cache)
+home-server (Node 22.24, TypeScript 6, SQLite, memory cache)
   |
   v
 substandard-notes-data volume
@@ -268,17 +272,17 @@ The web client is the reference implementation and the most tested target. It su
 
 ### Desktop (Electron)
 
-The official desktop client is `app/packages/desktop`. It runs Electron 45 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and enables `pt-BR` and `en-US` spellcheck by default. Releases build AppImage, deb and rpm.
+The official desktop client is `app/packages/desktop`. It runs Electron 45.8.2 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and supports `pt-BR` and `en-US` spellcheck, with languages selected from the menu on first run. Releases build AppImage, deb and rpm on Linux, an NSIS installer on Windows, and unsigned dmg and zip builds on macOS.
 
-The Tauri shell in `clients/tauri` is a prototype only, with no engine sandbox and no product features. See `clients/tauri/README.md`.
+The Tauri shell in `clients/tauri` is an unsupported prototype. See `clients/tauri/README.md`.
 
 ### Android
 
-The Android client is a thin React Native WebView around the same web client. It keeps the native pieces that matter for a notes app: Keychain, biometrics, `FLAG_SECURE` screenshot blocking, MMKV storage, JSON backup import/export and text sharing. It has no billing, store-review prompt or attachment/file-viewer flow. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug APK.
+The Android client is a thin React Native WebView around the same web client. The native layer provides Keychain, biometrics, `FLAG_SECURE` screenshot blocking, MMKV storage, JSON backup import/export and text sharing. It has no billing, store-review prompt or attachment/file-viewer flow. The app supports Android 9 (API 28) and newer and relies on the system WebView, so it needs Android System WebView (or Chrome) 111 or newer. A device stuck on an older WebView may not apply the Tailwind CSS 4 styles correctly. Check a device with `adb shell dumpsys package com.google.android.webview | grep versionName`. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug APK.
 
 ### iOS
 
-There is no native iOS build yet. Use the web app as a PWA in Safari. A native App Store app depends on the project gaining traction or donations that cover Apple's US$ 99/year developer fee; see the note above.
+There is no supported or released native iOS client yet. Use the web app as a PWA in Safari. A native App Store app depends on the project growing enough or receiving donations to cover Apple's US$ 99/year developer fee; see the note above.
 
 ## Performance
 
@@ -334,6 +338,18 @@ node .yarn/releases/yarn-4.19.0.cjs lint
 node .yarn/releases/yarn-4.19.0.cjs test
 ```
 
+Browser and sync checks (after building the app workspaces and server):
+
+```bash
+npm ci --prefix scripts/e2e
+cd app
+node .yarn/releases/yarn-4.19.0.cjs golden:crypto
+node .yarn/releases/yarn-4.19.0.cjs golden:sync
+node .yarn/releases/yarn-4.19.0.cjs e2e:mocha
+```
+
+All three use the local snjs and sncrypto-web builds and need a system Chrome or Chromium (override with `CHROME_PATH`). `golden:sync` and `e2e:mocha` start a disposable home-server on port 3123 with a fresh SQLite database and remove it at the end. `e2e:mocha` blocks non-local browser requests and runs the full snjs Mocha suite headlessly.
+
 Docker checks:
 
 ```bash
@@ -352,9 +368,10 @@ For a manual server without Docker, see `server/README.md`.
 - Plain HTTP is for localhost only. Use HTTPS for remote access so Web Crypto and cookies work.
 - The home-server uses one SQLite database and an in-memory cache. Run one instance per data volume.
 - Android keeps Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backups. It does not upload attachments.
-- The desktop client uses the OS keychain and does not expose Node or the remote module to the renderer.
+- Android uses the system WebView and needs version 111 or newer (Android System WebView or Chrome). `minSdk` stays at 28 (Android 9), so an Android 9 device whose WebView was never updated may not render the client correctly.
+- The desktop client stores session data in the OS keychain by default and does not expose Node or the remote module to the renderer. On Linux it can fall back to local storage if keychain access is unavailable or declined.
 - Transactional email, email backups, billing, analytics and attachment storage are not part of the default path.
-- The Tauri prototype does not enable the WebKit sandbox. Do not ship it as is; use the Electron client for releases.
+- The Tauri shell is an unsupported prototype. Use the Electron client for releases.
 - iOS is PWA-only for now. There is no App Store build, signing identity or TestFlight pipeline.
 
 ## Upstream and license
