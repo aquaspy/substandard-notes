@@ -9,6 +9,15 @@ import { ExtendedIntegrityPayload } from '../../Domain/Item/ExtendedIntegrityPay
 import { ItemContentSizeDescriptor } from '../../Domain/Item/ItemContentSizeDescriptor'
 import { SQLItem } from './SQLItem'
 
+/**
+ * SQLite has a single shared connection per DataSource, so overlapping
+ * transactions from concurrent requests would interleave on that connection
+ * and fail (or worse, roll back another request's writes). Queue transactions
+ * per connection to keep each batch atomic without blocking reads from other
+ * repositories (which use their own connections in the home-server).
+ */
+const transactionQueues = new WeakMap<object, Promise<void>>()
+
 export class SQLItemRepository implements ItemRepositoryInterface {
   constructor(
     protected ormRepository: Repository<SQLItem>,
@@ -281,27 +290,65 @@ export class SQLItemRepository implements ItemRepositoryInterface {
   }
 
   async runInTransaction<T>(fn: (repository: ItemRepositoryInterface) => Promise<T>): Promise<T> {
-    const queryRunner = this.ormRepository.manager.connection.createQueryRunner()
+    const connection = this.ormRepository.manager.connection
+    const previous = transactionQueues.get(connection) ?? Promise.resolve()
+    let releaseQueue: () => void = () => {}
+    const current = new Promise<void>((resolve) => {
+      releaseQueue = resolve
+    })
+    const queued = previous.then(() => current)
+    transactionQueues.set(connection, queued)
 
-    await queryRunner.connect()
-    await queryRunner.startTransaction()
+    await previous
 
     try {
-      const transactionalRepository = new SQLItemRepository(
-        queryRunner.manager.getRepository(SQLItem),
-        this.mapper,
-        this.logger,
-        queryRunner,
-      )
-      const result = await fn(transactionalRepository)
-      await queryRunner.commitTransaction()
+      const queryRunner = connection.createQueryRunner()
 
-      return result
-    } catch (error) {
-      await queryRunner.rollbackTransaction()
-      throw error
+      try {
+        await queryRunner.connect()
+        if (connection.options.type === 'sqlite') {
+          /**
+           * A deferred BEGIN can upgrade from read to write after another
+           * connection (auth or revisions in the home-server) commits, which
+           * SQLite rejects with SQLITE_BUSY_SNAPSHOT and can roll back the
+           * transaction, dropping our savepoints. Ask for the write lock up
+           * front so busy_timeout applies instead.
+           */
+          await queryRunner.query('BEGIN IMMEDIATE')
+          const internals = queryRunner as unknown as { isTransactionActive: boolean; transactionDepth: number }
+          internals.isTransactionActive = true
+          internals.transactionDepth = 1
+        } else {
+          await queryRunner.startTransaction()
+        }
+
+        try {
+          const transactionalRepository = new SQLItemRepository(
+            queryRunner.manager.getRepository(SQLItem),
+            this.mapper,
+            this.logger,
+            queryRunner,
+          )
+          const result = await fn(transactionalRepository)
+          await queryRunner.commitTransaction()
+
+          return result
+        } catch (error) {
+          try {
+            await queryRunner.rollbackTransaction()
+          } catch {
+            // SQLite may have rolled back the transaction already; keep the original error.
+          }
+          throw error
+        }
+      } finally {
+        await queryRunner.release()
+      }
     } finally {
-      await queryRunner.release()
+      releaseQueue()
+      if (transactionQueues.get(connection) === queued) {
+        transactionQueues.delete(connection)
+      }
     }
   }
 
@@ -319,8 +366,12 @@ export class SQLItemRepository implements ItemRepositoryInterface {
 
       return result
     } catch (error) {
-      await this.queryRunner.query(`ROLLBACK TO SAVEPOINT ${savepoint}`)
-      await this.queryRunner.query(`RELEASE SAVEPOINT ${savepoint}`)
+      try {
+        await this.queryRunner.query(`ROLLBACK TO SAVEPOINT ${savepoint}`)
+        await this.queryRunner.query(`RELEASE SAVEPOINT ${savepoint}`)
+      } catch {
+        // Preserve the failure that triggered the savepoint rollback.
+      }
       throw error
     }
   }
