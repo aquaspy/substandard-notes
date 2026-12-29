@@ -48,7 +48,7 @@ A native iOS app would need an Apple Developer Program membership, which costs *
 - Light, dark and system themes.
 - Runtime configuration through `config.js`, with no rebuild needed for a server URL change.
 - Web client that supports a custom server on another origin.
-- Electron desktop with sandbox, context isolation, no Node integration, strict CSP, Wayland support and `pt-BR`/`en-US` spellcheck.
+- Electron desktop with sandbox, context isolation, no Node integration, strict CSP, Wayland support and configurable spellcheck.
 - Android shell with Keychain, biometrics, screenshot blocking, MMKV storage and JSON backup import/export.
 
 ## Non-goals
@@ -272,7 +272,7 @@ The web client is the reference implementation and the most tested target. It su
 
 ### Desktop (Electron)
 
-The official desktop client is `app/packages/desktop`. It runs Electron 45.8.2 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and supports `pt-BR` and `en-US` spellcheck, with languages selected from the menu on first run. Releases build AppImage, deb and rpm on Linux, an NSIS installer on Windows, and unsigned dmg and zip builds on macOS.
+The official desktop client is `app/packages/desktop`. It runs Electron 45.8.2 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and supports spellcheck for any languages enabled from the menu (none enabled by default). Releases build AppImage, deb and rpm on Linux, an NSIS installer on Windows, and unsigned dmg and zip builds on macOS.
 
 The Tauri shell in `clients/tauri` is an unsupported prototype. See `clients/tauri/README.md`.
 
