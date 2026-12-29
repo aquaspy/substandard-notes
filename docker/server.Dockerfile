@@ -5,11 +5,9 @@ WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     g++ \
-    libsqlite3-dev \
     make \
-    pkg-config \
     python3 \
-    sqlite3 \
+    python3-setuptools \
     && rm -rf /var/lib/apt/lists/*
 
 COPY server/ ./
@@ -23,7 +21,6 @@ WORKDIR /opt/substandard-notes/server
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
-    libsqlite3-0 \
     openssl \
     && rm -rf /var/lib/apt/lists/*
 

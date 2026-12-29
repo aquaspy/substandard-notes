@@ -1,8 +1,5 @@
 import { MapperInterface, Uuid } from '@standardnotes/domain-core'
 import { DataSource } from 'typeorm'
-import { DriverFactory } from 'typeorm/driver/DriverFactory'
-import { DriverUtils } from 'typeorm/driver/DriverUtils'
-import { installSqlite3TypeOrmDriver } from '@standardnotes/common'
 import { Logger } from 'winston'
 
 import { Item } from '../../Domain/Item/Item'
@@ -26,13 +23,15 @@ describe('SQLItemRepository transactions', () => {
   let repository: SQLItemRepository
 
   beforeAll(async () => {
-    installSqlite3TypeOrmDriver(DriverFactory.prototype as never, DriverUtils as never)
     dataSource = new DataSource({
-      type: 'sqlite',
+      type: 'better-sqlite3',
       database: ':memory:',
       entities: [SQLItem],
       synchronize: true,
-    } as never)
+      prepareDatabase: (database) => {
+        database.pragma('synchronous = FULL')
+      },
+    })
     await dataSource.initialize()
     repository = new SQLItemRepository(dataSource.getRepository(SQLItem), mapper, logger)
   })
@@ -41,6 +40,11 @@ describe('SQLItemRepository transactions', () => {
     await dataSource.destroy()
   })
 
+  it('uses synchronous=FULL for durability', async () => {
+    const rows = await dataSource.query('PRAGMA synchronous')
+
+    expect(Number(rows[0].synchronous)).toBe(2)
+  })
 
   it('recovers after a failed transaction and keeps nested savepoints working', async () => {
     await expect(

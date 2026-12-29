@@ -395,9 +395,9 @@ jobs:
         run: |
           node - <<'NODE'
           const fs = require('fs')
-          // Request-path server runtime packages. Install-time tar (sqlite3) and
-          // dev tooling are reported in the artifact but are not a gate; dompurify/semver
-          // copies here come from published @standardnotes packages and are not used by server code.
+          // Request-path server runtime packages. Dev tooling is reported in the
+          // artifact but is not a gate; dompurify/semver copies here come from
+          // published @standardnotes packages and are not used by server code.
           const allow = new Set([
             'express',
             'path-to-regexp',

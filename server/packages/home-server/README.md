@@ -12,7 +12,7 @@ Use the root [`docker-compose.yml`](../../../docker-compose.yml). The server con
 
 ## Manual run
 
-Requirements: Node.js 22.24.0, Yarn 4.x, and native build dependencies for `sqlite3`: `python3-dev`, `libsqlite3-dev`, `sqlite3`, `pkg-config`, `make`, and `g++`.
+Requirements: Node.js 24.24.0 and Yarn 4.x. `better-sqlite3` 13.2.0 ships prebuilt N-API binaries for Linux/macOS/Windows on x64 and arm64; on other platforms, native build dependencies `python3`, `python3-setuptools`, `make` and `g++` are required.
 
 ```bash
 cd server

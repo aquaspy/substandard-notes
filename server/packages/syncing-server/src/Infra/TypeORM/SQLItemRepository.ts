@@ -306,7 +306,7 @@ export class SQLItemRepository implements ItemRepositoryInterface {
 
       try {
         await queryRunner.connect()
-        if ((connection.options as { type: string }).type === 'sqlite') {
+        if ((connection.options as { type: string }).type === 'better-sqlite3') {
           /**
            * A deferred BEGIN can upgrade from read to write after another
            * connection (auth or revisions in the home-server) commits, which

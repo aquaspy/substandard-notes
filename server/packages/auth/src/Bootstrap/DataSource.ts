@@ -1,7 +1,5 @@
 import { DataSource, EntityTarget, LoggerOptions, ObjectLiteral, Repository } from 'typeorm'
-import { DriverFactory } from 'typeorm/driver/DriverFactory'
-import { DriverUtils } from 'typeorm/driver/DriverUtils'
-import { installSqlite3TypeOrmDriver, Sqlite3DataSourceOptions } from '@standardnotes/common'
+import { BetterSqlite3DataSourceOptions } from 'typeorm/driver/better-sqlite3/BetterSqlite3DataSourceOptions'
 import { MysqlDataSourceOptions } from 'typeorm/driver/mysql/MysqlDataSourceOptions'
 import { Permission } from '../Domain/Permission/Permission'
 import { Role } from '../Domain/Role/Role'
@@ -119,18 +117,18 @@ export class AppDataSource {
 
       this._dataSource = new DataSource(mySQLDataSourceOptions)
     } else {
-      installSqlite3TypeOrmDriver(DriverFactory.prototype as never, DriverUtils as never)
-
-      const sqliteDataSourceOptions: Sqlite3DataSourceOptions = {
+      const sqliteDataSourceOptions: BetterSqlite3DataSourceOptions = {
         ...commonDataSourceOptions,
-        type: 'sqlite',
+        type: 'better-sqlite3',
         database: this.configuration.env.get('DB_SQLITE_DATABASE_PATH'),
         enableWAL: true,
-        busyTimeout: 5000,
-        busyErrorRetry: 2000,
+        timeout: 5000,
+        prepareDatabase: (database) => {
+          database.pragma('synchronous = FULL')
+        },
       }
 
-      this._dataSource = new DataSource(sqliteDataSourceOptions as never)
+      this._dataSource = new DataSource(sqliteDataSourceOptions)
     }
 
     return this._dataSource

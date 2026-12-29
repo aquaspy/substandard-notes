@@ -19,7 +19,7 @@ Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standa
 
 ## Stack
 
-Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.89.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
+Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.89.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database (TypeORM 1.1.4 and `better-sqlite3` 13.2.0) and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
 
 ### iOS status
 
@@ -291,6 +291,7 @@ There is no supported or released native iOS client yet. Use the web app as a PW
 - Electron idle RSS across processes: about **861 MB**.
 - Linux release artifacts: AppImage about **123 MB**, deb about **99 MB**, rpm about **88 MB**.
 - Android release APK with R8: about **56 MB**; debug APK about **133 MB**.
+- Home-server sync (`scripts/perf/sync-benchmark.mjs`, 8 clients × 25 writes + 10 reads, Node 24.24.0): **234.91 writes req/s** (p50 33.04 ms) and **333.98 reads req/s** (p50 17.95 ms), **200/200 items stored** with zero mismatches, `PRAGMA integrity_check=ok` and `PRAGMA synchronous=2 (FULL)`, keeping the HTTP mutation lock, WAL mode and `BEGIN IMMEDIATE` transactions.
 
 The web server serves compressed assets, per-representation ETags, `304` responses and `no-cache` on fixed asset names. The harness in `scripts/perf/` records the baseline and the checks. Start with `scripts/perf/README.md`.
 
