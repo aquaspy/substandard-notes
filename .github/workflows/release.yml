@@ -38,7 +38,7 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
-        run: node .yarn/releases/yarn-4.19.0.cjs install
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/desktop @standardnotes/inner-desktop @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client
         working-directory: app
@@ -79,7 +79,7 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
-        run: node .yarn/releases/yarn-4.19.0.cjs install
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/desktop @standardnotes/inner-desktop @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client
         working-directory: app
@@ -121,7 +121,7 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
-        run: node .yarn/releases/yarn-4.19.0.cjs install
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/desktop @standardnotes/inner-desktop @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client
         working-directory: app
