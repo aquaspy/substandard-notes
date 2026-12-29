@@ -540,6 +540,49 @@ describe('SqliteRequestSerializer', () => {
     expect(secondResult.status).toBe(200)
     expect(order).toEqual(['first-start', 'first-finish', 'second-start'])
   })
+
+  it('releases the gate when a client abort is followed by a handler error', async () => {
+    const boomStarted = deferred()
+    const releaseBoom = deferred()
+    const order: string[] = []
+
+    const { app, serializer } = createAppWithErrorHandling()
+    app.get('/boom', async (_request, response, next) => {
+      order.push('boom-start')
+      response.writeHead(200, { 'Content-Type': 'text/plain' })
+      response.write('partial')
+      boomStarted.resolve()
+      await releaseBoom.promise
+      order.push('boom-error')
+      next(new Error('boom after abort'))
+    })
+    app.get('/ok', (_request, response) => {
+      order.push('ok')
+      response.json({ ok: true })
+    })
+    mountErrorHandling(app, serializer)
+    await startServer(app)
+
+    const boomRequest = startRequest(baseUrl, '/boom', 'GET')
+    const boomOutcome = boomRequest.promise.catch(() => undefined)
+    await withTimeout(boomStarted.promise)
+
+    const okRequest = startRequest(baseUrl, '/ok', 'GET')
+    await tick(150)
+    expect(order).toEqual(['boom-start'])
+
+    boomRequest.abort()
+    await tick(200)
+    // The abort alone must not open the gate while the handler is running.
+    expect(order).toEqual(['boom-start'])
+
+    releaseBoom.resolve()
+    const okResult = await withTimeout(okRequest.promise)
+    await boomOutcome
+
+    expect(okResult.status).toBe(200)
+    expect(order).toEqual(['boom-start', 'boom-error', 'ok'])
+  })
 })
 
 describe('createHomeServerErrorHandler', () => {
