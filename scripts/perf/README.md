@@ -174,7 +174,8 @@ rebuild.
 `scripts/perf/sync-benchmark.mjs` starts a disposable home-server with a fresh SQLite database,
 registers a synthetic account over HTTP, and drives concurrent clients through `POST /v1/items`.
 It reports write/read throughput, p50/p95/p99 latency, and verifies every uploaded ciphertext in
-SQLite with `PRAGMA integrity_check` and `PRAGMA synchronous` (FULL = 2).
+SQLite with `PRAGMA integrity_check` and WAL mode. The server DataSources set
+`PRAGMA synchronous=FULL` on every connection.
 
 ```bash
 node scripts/perf/sync-benchmark.mjs --label baseline

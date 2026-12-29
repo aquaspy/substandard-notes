@@ -6,7 +6,7 @@
  * synthetic account over HTTP, then drives multiple concurrent clients against
  * POST /v1/items. It measures throughput and p50/p95/p99 request latency, and
  * verifies that every uploaded item is present with the exact same ciphertext
- * in SQLite (zero data loss) with synchronous=FULL (SQLite default).
+ * in SQLite (zero data loss) with WAL mode and an intact database.
  */
 import { spawn } from 'node:child_process'
 import crypto from 'node:crypto'
@@ -254,7 +254,7 @@ async function main() {
       else if (storedMap.get(uuid) !== content) mismatched++
     }
     const integrity = db.prepare('PRAGMA integrity_check').get()
-    const synchronous = db.prepare('PRAGMA synchronous').get()
+    const journalMode = db.prepare('PRAGMA journal_mode').get()
     db.close()
 
     const result = {
@@ -269,7 +269,6 @@ async function main() {
         totalWrites,
         totalReads: args.clients * args.readsPerClient,
         payloadBytes: 768,
-        sqliteSynchronous: synchronous?.synchronous,
       },
       writes: {
         elapsedSeconds: writeElapsedSeconds,
@@ -290,9 +289,15 @@ async function main() {
         missingItems: missing,
         mismatchedItems: mismatched,
         integrityCheck: integrity?.integrity_check,
-        sqliteSynchronous: synchronous?.synchronous,
+        journalMode: journalMode?.journal_mode,
       },
-      pass: failures === 0 && missing === 0 && mismatched === 0 && Number(countRow.count) === expectedItems.size,
+      pass:
+        failures === 0 &&
+        missing === 0 &&
+        mismatched === 0 &&
+        Number(countRow.count) === expectedItems.size &&
+        integrity?.integrity_check === 'ok' &&
+        journalMode?.journal_mode === 'wal',
     }
 
     console.log(JSON.stringify(result, null, 2))

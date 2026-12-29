@@ -2,10 +2,15 @@ import fs from 'fs'
 import path from 'path'
 import { assertSafeStorageBackend, SafeStoragePlatform } from './SafeStorageBackend'
 
+export interface DecryptedString {
+  result: string
+  shouldReEncrypt: boolean
+}
+
 export interface SafeStorageAdapter {
   isEncryptionAvailable(): Promise<boolean>
   encryptString(plainText: string): Promise<Buffer>
-  decryptString(encrypted: Buffer): Promise<string>
+  decryptString(encrypted: Buffer): Promise<DecryptedString>
   getSelectedStorageBackend(): string
 }
 
@@ -22,7 +27,9 @@ export class KeychainStore {
   ) {}
 
   async checkAvailable(): Promise<void> {
-    assertSafeStorageBackend(this.platform, this.safeStorage.getSelectedStorageBackend())
+    if (this.platform === 'linux') {
+      assertSafeStorageBackend(this.platform, this.safeStorage.getSelectedStorageBackend())
+    }
 
     if (!(await this.safeStorage.isEncryptionAvailable())) {
       throw new Error(
@@ -40,7 +47,11 @@ export class KeychainStore {
     }
 
     const decrypted = await this.decrypt(encryptedValue)
-    return JSON.parse(decrypted)
+    const value = JSON.parse(decrypted.result)
+    if (decrypted.shouldReEncrypt) {
+      await this.set(value)
+    }
+    return value
   }
 
   async set(value: unknown): Promise<void> {
@@ -50,17 +61,21 @@ export class KeychainStore {
     const encrypted = await this.safeStorage.encryptString(plainText)
     const serialized = JSON.stringify({ version: 1, encrypted: encrypted.toString('base64') } satisfies KeychainFile)
     const directory = path.dirname(this.filePath)
-    const temporaryPath = path.join(directory, `.${path.basename(this.filePath)}.${process.pid}.${Date.now()}.tmp`)
+    const temporaryPath = path.join(
+      directory,
+      `.${path.basename(this.filePath)}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`,
+    )
 
     fs.mkdirSync(directory, { recursive: true })
 
     try {
       this.writeFileAtomically(temporaryPath, serialized)
       const verified = await this.decrypt(this.readEncryptedValueFromPath(temporaryPath))
-      if (verified !== plainText) {
+      if (verified.result !== plainText) {
         throw new Error('Safe storage verification failed after writing keychain data.')
       }
       fs.renameSync(temporaryPath, this.filePath)
+      this.fsyncDirectory(directory)
     } catch (error) {
       try {
         fs.rmSync(temporaryPath, { force: true })
@@ -81,7 +96,7 @@ export class KeychainStore {
   }
 
   private writeFileAtomically(temporaryPath: string, contents: string): void {
-    const fd = fs.openSync(temporaryPath, 'w', 0o600)
+    const fd = fs.openSync(temporaryPath, 'wx', 0o600)
     try {
       fs.writeFileSync(fd, contents, 'utf8')
       fs.fsyncSync(fd)
@@ -90,7 +105,20 @@ export class KeychainStore {
     }
   }
 
-  private async decrypt(encryptedValue: string): Promise<string> {
+  private fsyncDirectory(directory: string): void {
+    try {
+      const fd = fs.openSync(directory, 'r')
+      try {
+        fs.fsyncSync(fd)
+      } finally {
+        fs.closeSync(fd)
+      }
+    } catch {
+      /* Directory fsync is not supported on every platform. */
+    }
+  }
+
+  private async decrypt(encryptedValue: string): Promise<DecryptedString> {
     return this.safeStorage.decryptString(Buffer.from(encryptedValue, 'base64'))
   }
 

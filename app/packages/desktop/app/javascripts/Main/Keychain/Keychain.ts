@@ -3,7 +3,6 @@ import path from 'path'
 import { Store } from '../Store/Store'
 import { StoreKeys } from '../Store/StoreKeys'
 import { Paths } from '../Types/Paths'
-import { isLinux } from '../Types/Platforms'
 import { KeychainInterface } from './KeychainInterface'
 import { KeychainStore } from './KeychainStore'
 
@@ -13,17 +12,12 @@ function getKeychainStore(): KeychainStore {
   return new KeychainStore(path.join(Paths.userDataDir, keychainFileName), process.platform, {
     isEncryptionAvailable: () => safeStorage.isAsyncEncryptionAvailable(),
     encryptString: (plainText) => safeStorage.encryptStringAsync(plainText),
-    decryptString: async (encrypted) => (await safeStorage.decryptStringAsync(encrypted)).result,
+    decryptString: (encrypted) => safeStorage.decryptStringAsync(encrypted),
     getSelectedStorageBackend: () => safeStorage.getSelectedStorageBackend(),
   })
 }
 
 async function ensureKeychainAccess(store: Store): Promise<BrowserWindow | undefined> {
-  if (!isLinux()) {
-    /** Assume keychain is accessible */
-    return
-  }
-
   try {
     await getKeychainStore().checkAvailable()
   } catch (error) {
@@ -36,6 +30,7 @@ async function ensureKeychainAccess(store: Store): Promise<BrowserWindow | undef
   }
 
   store.set(StoreKeys.UseNativeKeychain, true)
+  return undefined
 }
 
 async function getKeychainValue(): Promise<unknown> {

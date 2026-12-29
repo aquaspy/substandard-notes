@@ -10,15 +10,12 @@ import {
 import { WebOrDesktopDevice } from '@web/Application/Device/WebOrDesktopDevice'
 import { CrossProcessBridge } from './CrossProcessBridge'
 
-const FallbackLocalStorageKey = 'keychain'
-
 export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceInterface {
   public environment: Environment.Desktop = Environment.Desktop
   public extensionsServerHost = ''
 
   constructor(
     private remoteBridge: CrossProcessBridge,
-    private useNativeKeychain: boolean,
     appVersion: string,
   ) {
     super(appVersion)
@@ -116,31 +113,16 @@ export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceIn
     return this.remoteBridge.getTextBackupsCount(location)
   }
 
-  async getKeychainValue() {
-    if (this.useNativeKeychain) {
-      return this.remoteBridge.getKeychainValue()
-    } else {
-      const value = window.localStorage.getItem(FallbackLocalStorageKey)
-      if (value) {
-        return JSON.parse(value)
-      }
-    }
+  async getKeychainValue(): Promise<RawKeychainValue> {
+    return (await this.remoteBridge.getKeychainValue()) as RawKeychainValue
   }
 
   async setKeychainValue(value: RawKeychainValue) {
-    if (this.useNativeKeychain) {
-      await this.remoteBridge.setKeychainValue(value)
-    } else {
-      window.localStorage.setItem(FallbackLocalStorageKey, JSON.stringify(value))
-    }
+    await this.remoteBridge.setKeychainValue(value)
   }
 
   async clearRawKeychainValue() {
-    if (this.useNativeKeychain) {
-      await this.remoteBridge.clearKeychainValue()
-    } else {
-      window.localStorage.removeItem(FallbackLocalStorageKey)
-    }
+    await this.remoteBridge.clearKeychainValue()
   }
 
   syncComponents(): void {}

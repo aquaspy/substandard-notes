@@ -19,7 +19,7 @@ Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standa
 
 ## Stack
 
-Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.89.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database (TypeORM 1.1.4 and `better-sqlite3` 13.2.0) and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
+Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3, Babel 8, Jest 30 and ESLint 9 flat config. Web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.89.1 on Babel 7. The home-server is TypeScript compiled to JavaScript on Node.js, with one SQLite database (TypeORM 1.1.4 and `better-sqlite3` 13.2.0) and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
 
 ### iOS status
 
@@ -48,8 +48,8 @@ A native iOS app would need an Apple Developer Program membership, which costs *
 - Light, dark and system themes.
 - Runtime configuration through `config.js`, with no rebuild needed for a server URL change.
 - Web client that supports a custom server on another origin.
-- Electron desktop with sandbox, context isolation, no Node integration, strict CSP, Wayland support and configurable spellcheck.
-- Android shell with Keychain, biometrics, screenshot blocking, MMKV storage and JSON backup import/export.
+- Electron desktop with sandbox, context isolation, no Node integration, strict CSP, Wayland support, configurable spellcheck and Electron safeStorage keychain encryption.
+- Android shell with Keychain, biometrics, screenshot blocking, MMKV 4 storage, AsyncStorage 3 note storage and JSON backup import/export.
 
 ## Non-goals
 
@@ -274,11 +274,13 @@ The web client is the reference implementation and the most tested target. It su
 
 The official desktop client is `app/packages/desktop`. It runs Electron 45.8.2 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and supports spellcheck for any languages enabled from the menu (none enabled by default). Releases build AppImage, deb and rpm on Linux, an NSIS installer on Windows, and unsigned dmg and zip builds on macOS.
 
+The desktop client encrypts session data with Electron safeStorage and stores the ciphertext in `keychain.safe.json` in its user data directory. macOS and Linux use an OS keyring key; Windows uses DPAPI. The file is written atomically with `0600` permissions. On Linux the client refuses the `basic_text` and `unknown` backends and never falls back to plaintext or localStorage. Existing keytar entries are not migrated, so users upgrading from the keytar build sign in once.
+
 The Tauri shell in `clients/tauri` is an unsupported prototype. See `clients/tauri/README.md`.
 
 ### Android
 
-The Android client is a thin React Native WebView around the same web client. The native layer provides Keychain, biometrics, `FLAG_SECURE` screenshot blocking, MMKV storage, JSON backup import/export and text sharing. It has no billing, store-review prompt or attachment/file-viewer flow. The app supports Android 9 (API 28) and newer and relies on the system WebView, so it needs Android System WebView (or Chrome) 111 or newer. A device stuck on an older WebView may not apply the Tailwind CSS 4 styles correctly. Check a device with `adb shell dumpsys package com.google.android.webview | grep versionName`. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug APK.
+The Android client is a thin React Native 0.89.1 WebView around the same web client. The native layer provides Keychain, biometrics, `FLAG_SECURE` screenshot blocking, MMKV 4 metadata storage, AsyncStorage 3 note storage, JSON backup import/export and text sharing. It has no billing, store-review prompt or attachment/file-viewer flow. The app supports Android 9 (API 28) and newer and relies on the system WebView, so it needs Android System WebView (or Chrome) 111 or newer. A device stuck on an older WebView may not apply the Tailwind CSS 4 styles correctly. Check a device with `adb shell dumpsys package com.google.android.webview | grep versionName`. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug APK.
 
 ### iOS
 
@@ -287,11 +289,11 @@ There is no supported or released native iOS client yet. Use the web app as a PW
 ## Performance
 
 - Desktop `app/dist` after removing source maps: about **8.3 MB**.
-- Electron cold start to `did-finish-load` (`SUBSTANDARD_NOTES_MEASURE=1`): **240–246 ms** on the test host.
+- Electron cold start to `did-finish-load` (`SUBSTANDARD_NOTES_MEASURE=1`): **240 to 246 ms** on the test host.
 - Electron idle RSS across processes: about **861 MB**.
 - Linux release artifacts: AppImage about **123 MB**, deb about **99 MB**, rpm about **88 MB**.
 - Android release APK with R8: about **56 MB**; debug APK about **133 MB**.
-- Home-server sync (`scripts/perf/sync-benchmark.mjs`, 8 clients × 25 writes + 10 reads, Node 24.24.0): **234.91 writes req/s** (p50 33.04 ms) and **333.98 reads req/s** (p50 17.95 ms), **200/200 items stored** with zero mismatches, `PRAGMA integrity_check=ok` and `PRAGMA synchronous=2 (FULL)`, keeping the HTTP mutation lock, WAL mode and `BEGIN IMMEDIATE` transactions.
+- Home-server sync (`scripts/perf/sync-benchmark.mjs`, 8 clients with 25 writes and 10 reads each on Node 24.24.0): **234.91 write requests per second** (p50 33.04 ms) and **333.98 read requests per second** (p50 17.95 ms). All 200 items were stored with zero mismatches and `PRAGMA integrity_check` returned `ok`. The server keeps the HTTP mutation lock, WAL mode, `BEGIN IMMEDIATE` transactions and `PRAGMA synchronous=FULL`.
 
 The web server serves compressed assets, per-representation ETags, `304` responses and `no-cache` on fixed asset names. The harness in `scripts/perf/` records the baseline and the checks. Start with `scripts/perf/README.md`.
 
@@ -367,10 +369,10 @@ For a manual server without Docker, see `server/README.md`.
 - Encryption happens in the client. The server cannot read notes and cannot reset a lost password.
 - Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` on a public instance.
 - Plain HTTP is for localhost only. Use HTTPS for remote access so Web Crypto and cookies work.
-- The home-server uses one SQLite database and an in-memory cache. Run one instance per data volume.
-- Android keeps Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backups. It does not upload attachments.
+- The home-server uses one SQLite database through `better-sqlite3` and an in-memory cache. Run one instance per data volume.
+- Android uses Keychain, biometrics, `FLAG_SECURE`, MMKV 4, AsyncStorage 3 and JSON backups. It does not upload attachments.
 - Android uses the system WebView and needs version 111 or newer (Android System WebView or Chrome). `minSdk` stays at 28 (Android 9), so an Android 9 device whose WebView was never updated may not render the client correctly.
-- The desktop client stores session data encrypted with Electron safeStorage in the OS keychain (Keychain on macOS, DPAPI on Windows, gnome_libsecret or KWallet on Linux) and does not expose Node or the remote module to the renderer. On Linux it refuses basic_text/unknown backends and never falls back to plaintext storage.
+- The desktop client encrypts session data with Electron safeStorage and stores the ciphertext in `keychain.safe.json` with `0600` permissions. macOS and Linux use an OS keyring key; Windows uses DPAPI. On Linux it refuses `basic_text` and `unknown` backends and never falls back to plaintext or localStorage. The renderer has no Node or remote module access. Users upgrading from the keytar build must sign in once because old keytar entries are not migrated.
 - Transactional email, email backups, billing, analytics and attachment storage are not part of the default path.
 - The Tauri shell is an unsupported prototype. Use the Electron client for releases.
 - iOS is PWA-only for now. There is no App Store build, signing identity or TestFlight pipeline.

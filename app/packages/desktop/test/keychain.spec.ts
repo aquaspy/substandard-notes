@@ -9,6 +9,9 @@ import {
 } from '../app/javascripts/Main/Keychain/SafeStorageBackend'
 
 class FakeSafeStorage implements SafeStorageAdapter {
+  public encryptCalls = 0
+  public shouldReEncrypt = false
+
   constructor(
     public backend = 'gnome_libsecret',
     public available = true,
@@ -19,15 +22,16 @@ class FakeSafeStorage implements SafeStorageAdapter {
   }
 
   async encryptString(plainText: string): Promise<Buffer> {
+    this.encryptCalls++
     return Buffer.from(`encrypted:${plainText}`, 'utf8')
   }
 
-  async decryptString(encrypted: Buffer): Promise<string> {
+  async decryptString(encrypted: Buffer) {
     const value = encrypted.toString('utf8')
     if (!value.startsWith('encrypted:')) {
       throw new Error('bad ciphertext')
     }
-    return value.slice('encrypted:'.length)
+    return { result: value.slice('encrypted:'.length), shouldReEncrypt: this.shouldReEncrypt }
   }
 
   getSelectedStorageBackend(): string {
@@ -92,6 +96,22 @@ test('round-trips a keychain value atomically with owner-only permissions', asyn
   t.is(await store.get(), undefined)
 })
 
+test('re-encrypts the keychain file when safeStorage asks for it', async (t) => {
+  const root = tempDir()
+  const filePath = path.join(root, 'keychain.safe.json')
+  const safeStorage = new FakeSafeStorage('gnome_libsecret')
+  const store = new KeychainStore(filePath, 'linux', safeStorage)
+  const value = { identifier: { version: '004', masterKey: 'secret' } }
+
+  await store.set(value)
+  const encryptCallsAfterSet = safeStorage.encryptCalls
+  safeStorage.shouldReEncrypt = true
+
+  t.deepEqual(await store.get(), value)
+  t.is(safeStorage.encryptCalls, encryptCallsAfterSet + 1)
+  t.is(fs.statSync(filePath).mode & 0o777, 0o600)
+})
+
 test('rejects malformed or corrupted keychain files instead of returning garbage', async (t) => {
   const root = tempDir()
   const filePath = path.join(root, 'keychain.safe.json')
@@ -108,4 +128,15 @@ test('non-Linux platforms do not require a Linux keyring backend', (t) => {
   t.notThrows(() => assertSafeStorageBackend('darwin', 'unknown'))
   t.notThrows(() => assertSafeStorageBackend('win32', 'basic_text'))
   t.throws(() => assertSafeStorageBackend('linux', 'basic_text'))
+})
+
+test('non-Linux stores do not query the Linux-only backend selector', async (t) => {
+  const root = tempDir()
+  const safeStorage = new FakeSafeStorage()
+  safeStorage.getSelectedStorageBackend = () => {
+    throw new Error('Linux backend selector should not be called on darwin')
+  }
+  const store = new KeychainStore(path.join(root, 'keychain.safe.json'), 'darwin', safeStorage)
+
+  await t.notThrowsAsync(() => store.checkAvailable())
 })

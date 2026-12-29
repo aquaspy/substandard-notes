@@ -54,31 +54,24 @@ window.onload = () => {
   void loadAndStartApplication()
 }
 
-/** @returns whether the keychain structure is up to date or not */
-async function migrateKeychain(remoteBridge: CrossProcessBridge): Promise<boolean> {
-  if (!remoteBridge.useNativeKeychain) {
-    /** User chose not to use keychain, do not migrate. */
-    return false
-  }
-
+async function migrateKeychain(remoteBridge: CrossProcessBridge): Promise<void> {
   const key = 'keychain'
   const localStorageValue = window.localStorage.getItem(key)
 
-  if (localStorageValue) {
-    /** Migrate to native keychain */
-    console.warn('Migrating keychain from localStorage to native keychain.')
-    window.localStorage.removeItem(key)
-    await remoteBridge.setKeychainValue(JSON.parse(localStorageValue))
+  if (!localStorageValue) {
+    return
   }
 
-  return true
+  console.warn('Migrating keychain from localStorage to safeStorage.')
+  await remoteBridge.setKeychainValue(JSON.parse(localStorageValue))
+  window.localStorage.removeItem(key)
 }
 
 async function createDesktopDevice(remoteBridge: CrossProcessBridge): Promise<DesktopDevice> {
-  const useNativeKeychain = await migrateKeychain(remoteBridge)
+  await migrateKeychain(remoteBridge)
   const appVersion = remoteBridge.appVersion
 
-  return new DesktopDevice(remoteBridge, useNativeKeychain, appVersion)
+  return new DesktopDevice(remoteBridge, appVersion)
 }
 
 async function configureWindow(remoteBridge: CrossProcessBridge) {
