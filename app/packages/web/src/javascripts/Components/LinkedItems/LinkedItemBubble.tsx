@@ -109,13 +109,15 @@ const LinkedItemBubble = ({
   if (wrappable) {
     return (
       <a
-        ref={(el) => { ref.current = el }}
+        ref={(el) => {
+          ref.current = el
+        }}
         tabIndex={0}
         className={classNames(
           'group inline-flex min-h-6 cursor-pointer items-center rounded align-middle',
-          'bg-passive-4-opacity-variant outline-1 outline-info hover:bg-contrast focus:bg-contrast focus:outline',
-          'text-left text-sm text-text hover:no-underline focus:no-underline lg:text-xs',
-          'py-1 pl-1 pr-2',
+          'bg-passive-4-opacity-variant outline-info hover:bg-contrast focus:bg-contrast outline-1 focus:outline',
+          'text-text text-left text-sm hover:no-underline focus:no-underline lg:text-xs',
+          'py-1 pr-2 pl-1',
           className,
         )}
         onFocus={handleFocus}
@@ -135,7 +137,9 @@ const LinkedItemBubble = ({
         </span>
         {showUnlinkButton && !readonly && (
           <button
-            ref={(el) => { unlinkButtonRef.current = el }}
+            ref={(el) => {
+              unlinkButtonRef.current = el
+            }}
             role="button"
             className="-mr-1 ml-2 inline-flex cursor-pointer border-0 bg-transparent p-0"
             onClick={onUnlinkClick}
@@ -149,9 +153,11 @@ const LinkedItemBubble = ({
 
   return (
     <button
-      ref={(el) => { ref.current = el }}
+      ref={(el) => {
+        ref.current = el
+      }}
       className={classNames(
-        'group h-6 cursor-pointer items-center rounded bg-passive-4-opacity-variant py-2 pl-1 pr-2 align-middle text-sm',
+        'group bg-passive-4-opacity-variant h-6 cursor-pointer items-center rounded py-2 pr-2 pl-1 align-middle text-sm',
         'text-text hover:bg-contrast focus:bg-contrast lg:text-xs',
         inlineFlex ? 'inline-flex' : 'flex',
         className,
@@ -175,7 +181,9 @@ const LinkedItemBubble = ({
       </span>
       {showUnlinkButton && !readonly && (
         <a
-          ref={(el) => { unlinkButtonRef.current = el }}
+          ref={(el) => {
+            unlinkButtonRef.current = el
+          }}
           role="button"
           className="-mr-1 ml-2 flex cursor-pointer border-0 bg-transparent p-0"
           onClick={onUnlinkClick}

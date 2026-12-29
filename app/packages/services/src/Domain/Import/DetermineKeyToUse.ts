@@ -1,7 +1,8 @@
 import { Result, SyncUseCaseInterface } from '@standardnotes/domain-core'
 import { ProtocolVersion } from '@standardnotes/common'
-import { compareVersions, leftVersionGreaterThanOrEqualToRight } from '@standardnotes/models'
 import {
+  compareVersions,
+  leftVersionGreaterThanOrEqualToRight,
   ContentTypeUsesKeySystemRootKeyEncryption,
   ContentTypeUsesRootKeyEncryption,
   EncryptedPayloadInterface,
