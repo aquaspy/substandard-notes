@@ -67,8 +67,9 @@ const ItemLinkAutocompleteInput = forwardRef(
 
     const onFormSubmit: FormEventHandler = async (event) => {
       event.preventDefault()
-      if (searchQuery !== '') {
-        await createAndAddNewTag(searchQuery)
+      const trimmedQuery = searchQuery.trim()
+      if (trimmedQuery !== '') {
+        await createAndAddNewTag(trimmedQuery)
         combobox.setValue('')
       }
     }
