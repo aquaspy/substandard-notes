@@ -10,7 +10,7 @@ module.exports = {
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',
-      { tsconfig: './lib/tsconfig.json', isolatedModules: true, babelConfig: 'babel.config.js' },
+      { tsconfig: './lib/tsconfig.json', isolatedModules: true },
     ],
   },
   clearMocks: true,
