@@ -65,7 +65,7 @@ def appVersionName = project.hasProperty('versionName') ? project.property('vers
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
-    compileSdkVersion rootProject.ext.compileSdkVersion
+    compileSdk rootProject.ext.compileSdkVersion
     flavorDimensions "default"
 
     namespace "com.standardnotes"
