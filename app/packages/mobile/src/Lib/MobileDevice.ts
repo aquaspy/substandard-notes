@@ -25,7 +25,6 @@ import {
   Appearance,
   AppState,
   AppStateStatus,
-  ColorSchemeName,
   Linking,
   NativeModules,
   PermissionsAndroid,
@@ -423,9 +422,6 @@ export class MobileDevice implements MobileDeviceInterface {
   }
 
   reloadStatusBarStyle(animated = true) {
-    if (this.statusBarBgColor && Platform.OS === 'android') {
-      StatusBar.setBackgroundColor(this.statusBarBgColor, animated)
-    }
     StatusBar.setBarStyle(this.isDarkMode ? 'light-content' : 'dark-content', animated)
   }
 
@@ -561,10 +557,14 @@ export class MobileDevice implements MobileDeviceInterface {
   }
 
   async getAppState(): Promise<AppStateStatus> {
-    return AppState.currentState
+    const state = AppState.currentState
+    if (state === 'active' || state === 'background' || state === 'inactive' || state === 'extension' || state === 'unknown') {
+      return state
+    }
+    return 'unknown'
   }
 
-  async getColorScheme(): Promise<ColorSchemeName> {
+  async getColorScheme(): Promise<'light' | 'dark' | null | undefined> {
     return Appearance.getColorScheme()
   }
 

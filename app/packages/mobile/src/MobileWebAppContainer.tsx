@@ -166,9 +166,12 @@ const MobileWebAppContents = ({ destroyAndReload }: { destroyAndReload: () => vo
       return
     }
 
-    const dimensionsListener = Dimensions.addEventListener('change', ({ window }) => {
-      applyDynamicTypeFontScale(window.fontScale)
-    })
+    const dimensionsListener = Dimensions.addEventListener(
+      'change',
+      ({ window }: { window: { fontScale: number } }) => {
+        applyDynamicTypeFontScale(window.fontScale)
+      },
+    )
 
     const appStateListener = AppState.addEventListener('change', (state) => {
       if (state === 'active') {

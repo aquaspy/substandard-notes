@@ -1,6 +1,5 @@
 package com.standardnotes
 
-
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Application
@@ -11,40 +10,23 @@ import android.webkit.WebView
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
-import com.facebook.react.ReactNativeHost
-import com.facebook.react.ReactPackage
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
+import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
-import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.modules.network.OkHttpClientProvider
-import com.facebook.react.soloader.OpenSourceMergedSoMapping
-import com.facebook.soloader.SoLoader
 import com.kristiansorens.flagsecure.FlagSecure
-import java.io.IOException
 import java.lang.reflect.Field
 
 class MainApplication : Application(), ReactApplication {
-
-    override val reactNativeHost: ReactNativeHost = object : DefaultReactNativeHost(this) {
-        override fun getPackages(): List<ReactPackage> =
-            PackageList(this).packages.apply {
-                // Packages that cannot be autolinked yet can be added manually here, for example:
-                // add(MyReactNativePackage())
+    override val reactHost: ReactHost by lazy {
+        getDefaultReactHost(
+            context = applicationContext,
+            packageList = PackageList(this).packages.apply {
                 add(Fido2ApiPackage())
                 add(CustomWebViewPackage())
                 add(ReceiveSharingIntentPackage())
-            }
-
-        override fun getJSMainModuleName(): String = "index"
-
-        override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
-
-        override val isNewArchEnabled: Boolean = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
-        override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
+            },
+        )
     }
-
-    override val reactHost: ReactHost
-        get() = getDefaultReactHost(applicationContext, reactNativeHost)
 
     @SuppressLint("NewApi")
     override fun onCreate() {
@@ -52,21 +34,12 @@ class MainApplication : Application(), ReactApplication {
 
         // Enable Remote debugging for WebViews
         val packageName = applicationContext.packageName
-        if (packageName == "com.standardnotes.dev") {
+        if (packageName == "com.standardnotes.dev" || packageName == "com.substandardnotes.dev") {
             WebView.setWebContentsDebuggingEnabled(true)
         }
 
         rebuildOkHttp()
-
-        try {
-            SoLoader.init(this, OpenSourceMergedSoMapping)
-        } catch (e: IOException) {
-            throw RuntimeException(e)
-        }
-
-        if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
-            load()
-        }
+        loadReactNative(this)
 
         try {
             // Increase CursorWindow size to avoid "Row too big" issue
