@@ -27,8 +27,7 @@
   "dependencies": {
     "@standardnotes/sncrypto-common": "workspace:*",
     "buffer": "^6.0.3",
-    "libsodium-wrappers": "0.7.10",
-    "reflect-metadata": "^0.1.13"
+    "libsodium-wrappers": "0.7.10"
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",

@@ -24,6 +24,7 @@
     "@standardnotes/styles": "workspace:^",
     "@standardnotes/toast": "workspace:^",
     "@standardnotes/utils": "workspace:^",
+    "@zip.js/zip.js": "2.7.20",
     "crypto-js": "^4.2.0",
     "mobx": "^6.8.0",
     "mobx-react-lite": "^3.4.2",

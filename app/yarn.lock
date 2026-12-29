@@ -7094,18 +7094,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native/virtualized-lists@npm:^0.72.4":
-  version: 0.72.8
-  resolution: "@react-native/virtualized-lists@npm:0.72.8"
-  dependencies:
-    invariant: "npm:^2.2.4"
-    nullthrows: "npm:^1.1.1"
-  peerDependencies:
-    react-native: "*"
-  checksum: 10/9de9a35a086d2438af7d01a301c6c7ad2790fd6365194255b7bc5b3bad6e07ea2d377cd3f8252440c633f229cc9b87b2a4dec7c26f4faa27727767494491772b
-  languageName: node
-  linkType: hard
-
 "@react-pdf/fns@npm:3.1.3":
   version: 3.1.3
   resolution: "@react-pdf/fns@npm:3.1.3"
@@ -7386,7 +7374,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
@@ -7550,7 +7537,6 @@ __metadata:
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
     prettier: "npm:^3.10.3"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
@@ -7568,7 +7554,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
@@ -7588,7 +7573,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ts-node: "npm:^10.9.1"
     typescript: "npm:5.8.3"
@@ -7610,7 +7594,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     typescript: "npm:5.8.3"
   languageName: unknown
@@ -7707,7 +7690,6 @@ __metadata:
     "@standardnotes/web": "workspace:*"
     "@tsconfig/react-native": "npm:^3.0.2"
     "@types/react": "npm:^19.1.2"
-    "@types/react-native": "npm:^0.72.3"
     "@typescript-eslint/eslint-plugin": "npm:^8.32.1"
     "@typescript-eslint/parser": "npm:^8.32.1"
     babel-jest: "npm:^29.3.1"
@@ -7752,7 +7734,6 @@ __metadata:
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
     lodash: "npm:^4.18.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
@@ -7784,7 +7765,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
@@ -7822,7 +7802,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     jest: "npm:^29.3.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
@@ -7847,7 +7826,6 @@ __metadata:
     "@typescript-eslint/parser": "npm:^8.32.1"
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
-    reflect-metadata: "npm:^0.1.13"
     typescript: "npm:5.8.3"
   languageName: unknown
   linkType: soft
@@ -7871,7 +7849,6 @@ __metadata:
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
     libsodium-wrappers: "npm:0.7.10"
-    reflect-metadata: "npm:^0.1.13"
     regenerator-runtime: "npm:^0.13.10"
     serve-static: "npm:^1.15.0"
     ts-loader: "npm:^9.4.1"
@@ -7925,7 +7902,6 @@ __metadata:
     libsodium-wrappers: "npm:0.7.10"
     nock: "npm:^13.2.9"
     otplib: "npm:^12.0.1"
-    reflect-metadata: "npm:^0.1.13"
     script-loader: "npm:^0.7.2"
     semver: "npm:^7.8.6"
     serve-static: "npm:^1.15.0"
@@ -8008,6 +7984,7 @@ __metadata:
     "@types/jest": "npm:^29.2.3"
     "@typescript-eslint/eslint-plugin": "npm:^8.32.1"
     "@typescript-eslint/parser": "npm:^8.32.1"
+    "@zip.js/zip.js": "npm:2.7.20"
     crypto-js: "npm:^4.2.0"
     eslint: "npm:^9.37.0"
     eslint-plugin-prettier: "npm:^5.0.0"
@@ -8036,7 +8013,6 @@ __metadata:
     jest: "npm:^29.3.1"
     jsdom: "npm:^20.0.2"
     lodash: "npm:^4.18.1"
-    reflect-metadata: "npm:^0.1.13"
     ts-jest: "npm:^29.0.3"
     typescript: "npm:5.8.3"
   languageName: unknown
@@ -8076,7 +8052,7 @@ __metadata:
     "@types/react": "npm:^18.3.33"
     "@types/react-dom": "npm:^18.3.7"
     "@types/wicg-file-system-access": "npm:^2023.10.4"
-    "@zip.js/zip.js": "npm:^2.6.60"
+    "@zip.js/zip.js": "npm:2.7.20"
     autoprefixer: "npm:^10.4.13"
     babel-loader: "npm:^9.1.2"
     circular-dependency-plugin: "npm:^5.2.2"
@@ -8096,7 +8072,6 @@ __metadata:
     jest-environment-jsdom: "npm:^29.3.1"
     lint-staged: "npm:>=13"
     mini-css-extract-plugin: "npm:^2.7.2"
-    minimatch: "npm:^5.1.1"
     mobx: "npm:^6.8.0"
     mobx-react-lite: "npm:^3.4.2"
     npm-check-updates: "npm:*"
@@ -8117,7 +8092,6 @@ __metadata:
     ttag: "npm:^1.8.12"
     typescript: "npm:5.8.3"
     unicode-script: "npm:^1.2.0"
-    webextension-polyfill: "npm:^0.10.0"
     webpack: "npm:^5.114.4"
     webpack-dev-server: "npm:^5.2.7"
     webpack-merge: "npm:*"
@@ -8944,27 +8918,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-native@npm:^0.72.3":
-  version: 0.72.3
-  resolution: "@types/react-native@npm:0.72.3"
-  dependencies:
-    "@react-native/virtualized-lists": "npm:^0.72.4"
-    "@types/react": "npm:*"
-  checksum: 10/d6d23ba4abea75b2815a1b9c014a4ad65d8bd04b539f316ece88af351358fe7875cc5880ff36d11717dab7e63230ea82a2c70223a960d07aed1985474c47b983
-  languageName: node
-  linkType: hard
-
-"@types/react@npm:*":
-  version: 18.2.39
-  resolution: "@types/react@npm:18.2.39"
-  dependencies:
-    "@types/prop-types": "npm:*"
-    "@types/scheduler": "npm:*"
-    csstype: "npm:^3.0.2"
-  checksum: 10/870f7774c676ae0f3ab6339a62b3315f5a296e89412358b15a5249a61e781a8807a2253ef7ad2ec98e7a5bea1e8c3ddd95b02226d6b8ac4a085da59b4a496564
-  languageName: node
-  linkType: hard
-
 "@types/react@npm:^18.3.33":
   version: 18.3.33
   resolution: "@types/react@npm:18.3.33"
@@ -8997,13 +8950,6 @@ __metadata:
   version: 0.12.2
   resolution: "@types/retry@npm:0.12.2"
   checksum: 10/e5675035717b39ce4f42f339657cae9637cf0c0051cf54314a6a2c44d38d91f6544be9ddc0280587789b6afd056be5d99dbe3e9f4df68c286c36321579b1bf4a
-  languageName: node
-  linkType: hard
-
-"@types/scheduler@npm:*":
-  version: 0.16.8
-  resolution: "@types/scheduler@npm:0.16.8"
-  checksum: 10/6c091b096daa490093bf30dd7947cd28e5b2cd612ec93448432b33f724b162587fed9309a0acc104d97b69b1d49a0f3fc755a62282054d62975d53d7fd13472d
   languageName: node
   linkType: hard
 
@@ -9530,7 +9476,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@zip.js/zip.js@npm:^2.6.60":
+"@zip.js/zip.js@npm:2.7.20":
   version: 2.7.20
   resolution: "@zip.js/zip.js@npm:2.7.20"
   checksum: 10/6919648eaf6cee1274675aef6af9a6d38d1ad83f30614c9668cd2fbda05e527790eb7648d5356489d2f127eb0e2de32a5acacc6a9b512ab7e0e8f8ced1d0e54a
@@ -19880,7 +19826,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^5.0.1, minimatch@npm:^5.1.1":
+"minimatch@npm:^5.0.1":
   version: 5.1.6
   resolution: "minimatch@npm:5.1.6"
   dependencies:
@@ -26531,13 +26477,6 @@ __metadata:
     asn1js: "npm:^3.0.10"
     tslib: "npm:^2.8.1"
   checksum: 10/bb9a21bbd7dc1c2fa7ea0bd049e424af333e795c1e57d6c97517a98643517748569ee623a91776c2a3dc4c572f2c49b0c94582889ad8e50ed292b36c3cea48a2
-  languageName: node
-  linkType: hard
-
-"webextension-polyfill@npm:^0.10.0":
-  version: 0.10.0
-  resolution: "webextension-polyfill@npm:0.10.0"
-  checksum: 10/51ff30ebed4b1aa802b7f0347f05021b2fe492078bb1a597223d43995fcee96e2da8f914a2f6e36f988c1877ed5ab36ca7077f2f3ab828955151a59e4c01bf7e
   languageName: node
   linkType: hard
 

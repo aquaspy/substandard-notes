@@ -33,7 +33,6 @@
     "@standardnotes/models": "workspace:*",
     "@standardnotes/responses": "workspace:*",
     "@standardnotes/sncrypto-common": "workspace:*",
-    "@standardnotes/utils": "workspace:*",
-    "reflect-metadata": "^0.1.13"
+    "@standardnotes/utils": "workspace:*"
   }
 }

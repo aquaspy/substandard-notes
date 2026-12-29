@@ -64,7 +64,6 @@
     "babel-jest": "^29.3.1",
     "babel-loader": "^9.1.0",
     "circular-dependency-plugin": "^5.2.2",
-    "crypto-js": "^4.2.0",
     "docdash": "^2.0.0",
     "dom-storage": "^2.1.0",
     "eslint": "^9.37.0",
@@ -76,9 +75,7 @@
     "libsodium-wrappers": "0.7.10",
     "nock": "^13.2.9",
     "otplib": "^12.0.1",
-    "reflect-metadata": "^0.1.13",
     "script-loader": "^0.7.2",
-    "semver": "^7.8.6",
     "ts-jest": "^29.0.3",
     "ts-loader": "^9.4.1",
     "ts-node": "^10.9.1",
@@ -91,6 +88,8 @@
   },
   "dependencies": {
     "connect": "^3.7.0",
+    "crypto-js": "^4.2.0",
+    "semver": "^7.8.6",
     "serve-static": "^1.15.0",
     "ttag": "^1.8.12"
   }
