@@ -106,7 +106,7 @@ export class SNWebCrypto implements PureCryptoInterface {
     const alg = { name: WebCryptoAlgs.AesCbc, iv: ivData }
     const importedKeyData = await this.webCryptoImportKey(keyData, alg.name, [WebCryptoActions.Encrypt])
     const textData = Utils.stringToArrayBuffer(plaintext)
-    const result = await crypto.subtle.encrypt(alg, importedKeyData, textData)
+    const result = await crypto.subtle.encrypt(alg, importedKeyData, textData as BufferSource)
     return Utils.arrayBufferToBase64(result)
   }
 
@@ -118,7 +118,7 @@ export class SNWebCrypto implements PureCryptoInterface {
     const textData = Utils.base64ToArrayBuffer(ciphertext)
 
     try {
-      const result = await crypto.subtle.decrypt(alg, importedKeyData, textData)
+      const result = await crypto.subtle.decrypt(alg, importedKeyData, textData as BufferSource)
 
       return Utils.arrayBufferToString(result)
     } catch {
@@ -135,7 +135,7 @@ export class SNWebCrypto implements PureCryptoInterface {
     const funcParams = { name: WebCryptoAlgs.Hmac }
 
     try {
-      const signature = await crypto.subtle.sign(funcParams, keyData, messageData)
+      const signature = await crypto.subtle.sign(funcParams, keyData, messageData as BufferSource)
 
       return Utils.arrayBufferToHexString(signature)
     } catch (error) {
@@ -147,7 +147,7 @@ export class SNWebCrypto implements PureCryptoInterface {
 
   public async sha256(text: string): Promise<string> {
     const textData = Utils.stringToArrayBuffer(text)
-    const digest = await crypto.subtle.digest(WebCryptoAlgs.Sha256, textData)
+    const digest = await crypto.subtle.digest(WebCryptoAlgs.Sha256, textData as BufferSource)
     return Utils.arrayBufferToHexString(digest)
   }
 
@@ -160,7 +160,7 @@ export class SNWebCrypto implements PureCryptoInterface {
     const funcParams = { name: WebCryptoAlgs.Hmac }
 
     try {
-      const signature = await crypto.subtle.sign(funcParams, keyData, messageData)
+      const signature = await crypto.subtle.sign(funcParams, keyData, messageData as BufferSource)
 
       return Utils.arrayBufferToHexString(signature)
     } catch (error) {
@@ -172,7 +172,7 @@ export class SNWebCrypto implements PureCryptoInterface {
 
   public async unsafeSha1(text: string): Promise<string> {
     const textData = Utils.stringToArrayBuffer(text)
-    const digest = await crypto.subtle.digest(WebCryptoAlgs.Sha1, textData)
+    const digest = await crypto.subtle.digest(WebCryptoAlgs.Sha1, textData as BufferSource)
     return Utils.arrayBufferToHexString(digest)
   }
 
@@ -198,7 +198,7 @@ export class SNWebCrypto implements PureCryptoInterface {
   ): Promise<CryptoKey> {
     return Utils.getSubtleCrypto().importKey(
       'raw',
-      keyData,
+      keyData as BufferSource,
       {
         name: alg,
         hash: hash,
