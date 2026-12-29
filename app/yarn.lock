@@ -5718,7 +5718,7 @@ __metadata:
     react-native-safe-area-context: "npm:^5.11.1"
     react-native-share: "npm:^12.3.1"
     react-native-version-info: "npm:^1.1.1"
-    react-native-webview: "npm:13.13.5"
+    react-native-webview: "npm:17.1.0"
     ttag: "npm:^1.8.12"
     typescript: "npm:6.0.3"
   languageName: unknown
@@ -18873,16 +18873,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-webview@npm:13.13.5":
-  version: 13.13.5
-  resolution: "react-native-webview@npm:13.13.5"
+"react-native-webview@npm:17.1.0":
+  version: 17.1.0
+  resolution: "react-native-webview@npm:17.1.0"
   dependencies:
     escape-string-regexp: "npm:^4.0.0"
     invariant: "npm:2.2.4"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/be1949566d4f19c2def0bb1450df62b7d94f219ec3ef816e4c2abf69e88fe72202c3e1d43d3db2d5d5e91ab409215065af16f1fb7d16e9b8952fb1c6eb996a2d
+  checksum: 10/ee5050170e9ee17178dfeae336898ca4d2cf3a5d27e1ec294cbc1acd4e7c60a5c713854e67fdcdcc245998adef9e4e0c03ced3868cb7bb71ddd18216cab759a6
   languageName: node
   linkType: hard
 
