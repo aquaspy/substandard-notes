@@ -29,6 +29,9 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
+      - name: Install golden browser driver
+        run: npm ci --prefix scripts/e2e
+
       - name: Build local workspace dependencies and crypto/snjs bundles
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rp --topological-dev --from @standardnotes/snjs run build
@@ -51,6 +54,9 @@ jobs:
       - name: Install app dependencies
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
+
+      - name: Install golden browser driver
+        run: npm ci --prefix scripts/e2e
 
       - name: Build local workspace dependencies and crypto/snjs bundles
         working-directory: app

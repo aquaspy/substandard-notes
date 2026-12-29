@@ -71,6 +71,7 @@ function resolveChromePath() {
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
     '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
     '/opt/google/chrome/chrome',
   ].filter(Boolean)
   const found = candidates.find((candidate) => fs.existsSync(candidate))
