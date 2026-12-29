@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
+    "baseUrl": "..",
     "ignoreDeprecations": "6.0",
     "allowJs": false,
     "alwaysStrict": true,
@@ -28,8 +28,8 @@
     "strictNullChecks": true,
     "target": "es6",
     "paths": {
-      "@Lib/*": ["./*"],
-      "@Services/*": ["./Services/*"]
+      "@Lib/*": ["./lib/*"],
+      "@Services/*": ["./lib/Services/*"]
     }
   },
   "exclude": ["../package.json"]
