@@ -5584,7 +5584,7 @@ const RAW_RUNTIME_STATE =
           ["inversify-express-utils", "npm:6.4.3"],\
           ["ioredis", "npm:5.3.2"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
-          ["mysql2", "npm:3.9.7"],\
+          ["mysql2", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:3.27.0"],\
           ["otplib", "npm:12.0.1"],\
           ["prettyjson", "npm:1.2.5"],\
           ["reflect-metadata", "npm:0.2.1"],\
@@ -5793,7 +5793,7 @@ const RAW_RUNTIME_STATE =
           ["inversify-express-utils", "npm:6.4.3"],\
           ["ioredis", "npm:5.3.2"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
-          ["mysql2", "npm:3.9.7"],\
+          ["mysql2", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:3.27.0"],\
           ["reflect-metadata", "npm:0.2.1"],\
           ["sqlite3", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:5.1.7"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.1.0"],\
@@ -5922,7 +5922,7 @@ const RAW_RUNTIME_STATE =
           ["ioredis", "npm:5.3.2"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["jsonwebtoken", "npm:9.0.3"],\
-          ["mysql2", "npm:3.9.7"],\
+          ["mysql2", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:3.27.0"],\
           ["prettyjson", "npm:1.2.5"],\
           ["reflect-metadata", "npm:0.2.1"],\
           ["semver", "npm:7.5.4"],\
@@ -7340,6 +7340,15 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["available-typed-arrays", "npm:1.0.7"],\
           ["possible-typed-array-names", "npm:1.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["aws-ssl-profiles", [\
+      ["npm:1.1.2", {\
+        "packageLocation": "./.yarn/cache/aws-ssl-profiles-npm-1.1.2-aa19a8e15e-af9e5c5e6e.zip/node_modules/aws-ssl-profiles/",\
+        "packageDependencies": [\
+          ["aws-ssl-profiles", "npm:1.1.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10117,6 +10126,14 @@ const RAW_RUNTIME_STATE =
           ["safer-buffer", "npm:2.1.2"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["npm:0.7.3", {\
+        "packageLocation": "./.yarn/cache/iconv-lite-npm-0.7.3-0c4725f953-b88a3f4527.zip/node_modules/iconv-lite/",\
+        "packageDependencies": [\
+          ["iconv-lite", "npm:0.7.3"],\
+          ["safer-buffer", "npm:2.1.2"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["ieee754", [\
@@ -11591,6 +11608,13 @@ const RAW_RUNTIME_STATE =
           ["long", "npm:5.2.3"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["npm:5.3.2", {\
+        "packageLocation": "./.yarn/cache/long-npm-5.3.2-f80d0f7d39-b6b55ddae5.zip/node_modules/long/",\
+        "packageDependencies": [\
+          ["long", "npm:5.3.2"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["lru-cache", [\
@@ -11623,11 +11647,13 @@ const RAW_RUNTIME_STATE =
           ["lru-cache", "npm:7.18.3"]\
         ],\
         "linkType": "HARD"\
-      }],\
-      ["npm:8.0.5", {\
-        "packageLocation": "./.yarn/cache/lru-cache-npm-8.0.5-bb030cd93e-74153ab136.zip/node_modules/lru-cache/",\
+      }]\
+    ]],\
+    ["lru.min", [\
+      ["npm:1.1.5", {\
+        "packageLocation": "./.yarn/cache/lru.min-npm-1.1.5-701d763849-3a12912fde.zip/node_modules/lru.min/",\
         "packageDependencies": [\
-          ["lru-cache", "npm:8.0.5"]\
+          ["lru.min", "npm:1.1.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12090,28 +12116,27 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["mysql2", [\
-      ["npm:3.9.7", {\
-        "packageLocation": "./.yarn/cache/mysql2-npm-3.9.7-8fe89e50ac-7f43b17cc0.zip/node_modules/mysql2/",\
+      ["npm:3.27.0", {\
+        "packageLocation": "./.yarn/cache/mysql2-npm-3.27.0-f41d2960df-ecfb8b26b6.zip/node_modules/mysql2/",\
         "packageDependencies": [\
-          ["denque", "npm:2.1.0"],\
-          ["generate-function", "npm:2.3.1"],\
-          ["iconv-lite", "npm:0.6.3"],\
-          ["long", "npm:5.2.3"],\
-          ["lru-cache", "npm:8.0.5"],\
-          ["mysql2", "npm:3.9.7"],\
-          ["named-placeholders", "npm:1.1.3"],\
-          ["seq-queue", "npm:0.0.5"],\
-          ["sqlstring", "npm:2.3.3"]\
+          ["mysql2", "npm:3.27.0"]\
         ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["named-placeholders", [\
-      ["npm:1.1.3", {\
-        "packageLocation": "./.yarn/cache/named-placeholders-npm-1.1.3-1b385febe5-7834adc91e.zip/node_modules/named-placeholders/",\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:3.27.0", {\
+        "packageLocation": "./.yarn/__virtual__/mysql2-virtual-6cf79309f5/0/cache/mysql2-npm-3.27.0-f41d2960df-ecfb8b26b6.zip/node_modules/mysql2/",\
         "packageDependencies": [\
-          ["lru-cache", "npm:7.18.3"],\
-          ["named-placeholders", "npm:1.1.3"]\
+          ["@types/node", "npm:20.5.7"],\
+          ["aws-ssl-profiles", "npm:1.1.2"],\
+          ["generate-function", "npm:2.3.1"],\
+          ["iconv-lite", "npm:0.7.3"],\
+          ["long", "npm:5.3.2"],\
+          ["lru.min", "npm:1.1.5"],\
+          ["mysql2", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:3.27.0"],\
+          ["sql-escaper", "npm:1.10.5"]\
+        ],\
+        "packagePeers": [\
+          "@types/node"\
         ],\
         "linkType": "HARD"\
       }]\
@@ -13350,15 +13375,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["seq-queue", [\
-      ["npm:0.0.5", {\
-        "packageLocation": "./.yarn/cache/seq-queue-npm-0.0.5-d5064d9793-fa302e3b2a.zip/node_modules/seq-queue/",\
-        "packageDependencies": [\
-          ["seq-queue", "npm:0.0.5"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["serialize-javascript", [\
       ["npm:6.0.1", {\
         "packageLocation": "./.yarn/cache/serialize-javascript-npm-6.0.1-fac87289ed-f756b1ff34.zip/node_modules/serialize-javascript/",\
@@ -13692,6 +13708,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["sql-escaper", [\
+      ["npm:1.10.5", {\
+        "packageLocation": "./.yarn/cache/sql-escaper-npm-1.10.5-ed411b65c1-d569a7b64f.zip/node_modules/sql-escaper/",\
+        "packageDependencies": [\
+          ["sql-escaper", "npm:1.10.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["sql-highlight", [\
       ["npm:6.1.0", {\
         "packageLocation": "./.yarn/cache/sql-highlight-npm-6.1.0-0e3983ca8c-6cd92e7ca3.zip/node_modules/sql-highlight/",\
@@ -13722,15 +13747,6 @@ const RAW_RUNTIME_STATE =
         ],\
         "packagePeers": [\
           "@types/node-gyp"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["sqlstring", [\
-      ["npm:2.3.3", {\
-        "packageLocation": "./.yarn/cache/sqlstring-npm-2.3.3-2db6939570-4e5a25af2d.zip/node_modules/sqlstring/",\
-        "packageDependencies": [\
-          ["sqlstring", "npm:2.3.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -14563,7 +14579,7 @@ const RAW_RUNTIME_STATE =
           ["ioredis", "npm:5.3.2"],\
           ["mongodb", null],\
           ["mssql", null],\
-          ["mysql2", "npm:3.9.7"],\
+          ["mysql2", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:3.27.0"],\
           ["oracledb", null],\
           ["pg", null],\
           ["pg-native", null],\
