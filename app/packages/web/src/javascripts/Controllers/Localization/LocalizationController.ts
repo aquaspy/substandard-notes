@@ -1,6 +1,5 @@
 import { localizationStore } from '@/Controllers/Localization/LocalizationStore'
 import { FeaturesController } from '@/Controllers/FeaturesController'
-import { PreferencesController } from '@/Controllers/PreferencesController'
 import { AbstractViewController } from '@/Controllers/Abstract/AbstractViewController'
 import { DEFAULT_LOCALE, resolveLocale } from '@standardnotes/i18n'
 import { getWebLocaleService } from '@/Controllers/Localization/WebLocaleService'
@@ -10,17 +9,12 @@ import { syncMobileNativeLocalization } from '@/Application/Device/SyncMobileNat
 import {
   clearPersistedLocale,
   getPersistedLocale,
-  hasSeenLabsSpotlight,
-  markLabsSpotlightSeen,
   persistLocale,
   setPendingLocaleSwitch,
   takePendingLocaleSwitch,
 } from '@/Utils/LocalePersistence'
 import { addToast, ToastType } from '@standardnotes/toast'
-import { ElementIds } from '@/Constants/ElementIDs'
-import { RouteServiceInterface, RouteType } from '@standardnotes/ui-services'
 import { c } from 'ttag'
-import { action, makeObservable, observable, runInAction } from 'mobx'
 import {
   ApplicationEvent,
   InternalEventBusInterface,
@@ -29,27 +23,16 @@ import {
 } from '@standardnotes/snjs'
 
 export class LocalizationController extends AbstractViewController implements InternalEventHandlerInterface {
-  labsSpotlightOpen = false
-
   private initializedWithLocalizationDisabled = false
-  private isTogglingLocalization = false
   private availableLocalesRequested = false
 
   constructor(
     private readonly featuresController: FeaturesController,
     private readonly workspaceIdentifier: string,
-    private readonly preferencesController: PreferencesController,
-    private readonly routeService: RouteServiceInterface,
     eventBus: InternalEventBusInterface,
     private readonly reloadPage: () => void = () => window.location.reload(),
   ) {
     super(eventBus)
-
-    makeObservable(this, {
-      labsSpotlightOpen: observable,
-      dismissLabsSpotlight: action,
-      openLanguageSettingsFromLabsSpotlight: action,
-    })
 
     eventBus.addEventHandler(this, ApplicationEvent.FeaturesAvailabilityChanged)
     eventBus.addEventHandler(this, ApplicationEvent.LocalDataLoaded)
@@ -61,39 +44,11 @@ export class LocalizationController extends AbstractViewController implements In
       case ApplicationEvent.LocalDataLoaded:
       case ApplicationEvent.FeaturesAvailabilityChanged:
         await this.initializeLocalization()
-        this.setLabsSpotlightOpen(this.shouldShowLabsSpotlight())
         break
       case ApplicationEvent.SignedOut:
         clearPersistedLocale(this.workspaceIdentifier)
         break
     }
-  }
-
-  dismissLabsSpotlight = (): void => {
-    this.setLabsSpotlightOpen(false)
-    markLabsSpotlightSeen()
-  }
-
-  openLanguageSettingsFromLabsSpotlight = (): void => {
-    this.dismissLabsSpotlight()
-    this.preferencesController.openPreferencesAndScrollToSection(ElementIds.LanguagePreferencesSection, 'general')
-  }
-
-  private shouldShowLabsSpotlight(): boolean {
-    const routeType = this.routeService.getRoute().type
-
-    return (
-      !this.featuresController.isLocalizationEnabled() &&
-      !hasSeenLabsSpotlight() &&
-      routeType !== RouteType.Purchase &&
-      routeType !== RouteType.Settings
-    )
-  }
-
-  private setLabsSpotlightOpen(open: boolean): void {
-    runInAction(() => {
-      this.labsSpotlightOpen = open
-    })
   }
 
   async changeLocaleAndReload(locale: string): Promise<boolean> {
@@ -120,29 +75,6 @@ export class LocalizationController extends AbstractViewController implements In
     persistLocale(this.workspaceIdentifier, resolvedLocale)
     this.reloadAndShowToast(resolvedLocale)
     return true
-  }
-
-  /**
-   * Resolves to `true` if the page is reloading, or `false` if the toggle was applied in place because the app is
-   * already displayed in the target language.
-   */
-  async toggleLocalization(waitBeforeReload: Promise<void>): Promise<boolean> {
-    this.isTogglingLocalization = true
-    const activeLocale = localizationStore.currentLocale
-    this.featuresController.toggleLocalization()
-
-    if (this.featuresController.isLocalizationEnabled()) {
-      try {
-        await this.loadLocale(getPersistedLocale(this.workspaceIdentifier))
-      } catch (error) {
-        console.error('Failed to load locale before reload', error)
-      }
-    }
-
-    await waitBeforeReload
-
-    this.isTogglingLocalization = false
-    return this.initializeLocalization(activeLocale)
   }
 
   private reloadAndShowToast(locale: string): void {
@@ -197,7 +129,7 @@ export class LocalizationController extends AbstractViewController implements In
     return true
   }
 
-  /** Loaded while localization is still off so the language dropdown can show as soon as it's turned on. */
+  /** Loads the available locales so the language dropdown can render. */
   private async preloadAvailableLocales(): Promise<void> {
     if (this.availableLocalesRequested) {
       return
@@ -219,10 +151,6 @@ export class LocalizationController extends AbstractViewController implements In
    * reload, so it isn't mistaken for the one displayed.
    */
   private async initializeLocalization(activeLocale = getWebLocaleService().getCurrentLocale()): Promise<boolean> {
-    if (this.isTogglingLocalization) {
-      return false
-    }
-
     void this.preloadAvailableLocales()
 
     const localizationEnabled = this.featuresController.isLocalizationEnabled()

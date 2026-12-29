@@ -2,12 +2,7 @@ import { FeaturesClientInterface, InternalEventHandlerInterface } from '@standar
 import { FeatureName } from './FeatureName'
 import { PremiumFeatureModalType } from '@/Components/PremiumFeaturesModal/PremiumFeatureModalType'
 import { destroyAllObjectProperties } from '@/Utils'
-import {
-  ApplicationEvent,
-  NativeFeatureIdentifier,
-  InternalEventBusInterface,
-  InternalEventInterface,
-} from '@standardnotes/snjs'
+import { ApplicationEvent, InternalEventBusInterface, InternalEventInterface } from '@standardnotes/snjs'
 import { action, makeObservable, observable, runInAction } from 'mobx'
 import { AbstractViewController } from './Abstract/AbstractViewController'
 import { CrossControllerEvent } from './CrossControllerEvent'
@@ -144,12 +139,8 @@ export class FeaturesController extends AbstractViewController implements Intern
     return true
   }
 
-  toggleLocalization(): void {
-    this.features.toggleExperimentalFeature(NativeFeatureIdentifier.TYPES.Localization)
-  }
-
   isLocalizationEnabled(): boolean {
-    return this.features.isExperimentalFeatureEnabled(NativeFeatureIdentifier.TYPES.Localization)
+    return true
   }
 
   isEntitledToSharedVaults(): boolean {

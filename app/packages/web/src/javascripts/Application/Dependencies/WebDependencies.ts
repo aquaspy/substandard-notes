@@ -320,8 +320,6 @@ export class WebDependencies extends DependencyContainer {
       return new LocalizationController(
         this.get<FeaturesController>(Web_TYPES.FeaturesController),
         application.identifier,
-        this.get<PreferencesController>(Web_TYPES.PreferencesController),
-        application.routeService,
         application.events,
       )
     })

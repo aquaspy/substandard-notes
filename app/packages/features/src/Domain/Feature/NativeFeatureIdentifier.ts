@@ -77,4 +77,4 @@ export class NativeFeatureIdentifier extends ValueObject<NativeFeatureIdentifier
 /**
  * Identifier for standalone filesafe instance offered as legacy installable via extensions-server
  */
-export const ExperimentalFeatures = [NativeFeatureIdentifier.TYPES.Vaults, NativeFeatureIdentifier.TYPES.Localization]
+export const ExperimentalFeatures = [NativeFeatureIdentifier.TYPES.Vaults]

@@ -28,21 +28,15 @@ jest.mock('@standardnotes/toast', () => ({
 
 describe('LocalizationController', () => {
   let reload: jest.Mock
-  let localizationEnabled: boolean
 
   const featuresController = {
-    isLocalizationEnabled: () => localizationEnabled,
-    toggleLocalization: () => {
-      localizationEnabled = !localizationEnabled
-    },
+    isLocalizationEnabled: () => true,
   }
 
   const createController = () =>
     new LocalizationController(
       featuresController as never,
       workspaceIdentifier,
-      {} as never,
-      { getRoute: () => ({ type: 'none' }) } as never,
       { addEventHandler: jest.fn() } as never,
       () => reload(),
     )
@@ -68,9 +62,7 @@ describe('LocalizationController', () => {
   beforeEach(() => {
     reload = jest.fn()
 
-    localizationEnabled = true
     setBrowserLanguages(['en-US'])
-    localStorage.setItem('sn-has-seen-localization-spotlight', 'true')
     mockCurrentLocale = 'en_US'
     mockLocaleService.getAvailableLocales.mockResolvedValue(catalog)
     mockLocaleService.loadAndActivateLocale.mockImplementation(async (locale: string) => {
@@ -122,15 +114,6 @@ describe('LocalizationController', () => {
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
-  it('reloads into English when localization is off but the page is in another language', async () => {
-    localizationEnabled = false
-
-    await bootWithLocale('fr_FR')
-
-    expect(reload).toHaveBeenCalledTimes(1)
-    expect(sessionStorage.getItem('sn-pending-locale-switch')).toBe('en_US')
-  })
-
   it('clears the saved language on sign out', async () => {
     persistLocale(workspaceIdentifier, 'fr_FR')
     const controller = await bootWithLocale('fr_FR')
@@ -138,14 +121,6 @@ describe('LocalizationController', () => {
     await sendEvent(controller, ApplicationEvent.SignedOut)
 
     expect(getPersistedLocale(workspaceIdentifier)).toBeUndefined()
-  })
-
-  it('loads the language list while localization is still off', async () => {
-    localizationEnabled = false
-
-    await bootWithLocale('en_US')
-
-    expect(localizationStore.availableLocales).toEqual(catalog)
   })
 
   it('keeps the saved language and reports an error when the catalog fails to load', async () => {
@@ -160,82 +135,24 @@ describe('LocalizationController', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('reloads once, after the switch animation, when turning localization on', async () => {
-    localizationEnabled = false
+  it('resolves the browser language on first boot and reloads into it', async () => {
     setBrowserLanguages(['fr-FR'])
-    const controller = await bootWithLocale('en_US')
 
-    let finishAnimation: () => void = () => undefined
-    const animation = new Promise<void>((resolve) => {
-      finishAnimation = resolve
-    })
+    await bootWithLocale('en_US')
 
-    const toggling = controller.toggleLocalization(animation)
-    await sendEvent(controller, ApplicationEvent.FeaturesAvailabilityChanged)
-    await flushPromises()
-
-    expect(reload).not.toHaveBeenCalled()
-
-    finishAnimation()
-
-    await toggling
     expect(reload).toHaveBeenCalledTimes(1)
     expect(getPersistedLocale(workspaceIdentifier)).toBe('fr_FR')
     expect(sessionStorage.getItem('sn-pending-locale-switch')).toBe('fr_FR')
   })
 
-  it('does not reload when turning localization on while already in the resolved language', async () => {
-    localizationEnabled = false
-    const controller = await bootWithLocale('en_US')
+  it('boots directly into the saved locale without reloading', async () => {
+    persistLocale(workspaceIdentifier, 'fr_FR')
 
-    expect(await controller.toggleLocalization(Promise.resolve())).toBe(false)
+    await bootWithLocale('fr_FR')
 
     expect(reload).not.toHaveBeenCalled()
-    expect(getPersistedLocale(workspaceIdentifier)).toBe('en_US')
+    expect(localizationStore.currentLocale).toBe('fr_FR')
     expect(localizationStore.availableLocales).toEqual(catalog)
-  })
-
-  it('does not reload when turning localization off while already in English', async () => {
-    localizationEnabled = true
-    const controller = await bootWithLocale('en_US')
-
-    expect(await controller.toggleLocalization(Promise.resolve())).toBe(false)
-
-    expect(reload).not.toHaveBeenCalled()
-    expect(getPersistedLocale(workspaceIdentifier)).toBeUndefined()
-  })
-
-  it('can toggle localization on and off again without reloading', async () => {
-    localizationEnabled = false
-    const controller = await bootWithLocale('en_US')
-
-    expect(await controller.toggleLocalization(Promise.resolve())).toBe(false)
-    expect(await controller.toggleLocalization(Promise.resolve())).toBe(false)
-
-    expect(reload).not.toHaveBeenCalled()
-    expect(localizationEnabled).toBe(false)
-    expect(getPersistedLocale(workspaceIdentifier)).toBeUndefined()
-  })
-
-  describe('labs spotlight', () => {
-    beforeEach(() => {
-      localizationEnabled = false
-      localStorage.removeItem('sn-has-seen-localization-spotlight')
-    })
-
-    it('opens on launch when it has not been seen', async () => {
-      const controller = await bootWithLocale('en_US')
-
-      expect(controller.labsSpotlightOpen).toBe(true)
-    })
-
-    it('stays dismissed when the feature availability is checked again', async () => {
-      const controller = await bootWithLocale('en_US')
-      controller.dismissLabsSpotlight()
-
-      await sendEvent(controller, ApplicationEvent.FeaturesAvailabilityChanged)
-
-      expect(controller.labsSpotlightOpen).toBe(false)
-    })
+    expect(getPersistedLocale(workspaceIdentifier)).toBe('fr_FR')
   })
 })
