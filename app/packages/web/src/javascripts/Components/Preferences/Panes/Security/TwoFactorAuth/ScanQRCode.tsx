@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react'
 import { observer } from 'mobx-react-lite'
-import QRCode from 'qrcode.react'
+import { QRCodeSVG } from 'qrcode.react'
 import DecoratedInput from '@/Components/Input/DecoratedInput'
 import { TwoFactorActivation } from './TwoFactorActivation'
 import AuthAppInfoTooltip from './AuthAppInfoPopup'
@@ -19,7 +19,7 @@ const ScanQRCode: FunctionComponent<Props> = ({ activation: act }) => {
   return (
     <div className="h-33 flex flex-col items-center gap-5 px-4 py-4 md:flex-row">
       <div className="flex items-center justify-center bg-info">
-        <QRCode
+        <QRCodeSVG
           className="border-2 border-solid border-neutral-contrast"
           value={act.qrCode}
           size={isMobileScreen ? 200 : 150}

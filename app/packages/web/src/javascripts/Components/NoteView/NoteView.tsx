@@ -113,8 +113,8 @@ class NoteView extends AbstractComponent<NoteViewProps, State> {
   #observers: (() => void)[] = []
 
   private protectionTimeoutId: ReturnType<typeof setTimeout> | null = null
-  private noteViewElementRef: RefObject<HTMLDivElement>
-  private editorContentRef: RefObject<HTMLDivElement>
+  private noteViewElementRef: RefObject<HTMLDivElement | null>
+  private editorContentRef: RefObject<HTMLDivElement | null>
   private plainEditorRef?: PlainEditorInterface
   private caretReaderDisposers: Partial<Record<CaretReaderOwner, () => void>> = {}
 

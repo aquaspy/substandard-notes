@@ -38,7 +38,7 @@ import { requestCloseAllOpenModalsAndPopovers } from '../../Utils/CloseOpenModal
 type CommandPaletteItem = {
   id: string
   description: string
-  icon: JSX.Element
+  icon: React.JSX.Element
   shortcut?: PlatformedKeyboardShortcut
   resultRange?: [number, number]
 } & ({ section: 'notes' | 'files' | 'tags'; itemUuid: string } | { section: 'commands' })

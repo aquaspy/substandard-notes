@@ -10,7 +10,7 @@ type Props = {
   contextData?: Record<string, unknown>
   onResponse: (response: Record<string, unknown>) => void
   apiHost: string
-  buttonRef: RefObject<HTMLButtonElement>
+  buttonRef: RefObject<HTMLButtonElement | null>
 }
 
 const U2FPromptFirefoxNative = ({ contextData, onResponse, apiHost, buttonRef }: Props) => {

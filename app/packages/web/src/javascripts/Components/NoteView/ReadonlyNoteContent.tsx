@@ -26,7 +26,7 @@ export const ReadonlyNoteContent = ({
   const isMobileScreen = useMediaQuery(MutuallyExclusiveMediaQueryBreakpoints.sm)
 
   const containerRef = useRef<HTMLDivElement>(null)
-  const scrollerRef = useRef<HTMLElement | null>()
+  const scrollerRef = useRef<HTMLElement | null | undefined>(undefined)
 
   const setScroller = useCallback(() => {
     if (scrollerRef.current) {
