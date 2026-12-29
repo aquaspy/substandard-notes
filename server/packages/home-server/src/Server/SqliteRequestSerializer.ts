@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from 'express'
+import type { NextFunction, Request, Response, RequestHandler, ErrorRequestHandler } from 'express'
 
 /**
  * Serializes every HTTP request through a single FIFO gate.
@@ -20,10 +20,24 @@ import type { NextFunction, Request, Response } from 'express'
  * untouched until the handler produces output, so
  * `response.destroyed || response.writableEnded` — plus the response
  * 'close' event — is the only reliable "client is gone" signal here.
+ *
+ * Mount `middleware` before the routes and `errorMiddleware` after the
+ * routes (after the app's own error handler). Express only walks its
+ * layer stack forward, so an error layer registered before the routes
+ * is never reached by a route error. `errorMiddleware` marks the
+ * request settled when an error propagates past the handlers, which
+ * lets the response 'close' handler release the gate instead of
+ * deadlocking when finalhandler destroys the socket after headers
+ * were sent. A plain client abort never reaches `errorMiddleware`, so
+ * the gate still stays closed until the running handler settles.
  */
-export function createSqliteRequestSerializer(): (request: Request, response: Response, next: NextFunction) => void {
+export function createSqliteRequestSerializer(): {
+  middleware: RequestHandler
+  errorMiddleware: ErrorRequestHandler
+} {
   let locked = false
   const waiters: Waiter[] = []
+  const stateByRequest = new WeakMap<Request, SerializerRequestState>()
 
   function pump(): void {
     while (!locked && waiters.length > 0) {
@@ -37,7 +51,7 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     }
   }
 
-  return (_request: Request, response: Response, next: NextFunction) => {
+  const middleware: RequestHandler = (request: Request, response: Response, next: NextFunction) => {
     if (isResponseGone(response)) {
       return
     }
@@ -51,13 +65,18 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     // in that case the gate must stay closed until the handler settles,
     // because its transaction may still be open on the shared
     // connection. The handler's eventual end() call settles it then.
-    let settled = false
+    const state: SerializerRequestState = {
+      settled: false,
+      releaseOnce,
+    }
+    stateByRequest.set(request, state)
 
     function releaseOnce(): void {
       if (released || !started) {
         return
       }
       released = true
+      stateByRequest.delete(request)
       locked = false
       pump()
     }
@@ -87,7 +106,7 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       // finish/end() handlers release it once the handler settles) or
       // an error destroyed the socket after the handler settled
       // (release so the gate cannot deadlock).
-      if (response.writableFinished || settled) {
+      if (response.writableFinished || state.settled) {
         setImmediate(releaseOnce)
       }
     }
@@ -102,7 +121,7 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       }
 
       response.once('finish', () => {
-        settled = true
+        state.settled = true
         releaseOnce()
       })
       response.once('close', onResponseClose)
@@ -110,7 +129,7 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       const originalEnd = response.end.bind(response) as unknown as (...args: unknown[]) => Response
       response.end = ((...args: unknown[]) => {
         const result = originalEnd(...args)
-        settled = true
+        state.settled = true
         setImmediate(releaseOnce)
         return result
       }) as unknown as Response['end']
@@ -118,7 +137,7 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       try {
         next()
       } catch (error) {
-        settled = true
+        state.settled = true
         releaseOnce()
         next(error)
         return
@@ -131,9 +150,10 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       // already being destroyed when dispatch returns is how that
       // settled-by-error state is observable. An async handler that is
       // still running when its client aborts leaves the socket intact
-      // at this point, so it is not marked settled here.
+      // at this point, so it is not marked settled here. Async
+      // post-headers errors are marked settled by errorMiddleware.
       if (response.destroyed || response.socket?.destroyed) {
-        settled = true
+        state.settled = true
         setImmediate(releaseOnce)
       }
     }
@@ -153,6 +173,29 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     waiters.push(waiter)
     response.once('close', onClientGoneWhileQueued)
   }
+
+  const errorMiddleware: ErrorRequestHandler = (
+    error: Error,
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) => {
+    const state = stateByRequest.get(request)
+    if (state) {
+      state.settled = true
+      if (!response.socket || response.socket.destroyed || response.destroyed || response.writableEnded) {
+        setImmediate(state.releaseOnce)
+      }
+    }
+    next(error)
+  }
+
+  return { middleware, errorMiddleware }
+}
+
+type SerializerRequestState = {
+  settled: boolean
+  releaseOnce: () => void
 }
 
 type Waiter = {

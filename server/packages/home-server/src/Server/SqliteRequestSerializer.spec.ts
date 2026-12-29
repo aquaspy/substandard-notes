@@ -4,6 +4,7 @@ import { AddressInfo } from 'net'
 import * as zlib from 'zlib'
 
 import { createSqliteRequestSerializer } from './SqliteRequestSerializer'
+import { createHomeServerErrorHandler } from './HomeServerErrorHandler'
 
 function deferred() {
   let resolve: () => void = () => {}
@@ -58,6 +59,7 @@ function startRequest(
     clientRequest = http.request(`${baseUrl}${path}`, { method, headers: requestHeaders }, (response) => {
       const chunks: Buffer[] = []
       response.on('data', (chunk: Buffer) => chunks.push(chunk))
+      response.on('error', reject)
       response.on('end', () =>
         resolve({ status: response.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8') }),
       )
@@ -106,9 +108,24 @@ describe('SqliteRequestSerializer', () => {
   function createApp(): express.Express {
     const app = express()
     app.use(express.json())
-    app.use(createSqliteRequestSerializer())
+    app.use(createSqliteRequestSerializer().middleware)
 
     return app
+  }
+
+  function createAppWithErrorHandling(): { app: express.Express; serializer: ReturnType<typeof createSqliteRequestSerializer> } {
+    const app = express()
+    const serializer = createSqliteRequestSerializer()
+    app.use(express.json())
+    app.use(serializer.middleware)
+
+    return { app, serializer }
+  }
+
+  function mountErrorHandling(app: express.Express, serializer: ReturnType<typeof createSqliteRequestSerializer>): void {
+    const logger = { error: jest.fn() } as never
+    app.use(createHomeServerErrorHandler(logger))
+    app.use(serializer.errorMiddleware)
   }
 
   it('does not deadlock when a queued client aborts before its turn', async () => {
@@ -423,5 +440,157 @@ describe('SqliteRequestSerializer', () => {
 
     expect(okResult.status).toBe(200)
     expect(order).toEqual(['boom', 'ok'])
+  })
+
+  it('releases the gate after an async post-headers error handled by the real error handler', async () => {
+    const order: string[] = []
+
+    const { app, serializer } = createAppWithErrorHandling()
+    app.get('/boom', async (_request, response, next) => {
+      order.push('boom')
+      response.writeHead(200, { 'Content-Type': 'text/plain' })
+      response.write('partial')
+      await tick(10)
+      next(new Error('async boom after headers'))
+    })
+    app.get('/ok', (_request, response) => {
+      order.push('ok')
+      response.json({ ok: true })
+    })
+    mountErrorHandling(app, serializer)
+    await startServer(app)
+
+    const boomRequest = startRequest(baseUrl, '/boom', 'GET')
+    const boomOutcome = boomRequest.promise.catch(() => undefined)
+    await withTimeout(boomOutcome)
+
+    const okResult = await withTimeout(startRequest(baseUrl, '/ok', 'GET').promise)
+
+    expect(okResult.status).toBe(200)
+    expect(order).toEqual(['boom', 'ok'])
+  })
+
+  it('releases the gate after a sync post-headers throw handled by the real error handler', async () => {
+    const order: string[] = []
+
+    const { app, serializer } = createAppWithErrorHandling()
+    app.get('/boom', (_request, response) => {
+      order.push('boom')
+      response.writeHead(200, { 'Content-Type': 'text/plain' })
+      response.write('partial')
+      throw new Error('sync boom after headers')
+    })
+    app.get('/ok', (_request, response) => {
+      order.push('ok')
+      response.json({ ok: true })
+    })
+    mountErrorHandling(app, serializer)
+    await startServer(app)
+
+    const boomRequest = startRequest(baseUrl, '/boom', 'GET')
+    const boomOutcome = boomRequest.promise.catch(() => undefined)
+    await withTimeout(boomOutcome)
+
+    const okResult = await withTimeout(startRequest(baseUrl, '/ok', 'GET').promise)
+
+    expect(okResult.status).toBe(200)
+    expect(order).toEqual(['boom', 'ok'])
+  })
+
+  it('still holds the gate on a mid-handler abort when error handling is mounted', async () => {
+    const firstStarted = deferred()
+    const releaseFirst = deferred()
+    const order: string[] = []
+
+    const { app, serializer } = createAppWithErrorHandling()
+    app.get('/first', async (_request, response) => {
+      order.push('first-start')
+      firstStarted.resolve()
+      await releaseFirst.promise
+      order.push('first-finish')
+      try {
+        response.json({ ok: true })
+      } catch {
+        order.push('first-send-failed')
+      }
+    })
+    app.get('/second', (_request, response) => {
+      order.push('second-start')
+      response.json({ ok: true })
+    })
+    mountErrorHandling(app, serializer)
+    await startServer(app)
+
+    const firstRequest = startRequest(baseUrl, '/first', 'GET')
+    const firstOutcome = firstRequest.promise.catch(() => undefined)
+    await withTimeout(firstStarted.promise)
+
+    const secondRequest = startRequest(baseUrl, '/second', 'GET')
+    await tick(150)
+    expect(order).toEqual(['first-start'])
+
+    firstRequest.abort()
+    await tick(200)
+    expect(order).toEqual(['first-start'])
+
+    releaseFirst.resolve()
+    const secondResult = await withTimeout(secondRequest.promise)
+    await firstOutcome
+
+    expect(secondResult.status).toBe(200)
+    expect(order).toEqual(['first-start', 'first-finish', 'second-start'])
+  })
+})
+
+describe('createHomeServerErrorHandler', () => {
+  function createMocks(headersSent: boolean) {
+    const logger = { error: jest.fn() }
+    const error = new Error('boom') as Error & { type?: string }
+    const request = { method: 'GET', url: '/boom', headers: {} }
+    const response = {
+      headersSent,
+      locals: {},
+      status: jest.fn(),
+      send: jest.fn(),
+    }
+    response.status.mockReturnValue(response)
+    const next = jest.fn()
+
+    return { logger, error, request, response, next }
+  }
+
+  it('delegates to next when headers were already sent', () => {
+    const { logger, error, request, response, next } = createMocks(true)
+    const handler = createHomeServerErrorHandler(logger as never)
+
+    handler(error as never, request as never, response as never, next)
+
+    expect(logger.error).toHaveBeenCalled()
+    expect(next).toHaveBeenCalledWith(error)
+    expect(response.status).not.toHaveBeenCalled()
+    expect(response.send).not.toHaveBeenCalled()
+  })
+
+  it('sends 413 for entity-too-large errors', () => {
+    const { logger, error, request, response, next } = createMocks(false)
+    error.type = 'entity.too.large'
+    const handler = createHomeServerErrorHandler(logger as never)
+
+    handler(error as never, request as never, response as never, next)
+
+    expect(response.status).toHaveBeenCalledWith(413)
+    expect(response.send).toHaveBeenCalledWith(expect.objectContaining({ error: expect.anything() }))
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  it('sends 500 for other errors', () => {
+    const { logger, error, request, response, next } = createMocks(false)
+    const handler = createHomeServerErrorHandler(logger as never)
+
+    handler(error as never, request as never, response as never, next)
+
+    expect(response.status).toHaveBeenCalledWith(500)
+    expect(response.send).toHaveBeenCalledWith(expect.objectContaining({ error: expect.anything() }))
+    expect(next).not.toHaveBeenCalled()
   })
 })

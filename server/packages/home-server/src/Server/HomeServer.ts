@@ -22,6 +22,7 @@ import { Env } from '../Bootstrap/Env'
 import { HomeServerInterface } from './HomeServerInterface'
 import { HomeServerConfiguration } from './HomeServerConfiguration'
 import { createSqliteRequestSerializer } from './SqliteRequestSerializer'
+import { createHomeServerErrorHandler } from './HomeServerErrorHandler'
 
 export class HomeServer implements HomeServerInterface {
   private serverInstance: http.Server | undefined
@@ -89,6 +90,8 @@ export class HomeServer implements HomeServerInterface {
       )
 
       const server = new InversifyExpressServer(container)
+
+      const sqliteRequestSerializer = createSqliteRequestSerializer()
 
       server.setConfig((app) => {
         /* eslint-disable */
@@ -188,7 +191,7 @@ export class HomeServer implements HomeServerInterface {
          * uncommitted rows. Serialize every HTTP request (reads included)
          * per home-server process.
          */
-        app.use(createSqliteRequestSerializer())
+        app.use(sqliteRequestSerializer.middleware)
 
         if (env.get('E2E_TESTING', true) === 'true') {
           app.post('/e2e/activate-premium', (request: Request, response: Response, next: NextFunction) => {
@@ -215,32 +218,8 @@ export class HomeServer implements HomeServerInterface {
       const logger: winston.Logger = winston.loggers.get('home-server')
 
       server.setErrorConfig((app) => {
-        app.use((error: Record<string, unknown>, request: Request, response: Response, _next: NextFunction) => {
-          logger.error(`${error.stack}`, {
-            method: request.method,
-            url: request.url,
-            snjs: request.headers['x-snjs-version'],
-            application: request.headers['x-application-version'],
-            userId: response.locals.user ? response.locals.user.uuid : undefined,
-          })
-
-          if ('type' in error && error.type === 'entity.too.large') {
-            response.status(413).send({
-              error: {
-                message: 'The request payload is too large.',
-              },
-            })
-
-            return
-          }
-
-          response.status(500).send({
-            error: {
-              message:
-                "Unfortunately, we couldn't handle your request. Please try again or contact our support if the error persists.",
-            },
-          })
-        })
+        app.use(createHomeServerErrorHandler(logger))
+        app.use(sqliteRequestSerializer.errorMiddleware)
       })
 
       const port = env.get('PORT', true) ? +env.get('PORT', true) : 3000
