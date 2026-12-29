@@ -29,6 +29,8 @@
     "start:web": "yarn workspace @standardnotes/web start",
     "e2e": "yarn workspace @standardnotes/snjs run start:test-server",
     "e2e:test": "yarn dlx mocha-headless-chrome --timeout 3600000 -f http://localhost:9001/mocha/test.html",
+    "golden:crypto": "node golden/crypto-golden.mjs",
+    "golden:sync": "node golden/sync-golden.mjs",
     "reset": "find . -type dir -name node_modules | xargs rm -rf && rm -rf yarn.lock && yarn install",
     "workspace:list": "yarn workspaces list",
     "upgrade:snjs": "ncu -u '@standardnotes/*' && yarn workspaces foreach -A --verbose run upgrade:snjs",
