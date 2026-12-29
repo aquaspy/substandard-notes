@@ -4079,7 +4079,9 @@ const RAW_RUNTIME_STATE =
           ["helmet", "npm:8.3.1"],\
           ["inversify", "npm:6.0.1"],\
           ["inversify-express-utils", "npm:6.4.3"],\
+          ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:30.5.2"],\
           ["reflect-metadata", "npm:0.2.2"],\
+          ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
           ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["winston", "npm:3.19.0"]\
         ],\

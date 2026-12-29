@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY server/ ./
 
-RUN node .yarn/releases/yarn-4.19.0.cjs install
+RUN node .yarn/releases/yarn-4.19.0.cjs install --immutable
 RUN node .yarn/releases/yarn-4.19.0.cjs build
 
 FROM node:24.24.0-bookworm-slim AS runtime

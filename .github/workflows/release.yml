@@ -37,6 +37,8 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'true'
         run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/desktop @standardnotes/inner-desktop @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client
@@ -78,6 +80,8 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'true'
         run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/desktop @standardnotes/inner-desktop @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client
@@ -120,6 +124,8 @@ jobs:
 
       - name: Install JavaScript dependencies
         working-directory: app
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'true'
         run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/desktop @standardnotes/inner-desktop @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client
@@ -193,6 +199,7 @@ jobs:
         working-directory: app
         env:
           YARN_ENABLE_SCRIPTS: 'false'
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'true'
         run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/mobile @standardnotes/snjs @standardnotes/web
 
       - name: Build the web client and mobile bundle

@@ -81,7 +81,8 @@ export class TypeORMSubscriptionSettingRepository implements SubscriptionSetting
     // increment. The value is stored as text but treated as a signed integer counter, clamped
     // to a minimum of 0. `created_at` is only set when a new row is inserted.
     const uuid = new UniqueEntityId().toString()
-    const isSQLite = (this.ormRepository.manager.connection.options as { type: string }).type === 'sqlite'
+    const connectionType = (this.ormRepository.manager.connection.options as { type: string }).type
+    const isSQLite = connectionType === 'sqlite' || connectionType === 'better-sqlite3'
 
     const query = isSQLite
       ? 'INSERT INTO "subscription_settings" ' +

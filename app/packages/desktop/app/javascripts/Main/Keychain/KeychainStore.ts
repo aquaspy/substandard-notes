@@ -20,14 +20,27 @@ type KeychainFile = {
 
 const availabilityProbe = 'substandard-notes-safe-storage-probe'
 
+const REFUSED_CIPHERTEXT_MESSAGE = /Refusing to use Electron safeStorage/
+
 export class KeychainStore {
   private availabilityCheck: Promise<void> | undefined
+  private queue: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly filePath: string,
     private readonly platform: SafeStoragePlatform,
     private readonly safeStorage: SafeStorageAdapter,
   ) {}
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(() => operation())
+    this.queue = run.then(
+      () => undefined,
+      () => undefined,
+    )
+
+    return run
+  }
 
   async checkAvailable(): Promise<void> {
     this.availabilityCheck ??= this.performAvailabilityCheck().catch((error) => {
@@ -52,6 +65,10 @@ export class KeychainStore {
   }
 
   async get(): Promise<unknown> {
+    return this.enqueue(() => this.getInternal())
+  }
+
+  private async getInternal(): Promise<unknown> {
     await this.checkAvailable()
 
     const encryptedValue = this.readEncryptedValue()
@@ -59,15 +76,32 @@ export class KeychainStore {
       return undefined
     }
 
-    const decrypted = await this.decrypt(encryptedValue)
+    let decrypted: DecryptedString
+    try {
+      decrypted = await this.decrypt(encryptedValue)
+    } catch (error) {
+      if (error instanceof Error && REFUSED_CIPHERTEXT_MESSAGE.test(error.message)) {
+        this.scrubRefusedKeychainFiles()
+      }
+      throw error
+    }
+
     const value = JSON.parse(decrypted.result)
     if (decrypted.shouldReEncrypt) {
-      await this.set(value)
+      try {
+        await this.setInternal(value)
+      } catch {
+        /* Re-encryption is best-effort: the decrypted value is already usable. */
+      }
     }
     return value
   }
 
   async set(value: unknown): Promise<void> {
+    return this.enqueue(() => this.setInternal(value))
+  }
+
+  private async setInternal(value: unknown): Promise<void> {
     await this.checkAvailable()
 
     const plainText = JSON.stringify(value)
@@ -101,11 +135,49 @@ export class KeychainStore {
   }
 
   async clear(): Promise<boolean> {
+    return this.enqueue(async () => this.clearInternal())
+  }
+
+  private clearInternal(): boolean {
     try {
       fs.rmSync(this.filePath, { force: true })
+      this.removeOrphanTemporaryFiles()
+      this.fsyncDirectory(path.dirname(this.filePath))
       return true
     } catch {
       return false
+    }
+  }
+
+  private scrubRefusedKeychainFiles(): void {
+    try {
+      fs.rmSync(this.filePath, { force: true })
+    } catch {
+      /* best effort cleanup */
+    }
+    this.removeOrphanTemporaryFiles()
+    this.fsyncDirectory(path.dirname(this.filePath))
+  }
+
+  private removeOrphanTemporaryFiles(): void {
+    const directory = path.dirname(this.filePath)
+    const prefix = `.${path.basename(this.filePath)}.`
+
+    let entries: string[]
+    try {
+      entries = fs.readdirSync(directory)
+    } catch {
+      return
+    }
+
+    for (const entry of entries) {
+      if (entry.startsWith(prefix) && entry.endsWith('.tmp')) {
+        try {
+          fs.rmSync(path.join(directory, entry), { force: true })
+        } catch {
+          /* best effort cleanup */
+        }
+      }
     }
   }
 
@@ -128,7 +200,7 @@ export class KeychainStore {
         fs.closeSync(fd)
       }
     } catch {
-      /* Directory fsync is not supported on every platform. */
+      /* Directory fsync fails on some platforms (e.g. EPERM/EBADF/EISDIR on Windows). */
     }
   }
 

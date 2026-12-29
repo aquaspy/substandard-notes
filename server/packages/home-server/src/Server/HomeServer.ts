@@ -21,6 +21,7 @@ const robots = require('express-robots-txt')
 import { Env } from '../Bootstrap/Env'
 import { HomeServerInterface } from './HomeServerInterface'
 import { HomeServerConfiguration } from './HomeServerConfiguration'
+import { createSqliteRequestSerializer } from './SqliteRequestSerializer'
 
 export class HomeServer implements HomeServerInterface {
   private serverInstance: http.Server | undefined
@@ -181,43 +182,13 @@ export class HomeServer implements HomeServerInterface {
 
         /**
          * SQLite allows one writer at a time and TypeORM's SQLite driver
-         * shares one connection inside each service. Running two mutating
-         * requests concurrently lets their single-statement transactions
-         * (and the sync batch transaction) collide on that connection.
-         * Serialize mutating HTTP requests per home-server process.
+         * shares one connection inside each service. Running two requests
+         * concurrently lets their transactions collide on that connection,
+         * and a read issued during an open write transaction can observe
+         * uncommitted rows. Serialize every HTTP request (reads included)
+         * per home-server process.
          */
-        let mutationTail: Promise<void> = Promise.resolve()
-        app.use((request: Request, response: Response, next: NextFunction) => {
-          if (request.method === 'GET' || request.method === 'HEAD' || request.method === 'OPTIONS') {
-            next()
-
-            return
-          }
-
-          const waitForTurn = mutationTail
-          let releaseTurn: () => void = () => {}
-          mutationTail = new Promise<void>((resolve) => {
-            releaseTurn = resolve
-          })
-
-          void waitForTurn.then(() => {
-            let released = false
-            const releaseOnce = () => {
-              if (!released) {
-                released = true
-                releaseTurn()
-              }
-            }
-            response.once('finish', releaseOnce)
-            response.once('close', releaseOnce)
-            try {
-              next()
-            } catch (error) {
-              releaseOnce()
-              next(error)
-            }
-          })
-        })
+        app.use(createSqliteRequestSerializer())
 
         if (env.get('E2E_TESTING', true) === 'true') {
           app.post('/e2e/activate-premium', (request: Request, response: Response) => {

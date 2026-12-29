@@ -1,4 +1,7 @@
 import { MapperInterface, Uuid } from '@standardnotes/domain-core'
+import * as fs from 'fs'
+import * as os from 'os'
+import * as path from 'path'
 import { DataSource } from 'typeorm'
 import { Logger } from 'winston'
 
@@ -91,5 +94,42 @@ describe('SQLItemRepository transactions', () => {
     expect(results).toEqual([1, 2, 3])
     expect(order).toEqual([1, 2, 3])
     expect(maxActiveTransactions).toBe(1)
+  })
+})
+
+describe('SQLItemRepository on-disk database configuration', () => {
+  let dataSource: DataSource
+  let temporaryDirectory: string
+
+  beforeAll(async () => {
+    temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'substandard-notes-sqlite-'))
+    dataSource = new DataSource({
+      type: 'better-sqlite3',
+      database: path.join(temporaryDirectory, 'items.sqlite'),
+      entities: [SQLItem],
+      synchronize: true,
+      enableWAL: true,
+      prepareDatabase: (database) => {
+        database.pragma('synchronous = FULL')
+      },
+    })
+    await dataSource.initialize()
+  })
+
+  afterAll(async () => {
+    await dataSource.destroy()
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true })
+  })
+
+  it('uses WAL journal mode on disk', async () => {
+    const rows = await dataSource.query('PRAGMA journal_mode')
+
+    expect(String(rows[0].journal_mode).toLowerCase()).toBe('wal')
+  })
+
+  it('uses synchronous=FULL on disk', async () => {
+    const rows = await dataSource.query('PRAGMA synchronous')
+
+    expect(Number(rows[0].synchronous)).toBe(2)
   })
 })

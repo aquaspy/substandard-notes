@@ -11,6 +11,8 @@ import {
 class FakeSafeStorage implements SafeStorageAdapter {
   public encryptCalls = 0
   public shouldReEncrypt = false
+  public encryptGate: Promise<void> | undefined
+  public encryptShouldFail = false
 
   constructor(
     public available = true,
@@ -23,6 +25,10 @@ class FakeSafeStorage implements SafeStorageAdapter {
 
   async encryptString(plainText: string): Promise<Buffer> {
     this.encryptCalls++
+    await this.encryptGate
+    if (this.encryptShouldFail) {
+      throw new Error('encryption failed')
+    }
     return Buffer.from(`${this.cipherPrefix}encrypted:${plainText}`, 'utf8')
   }
 
@@ -92,7 +98,9 @@ test('round-trips a keychain value atomically with owner-only permissions', asyn
   await store.set(value)
 
   t.true(fs.existsSync(filePath))
-  t.is(fs.statSync(filePath).mode & 0o777, 0o600)
+  if (process.platform !== 'win32') {
+    t.is(fs.statSync(filePath).mode & 0o777, 0o600)
+  }
   t.deepEqual(await store.get(), value)
   t.false(fs.readdirSync(root).some((name) => name.endsWith('.tmp')))
 
@@ -114,7 +122,9 @@ test('re-encrypts the keychain file when safeStorage asks for it', async (t) => 
 
   t.deepEqual(await store.get(), value)
   t.is(safeStorage.encryptCalls, encryptCallsAfterSet + 1)
-  t.is(fs.statSync(filePath).mode & 0o777, 0o600)
+  if (process.platform !== 'win32') {
+    t.is(fs.statSync(filePath).mode & 0o777, 0o600)
+  }
 })
 
 test('rejects malformed or corrupted keychain files instead of returning garbage', async (t) => {
@@ -130,4 +140,69 @@ test('rejects malformed or corrupted keychain files instead of returning garbage
 
   fs.writeFileSync(filePath, JSON.stringify({ version: 2, encrypted: 'abc' }))
   await t.throwsAsync(() => store.get(), { message: /malformed/ })
+})
+
+test('clear() racing an in-flight set() does not resurrect the secret', async (t) => {
+  const root = tempDir()
+  const filePath = path.join(root, 'keychain.safe.json')
+  const safeStorage = new FakeSafeStorage()
+  let releaseEncrypt: () => void = () => {}
+  safeStorage.encryptGate = new Promise<void>((resolve) => {
+    releaseEncrypt = resolve
+  })
+  const store = new KeychainStore(filePath, 'linux', safeStorage)
+
+  const setPromise = store.set({ secret: 'value' })
+  const clearPromise = store.clear()
+  releaseEncrypt()
+
+  await setPromise
+  t.true(await clearPromise)
+  t.false(fs.existsSync(filePath))
+  t.is(await store.get(), undefined)
+})
+
+test('get() returns the decrypted value when re-encryption fails', async (t) => {
+  const root = tempDir()
+  const filePath = path.join(root, 'keychain.safe.json')
+  const safeStorage = new FakeSafeStorage(true, 'v11')
+  const store = new KeychainStore(filePath, 'linux', safeStorage)
+  const value = { identifier: { version: '004', masterKey: 'secret' } }
+
+  await store.set(value)
+  safeStorage.shouldReEncrypt = true
+  safeStorage.encryptShouldFail = true
+
+  t.deepEqual(await store.get(), value)
+  t.true(fs.existsSync(filePath))
+})
+
+test('scrubs a refused Linux v10 keychain file and its orphan temp files', async (t) => {
+  const root = tempDir()
+  const filePath = path.join(root, 'keychain.safe.json')
+  const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage())
+
+  fs.writeFileSync(
+    filePath,
+    JSON.stringify({ version: 1, encrypted: Buffer.from('v10encrypted:secret').toString('base64') }),
+  )
+  fs.writeFileSync(path.join(root, '.keychain.safe.json.999.111.tmp'), 'leftover')
+
+  await t.throwsAsync(() => store.get(), { message: /Refusing to use Electron safeStorage/ })
+
+  t.false(fs.existsSync(filePath))
+  t.false(fs.readdirSync(root).some((name) => name.endsWith('.tmp')))
+})
+
+test('clear() removes orphaned temporary files', async (t) => {
+  const root = tempDir()
+  const filePath = path.join(root, 'keychain.safe.json')
+  const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage())
+
+  await store.set({ secret: 'value' })
+  fs.writeFileSync(path.join(root, '.keychain.safe.json.111.222.tmp'), 'leftover')
+  fs.writeFileSync(path.join(root, '.keychain.safe.json.333.444.tmp'), 'leftover')
+
+  t.true(await store.clear())
+  t.deepEqual(fs.readdirSync(root), [])
 })

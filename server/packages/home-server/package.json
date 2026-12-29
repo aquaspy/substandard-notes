@@ -23,7 +23,8 @@
     "build": "tsc --build",
     "lint": "node ../../scripts/run-eslint.cjs . --ext .ts",
     "lint:fix": "node ../../scripts/run-eslint.cjs . --ext .ts --fix",
-    "start": "yarn node dist/bin/server.js"
+    "start": "yarn node dist/bin/server.js",
+    "test": "node ../../scripts/run-jest.cjs --coverage --no-cache --config=./jest.config.js --runInBand"
   },
   "dependencies": {
     "@standardnotes/api-gateway": "workspace:^",
@@ -49,6 +50,8 @@
     "@types/express": "^4.17.14",
     "@types/jest": "30.0.0",
     "@types/node": "^20.19.43",
+    "jest": "30.5.2",
+    "ts-jest": "^29.4.15",
     "typescript": "6.0.3"
   }
 }

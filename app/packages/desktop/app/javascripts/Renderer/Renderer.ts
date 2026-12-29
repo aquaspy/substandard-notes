@@ -6,6 +6,7 @@ import { StartApplication } from '@web/Application/Device/StartApplication'
 import { IpcRendererEvent } from 'electron/renderer'
 import { CrossProcessBridge } from './CrossProcessBridge'
 import { DesktopDevice } from './DesktopDevice'
+import { migrateKeychain } from './MigrateKeychain'
 import { ElectronMainEvents } from '../Shared/ElectronMainEvents'
 
 declare const DEFAULT_SYNC_SERVER: string
@@ -54,21 +55,8 @@ window.onload = () => {
   void loadAndStartApplication()
 }
 
-async function migrateKeychain(remoteBridge: CrossProcessBridge): Promise<void> {
-  const key = 'keychain'
-  const localStorageValue = window.localStorage.getItem(key)
-
-  if (!localStorageValue) {
-    return
-  }
-
-  console.warn('Migrating keychain from localStorage to safeStorage.')
-  await remoteBridge.setKeychainValue(JSON.parse(localStorageValue))
-  window.localStorage.removeItem(key)
-}
-
 async function createDesktopDevice(remoteBridge: CrossProcessBridge): Promise<DesktopDevice> {
-  await migrateKeychain(remoteBridge)
+  await migrateKeychain(remoteBridge, window.localStorage)
   const appVersion = remoteBridge.appVersion
 
   return new DesktopDevice(remoteBridge, appVersion)

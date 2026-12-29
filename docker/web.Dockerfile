@@ -4,6 +4,7 @@ WORKDIR /src
 
 COPY app/ ./
 
+ENV YARN_ENABLE_IMMUTABLE_INSTALLS=true
 RUN node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/web
 RUN mkdir -p packages/mobile/node_modules/@notifee/react-native/dist \
     && printf 'export type Notification = unknown\n' > packages/mobile/node_modules/@notifee/react-native/dist/index.d.ts

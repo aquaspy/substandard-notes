@@ -1,6 +1,5 @@
 import { app } from 'electron'
 import path from 'path'
-import grantLinuxPasswordsAccess from '../../../grantLinuxPasswordsAccess.html'
 import index from '../../../index.html'
 
 function url(fileName: string): string {
@@ -13,9 +12,6 @@ function url(fileName: string): string {
 export const Urls = {
   get indexHtml(): string {
     return url(index)
-  },
-  get grantLinuxPasswordsAccessHtml(): string {
-    return url(grantLinuxPasswordsAccess)
   },
 }
 
@@ -50,8 +46,5 @@ export const Paths = {
   },
   get preloadJs(): string {
     return path.join(__dirname, 'javascripts/renderer/preload.js')
-  },
-  get grantLinuxPasswordsAccessJs(): string {
-    return path.join(__dirname, 'javascripts/renderer/grantLinuxPasswordsAccess.js')
   },
 }
