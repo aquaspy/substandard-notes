@@ -1,4 +1,4 @@
-import { IpcRendererEvent } from 'electron/renderer'
+import type { IpcRendererEvent } from 'electron/renderer'
 
 export type MainEventHandler = (event: IpcRendererEvent, value: unknown) => void
 

@@ -3,7 +3,7 @@ import {
   DesktopWatchedDirectoriesChanges,
 } from '@web/Application/Device/DesktopSnjsExports'
 import { StartApplication } from '@web/Application/Device/StartApplication'
-import { IpcRendererEvent } from 'electron/renderer'
+import type { IpcRendererEvent } from 'electron/renderer'
 import { CrossProcessBridge } from './CrossProcessBridge'
 import { DesktopDevice } from './DesktopDevice'
 import { migrateKeychain } from './MigrateKeychain'
