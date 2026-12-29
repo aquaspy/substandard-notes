@@ -7688,7 +7688,7 @@ __metadata:
     "@standardnotes/react-native-utils": "npm:1.0.1"
     "@standardnotes/snjs": "workspace:*"
     "@standardnotes/web": "workspace:*"
-    "@tsconfig/react-native": "npm:^3.0.2"
+    "@tsconfig/react-native": "npm:^3.0.10"
     "@types/react": "npm:^19.1.2"
     "@typescript-eslint/eslint-plugin": "npm:^8.32.1"
     "@typescript-eslint/parser": "npm:^8.32.1"
@@ -7708,8 +7708,8 @@ __metadata:
     react-native-keychain: "standardnotes/react-native-keychain#618c3e1f253e6980866ee02a80c3ea66fa6f5bad"
     react-native-mmkv: "npm:^3.2.0"
     react-native-privacy-snapshot: "standardnotes/react-native-privacy-snapshot#653e904c90fc6f2b578da59138f2bfe5d7f942fe"
-    react-native-safe-area-context: "npm:^5.5.1"
-    react-native-share: "npm:^12.0.9"
+    react-native-safe-area-context: "npm:^5.11.1"
+    react-native-share: "npm:^12.3.1"
     react-native-version-info: "npm:^1.1.1"
     react-native-webview: "npm:13.13.5"
     ttag: "npm:^1.8.12"
@@ -8334,10 +8334,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tsconfig/react-native@npm:^3.0.2":
-  version: 3.0.2
-  resolution: "@tsconfig/react-native@npm:3.0.2"
-  checksum: 10/792146b5e249614cc03786ee861297a32188358ba760ef8f2881ea5261021f3757a9c8d75e84814c9a0e22920468939ebc617a66c37f0128f2d817e5eb9d224f
+"@tsconfig/react-native@npm:^3.0.10":
+  version: 3.0.10
+  resolution: "@tsconfig/react-native@npm:3.0.10"
+  checksum: 10/a7c1aef64cefc7f60553b1be5660b6b38aee390442a1b2213bc4ff95f3612b43ea5f5639637522b315a15dbb0202c615b81202f9c520dfbb328b54cad9f871a6
   languageName: node
   linkType: hard
 
@@ -22423,20 +22423,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-safe-area-context@npm:^5.5.1":
-  version: 5.5.1
-  resolution: "react-native-safe-area-context@npm:5.5.1"
+"react-native-safe-area-context@npm:^5.11.1":
+  version: 5.11.1
+  resolution: "react-native-safe-area-context@npm:5.11.1"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/eebb52854549172c1c639908f687ccde0e74261df977eae2b9998643f57eb5c28928934842840c418f628a6d0af783dfb72b4dbce742a2e199ae76a4f7fdc0d4
+  checksum: 10/0bfe4313dd5369b565c8378c66488444d1d35cdb4ff52c050622faed7bcd48f154cd1ddfbda7558cb6265f615ef453f716ab4e38e7a9d379081f59cecd365e39
   languageName: node
   linkType: hard
 
-"react-native-share@npm:^12.0.9":
-  version: 12.0.9
-  resolution: "react-native-share@npm:12.0.9"
-  checksum: 10/ecef9bdaff0303ebefc023f934360a45f14efadba298d97a42dc0c1c8cc7418dc1672103362bd84785f8f646b09ecefcaa8c313d481233116783b81e5b8f93a8
+"react-native-share@npm:^12.3.1":
+  version: 12.3.1
+  resolution: "react-native-share@npm:12.3.1"
+  checksum: 10/9ddd8048cc31b664df95215bcc4d29e406b63eee9137f41dbe4da3d2e078fffd6d8733bfc9492a7abc1fea51aab5a5058540249f4431a52f24c43fbcd34aa9b6
   languageName: node
   linkType: hard
 
