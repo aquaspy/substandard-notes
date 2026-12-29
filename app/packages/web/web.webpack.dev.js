@@ -35,8 +35,9 @@ module.exports = (env, argv) => {
       devMiddleware: {
         writeToDisk: argv.writeToDisk,
       },
-      proxy: {
-        '/assets': {
+      proxy: [
+        {
+          context: ['/assets'],
           target: 'https://assets.standardnotes.com',
           changeOrigin: true,
           secure: false,
@@ -44,7 +45,7 @@ module.exports = (env, argv) => {
             '^/assets': '',
           },
         },
-      },
+      ],
     },
   })
 }
