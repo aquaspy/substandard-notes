@@ -1,15 +1,13 @@
-import * as DOMPurifyLib from 'dompurify'
-import { JSDOM } from 'jsdom'
+/** @jest-environment jsdom */
+import DOMPurify from 'dompurify'
 import {
   dateToLocalizedString,
   setSharedItemDateFormattingLocale,
   sortByKey,
   withoutLastElement,
   compareArrayReferences,
+  sanitizeHtmlString,
 } from './Utils'
-
-const window = new JSDOM('').window
-const DOMPurify = DOMPurifyLib(window as never)
 
 describe('Utils', () => {
   describe('compareArrayReferences', () => {
@@ -51,6 +49,26 @@ describe('Utils', () => {
     const dirty = '<svg><animate onbegin=alert(1) attributeName=x dur=1s>'
     const cleaned = DOMPurify.sanitize(dirty)
     expect(cleaned).toEqual('<svg></svg>')
+  })
+
+  it('sanitizes hostile HTML vectors and keeps normal formatting', () => {
+    const vectors = [
+      '<img src=x onerror=alert(1)>',
+      '<svg><animate onbegin=alert(1) attributeName=x dur=1s>',
+      '<math><mtext><table><mglyph><style><!--</style><img title="--><img src=1 onerror=alert(1)>">',
+      '<form><math><mtext></form><form><mglyph><style></math><img src onerror=alert(1)>',
+      '<a href="javascript:alert(1)">click</a>',
+    ]
+
+    for (const vector of vectors) {
+      const cleaned = sanitizeHtmlString(vector)
+      expect(cleaned).toEqual(DOMPurify.sanitize(vector))
+      expect(cleaned).not.toMatch(/onerror|onbegin|javascript:/i)
+      expect(cleaned).not.toContain('<script')
+    }
+
+    const safe = '<p><strong>Bold</strong><em>italic</em></p><ul><li>one</li></ul><a href="https://example.com">link</a>'
+    expect(sanitizeHtmlString(safe)).toEqual(safe)
   })
 
   it('without last works', () => {

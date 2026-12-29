@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { sanitize } from 'dompurify'
+import DOMPurify from 'dompurify'
 import { escape, find, isArray, mergeWith, remove, uniq, uniqWith } from 'lodash'
 import { AnyRecord } from '@standardnotes/common'
 
@@ -609,7 +609,7 @@ export function convertTimestampToMilliseconds(timestamp: number): number {
 }
 
 export function sanitizeHtmlString(html: string): string {
-  return sanitize(html)
+  return DOMPurify.sanitize(html)
 }
 
 export function escapeHtmlString(html: string): string {
