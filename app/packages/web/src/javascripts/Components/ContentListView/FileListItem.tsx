@@ -18,7 +18,6 @@ import ListItemVaultInfo from './ListItemVaultInfo'
 const FileListItemCard: FunctionComponent<DisplayableListItemProps<FileItem>> = ({
   filesController,
   hideDate,
-  hideIcon,
   hideTags,
   item: file,
   onSelect,
@@ -90,13 +89,9 @@ const FileListItemCard: FunctionComponent<DisplayableListItemProps<FileItem>> = 
       id={file.uuid}
       onClick={onClick}
     >
-      {!hideIcon ? (
-        <div className="mr-0 flex flex-col items-center justify-between p-4.5 pr-3">
-          <IconComponent />
-        </div>
-      ) : (
-        <div className="pr-4" />
-      )}
+      <div className="mr-0 flex flex-col items-center justify-between p-4.5 pr-3">
+        <IconComponent />
+      </div>
       <div className="min-w-0 flex-grow border-b border-solid border-border px-0 py-4">
         <div className="flex items-start justify-between overflow-hidden text-base font-semibold leading-[1.3]">
           <div className="break-word mr-2">{file.title}</div>

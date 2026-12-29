@@ -97,7 +97,7 @@ const LinkedItemBubble = ({
     }
   }
 
-  const [icon, iconClassName] = getIconForItem(link.item, application)
+  const iconData = getIconForItem(link.item, application)
   const tagTitle = getTitleForLinkedTag(link.item, application)
 
   useEffect(() => {
@@ -117,7 +117,8 @@ const LinkedItemBubble = ({
           'group inline-flex min-h-6 cursor-pointer items-center rounded align-middle',
           'bg-passive-4-opacity-variant outline-info hover:bg-contrast focus:bg-contrast outline-1 focus:outline',
           'text-text text-left text-sm hover:no-underline focus:no-underline lg:text-xs',
-          'py-1 pr-2 pl-1',
+          'py-1 pr-2',
+          iconData ? 'pl-1' : 'pl-2',
           className,
         )}
         onFocus={handleFocus}
@@ -126,7 +127,7 @@ const LinkedItemBubble = ({
         title={tagTitle ? tagTitle.longTitle : link.item.title}
         onKeyDown={onKeyDown}
       >
-        <Icon type={icon} className={classNames('mr-1 flex-shrink-0', iconClassName)} size="small" />
+        {iconData && <Icon type={iconData[0]} className={classNames('mr-1 flex-shrink-0', iconData[1])} size="small" />}
         <span className="whitespace-pre-wrap">
           {tagTitle && <span className="text-passive-1">{tagTitle.titlePrefix}</span>}
           {link.type === 'linked-by' && link.item.content_type !== ContentType.TYPES.Tag && (
@@ -157,7 +158,8 @@ const LinkedItemBubble = ({
         ref.current = el
       }}
       className={classNames(
-        'group bg-passive-4-opacity-variant h-6 cursor-pointer items-center rounded py-2 pr-2 pl-1 align-middle text-sm',
+        'group bg-passive-4-opacity-variant h-6 cursor-pointer items-center rounded py-2 pr-2 align-middle text-sm',
+        iconData ? 'pl-1' : 'pl-2',
         'text-text hover:bg-contrast focus:bg-contrast lg:text-xs',
         inlineFlex ? 'inline-flex' : 'flex',
         className,
@@ -168,7 +170,7 @@ const LinkedItemBubble = ({
       title={tagTitle ? tagTitle.longTitle : link.item.title}
       onKeyDown={onKeyDown}
     >
-      <Icon type={icon} className={classNames('mr-1 flex-shrink-0', iconClassName)} size="small" />
+      {iconData && <Icon type={iconData[0]} className={classNames('mr-1 flex-shrink-0', iconData[1])} size="small" />}
       <span className="flex items-center overflow-hidden overflow-ellipsis whitespace-nowrap">
         {tagTitle && <span className="text-passive-1">{tagTitle.titlePrefix}</span>}
         <span className="flex items-center gap-1">

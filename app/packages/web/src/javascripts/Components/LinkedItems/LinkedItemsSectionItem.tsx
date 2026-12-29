@@ -39,7 +39,7 @@ export const LinkedItemsSectionItem = ({
 
   const [isRenamingFile, setIsRenamingFile] = useState(false)
 
-  const [icon, className] = getIconForItem(item, application)
+  const iconData = getIconForItem(item, application)
   const title = item.title ?? ''
 
   const renameFile = async (name: string) => {
@@ -60,7 +60,7 @@ export const LinkedItemsSectionItem = ({
     <div className="relative flex items-center justify-between">
       {isRenamingFile && item instanceof FileItem ? (
         <div className="flex flex-grow items-center gap-4 py-2 pl-3 pr-12">
-          <Icon type={icon} className={classNames('flex-shrink-0', className)} />
+          {iconData && <Icon type={iconData[0]} className={classNames('flex-shrink-0', iconData[1])} />}
           <input
             className="min-w-0 flex-grow bg-default text-sm"
             defaultValue={title}

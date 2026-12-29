@@ -1,14 +1,13 @@
 import { IconType, FileItem, SNNote, SNTag, DecryptedItemInterface, SmartView } from '@standardnotes/snjs'
-import { getIconAndTintForNoteType } from './getIconAndTintForNoteType'
 import { getIconForFileType } from './getIconForFileType'
 import { WebApplicationInterface } from '@standardnotes/ui-services'
 
-export function getIconForItem(item: DecryptedItemInterface, application: WebApplicationInterface): [IconType, string] {
+export function getIconForItem(
+  item: DecryptedItemInterface,
+  _application: WebApplicationInterface,
+): [IconType, string] | null {
   if (item instanceof SNNote) {
-    const editorForNote = application.componentManager.editorForNote(item)
-    const [icon, tint] = getIconAndTintForNoteType(editorForNote.noteType)
-    const className = `text-accessory-tint-${tint}`
-    return [icon, className]
+    return null
   } else if (item instanceof FileItem) {
     const icon = getIconForFileType(item.mimeType)
     return [icon, 'text-info']

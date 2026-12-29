@@ -38,7 +38,7 @@ import { requestCloseAllOpenModalsAndPopovers } from '../../Utils/CloseOpenModal
 type CommandPaletteItem = {
   id: string
   description: string
-  icon: React.JSX.Element
+  icon: React.JSX.Element | null
   shortcut?: PlatformedKeyboardShortcut
   resultRange?: [number, number]
 } & ({ section: 'notes' | 'files' | 'tags'; itemUuid: string } | { section: 'commands' })
@@ -213,7 +213,7 @@ function CommandPalette() {
 
   const createItemForInteractableItem = useCallback(
     (item: DecryptedItemInterface): CommandPaletteItem => {
-      const icon = getIconForItem(item, application)
+      const iconData = getIconForItem(item, application)
       let section: 'notes' | 'files' | 'tags'
       if (item instanceof SNNote) {
         section = 'notes'
@@ -229,7 +229,7 @@ function CommandPalette() {
         id: UuidGenerator.GenerateUuid(),
         itemUuid: item.uuid,
         description: item.title || c('B2.NavSharedUI.Placeholder').t`Untitled`,
-        icon: <Icon type={icon[0]} className={item instanceof SNNote ? icon[1] : ''} />,
+        icon: iconData ? <Icon type={iconData[0]} className={item instanceof SNNote ? iconData[1] : ''} /> : null,
       }
     },
     [application],

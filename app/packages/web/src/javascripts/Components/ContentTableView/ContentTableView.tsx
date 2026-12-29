@@ -13,7 +13,6 @@ import {
   TagMutator,
   isSystemView,
   isSmartView,
-  isNote,
 } from '@standardnotes/snjs'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { c } from 'ttag'
@@ -30,7 +29,6 @@ import LinkedItemBubble from '../LinkedItems/LinkedItemBubble'
 import LinkedItemsPanel from '../LinkedItems/LinkedItemsPanel'
 import { MutuallyExclusiveMediaQueryBreakpoints, useMediaQuery } from '@/Hooks/useMediaQuery'
 import { useApplication } from '../ApplicationProvider'
-import { getIconAndTintForNoteType } from '@/Utils/Items/Icons/getIconAndTintForNoteType'
 import NotesOptions from '../NotesOptions/NotesOptions'
 import { useItemLinks } from '@/Hooks/useItemLinks'
 import { ItemLink } from '@/Utils/Items/Search/ItemLink'
@@ -135,15 +133,10 @@ const ItemLinksCell = ({ item }: { item: DecryptedItemInterface }) => {
   )
 }
 
-const ItemNameCell = ({ item, hideIcon }: { item: DecryptedItemInterface; hideIcon: boolean }) => {
+const ItemNameCell = ({ item }: { item: DecryptedItemInterface }) => {
   const application = useApplication()
   const [backupInfo, setBackupInfo] = useState<FileBackupRecord | undefined>(undefined)
   const isItemFile = item instanceof FileItem
-
-  const editor = isNote(item) ? application.componentManager.editorForNote(item) : undefined
-  const noteType = isNote(item) ? item.noteType : editor ? editor.noteType : undefined
-
-  const [noteIcon, noteIconTint] = getIconAndTintForNoteType(noteType)
 
   useEffect(() => {
     if (isItemFile) {
@@ -153,23 +146,19 @@ const ItemNameCell = ({ item, hideIcon }: { item: DecryptedItemInterface; hideIc
 
   return (
     <div className="flex items-center gap-3 whitespace-normal">
-      <span className="relative">
-        {!hideIcon ? (
-          isItemFile ? (
-            getFileIconComponent(getIconForFileType(item.mimeType), 'w-6 h-6 flex-shrink-0')
-          ) : (
-            <Icon type={noteIcon} className={`text-accessory-tint-${noteIconTint}`} />
-          )
-        ) : null}
-        {backupInfo && (
-          <div
-            className="absolute bottom-1 right-1 translate-x-1/2 translate-y-1/2 rounded-full bg-default text-success"
-            title={c('B3.Notes.NoteList.Info').t`File is backed up locally`}
-          >
-            <Icon size="small" type="check-circle-filled" />
-          </div>
-        )}
-      </span>
+      {isItemFile && (
+        <span className="relative">
+          {getFileIconComponent(getIconForFileType(item.mimeType), 'w-6 h-6 flex-shrink-0')}
+          {backupInfo && (
+            <div
+              className="absolute bottom-1 right-1 translate-x-1/2 translate-y-1/2 rounded-full bg-default text-success"
+              title={c('B3.Notes.NoteList.Info').t`File is backed up locally`}
+            >
+              <Icon size="small" type="check-circle-filled" />
+            </div>
+          )}
+        </span>
+      )}
       <span className="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium">{item.title}</span>
       <ListItemVaultInfo item={item} />
       {item.protected && (
@@ -230,7 +219,7 @@ const ContentTableView = ({ application, items }: Props) => {
 
   const { sortBy, sortDirection } = application.itemListController.displayOptions
   const sortReversed = sortDirection === 'asc'
-  const { hideDate, hideEditorIcon: hideIcon, hideTags } = application.itemListController.webDisplayOptions
+  const { hideDate, hideTags } = application.itemListController.webDisplayOptions
 
   const onSortChange = useCallback(
     async (sortBy: keyof SortableItem, sortReversed: boolean) => {
@@ -284,7 +273,7 @@ const ContentTableView = ({ application, items }: Props) => {
       {
         name: c('B3.Notes.NoteList.Label').t`Name`,
         sortBy: 'title',
-        cell: (item) => <ItemNameCell item={item} hideIcon={hideIcon} />,
+        cell: (item) => <ItemNameCell item={item} />,
       },
       {
         name: c('B3.Notes.NoteList.Label').t`Upload date`,
@@ -308,7 +297,7 @@ const ContentTableView = ({ application, items }: Props) => {
         cell: (item) => <AttachedToCell item={item} />,
       },
     ],
-    [hideDate, hideIcon, hideTags, isLargeBreakpoint, isMediumBreakpoint, isSmallBreakpoint, listHasFiles],
+    [hideDate, hideTags, isLargeBreakpoint, isMediumBreakpoint, isSmallBreakpoint, listHasFiles],
   )
 
   const getRowId = useCallback((item: DecryptedItemInterface) => item.uuid, [])

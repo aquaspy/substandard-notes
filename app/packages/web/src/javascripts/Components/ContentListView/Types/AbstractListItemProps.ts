@@ -12,7 +12,6 @@ export type AbstractListItemProps<I extends ListableContentItem> = {
   notesController: NotesController
   onSelect: (item: ListableContentItem, userTriggered?: boolean) => Promise<{ didSelect: boolean }>
   hideDate: boolean
-  hideIcon: boolean
   hideTags: boolean
   hidePreview: boolean
   item: I
@@ -30,7 +29,6 @@ export function doListItemPropsMeritRerender(
   const simpleComparison: (keyof AbstractListItemProps<ListableContentItem>)[] = [
     'onSelect',
     'hideDate',
-    'hideIcon',
     'hideTags',
     'hidePreview',
     'selected',

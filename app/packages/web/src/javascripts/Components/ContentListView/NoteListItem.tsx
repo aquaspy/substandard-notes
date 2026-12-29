@@ -1,7 +1,6 @@
 import { isFile, SNNote } from '@standardnotes/snjs'
 import { observer } from 'mobx-react-lite'
 import { FunctionComponent, MouseEvent, useCallback, useRef } from 'react'
-import Icon from '@/Components/Icon/Icon'
 import ListItemConflictIndicator from './ListItemConflictIndicator'
 import ListItemFlagIcons from './ListItemFlagIcons'
 import ListItemTags from './ListItemTags'
@@ -12,7 +11,6 @@ import ListItemNotePreviewText from './ListItemNotePreviewText'
 import { ListItemTitle } from './ListItemTitle'
 import { log, LoggingDomain } from '@/Logging'
 import { classNames } from '@standardnotes/utils'
-import { getIconAndTintForNoteType } from '@/Utils/Items/Icons/getIconAndTintForNoteType'
 import ListItemVaultInfo from './ListItemVaultInfo'
 import { NoteDragDataFormat } from '../Tags/DragNDrop'
 import { MutuallyExclusiveMediaQueryBreakpoints, useMediaQuery } from '@/Hooks/useMediaQuery'
@@ -24,7 +22,6 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
   notesController,
   onSelect,
   hideDate,
-  hideIcon,
   hideTags,
   hidePreview,
   item,
@@ -35,12 +32,8 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
   isNextItemTiled,
 }) => {
   const listItemRef = useRef<HTMLDivElement>(null)
-  const liveItem = useItem<SNNote>(item.uuid)
+  useItem<SNNote>(item.uuid)
 
-  const editor = liveItem ? application.componentManager.editorForNote(liveItem) : undefined
-  const noteType = liveItem?.noteType ? liveItem.noteType : editor ? editor.noteType : undefined
-
-  const [icon, tint] = getIconAndTintForNoteType(noteType)
   const hasFiles = application.items.itemsReferencingItem(item).filter(isFile).length > 0
 
   const openNoteContextMenu = (posX: number, posY: number) => {
@@ -104,14 +97,24 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
       throw new Error('List item ref is not set')
     }
 
-    const element = listItemRef.current.cloneNode(true)
-    // Only keep icon & title in drag preview
-    Array.from(element.childNodes[1].childNodes).forEach((node, key) => {
-      if (key !== 0) {
-        node.remove()
+    const element = listItemRef.current.cloneNode(true) as HTMLDivElement
+    // Only keep the leading spacer & title in the drag preview. Select by
+    // data attribute / structure rather than child index so layout changes
+    // to sibling columns cannot break the preview.
+    const content = element.querySelector('[data-note-list-item-content]')
+    if (content) {
+      Array.from(content.childNodes).forEach((node, key) => {
+        if (key !== 0) {
+          node.remove()
+        }
+      })
+      let sibling = content.nextSibling
+      while (sibling) {
+        const nextSibling = sibling.nextSibling
+        sibling.remove()
+        sibling = nextSibling
       }
-    })
-    element.childNodes[2].remove()
+    }
     if (element instanceof HTMLDivElement) {
       element.style.width = `${listItemRef.current.clientWidth}px`
       element.style.position = 'absolute'
@@ -130,11 +133,7 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
       role="button"
       className={classNames(
         'content-list-item flex w-full cursor-pointer items-stretch border-l-2 text-text',
-        selected
-          ? `selected ${
-              application.itemListController.isMultipleSelectionMode ? 'border-info' : `border-accessory-tint-${tint}`
-            }`
-          : 'border-transparent',
+        selected ? 'selected border-info' : 'border-transparent',
         isPreviousItemTiled && 'mt-3 border-t border-t-border',
         isNextItemTiled && 'mb-3 border-b border-b-border',
       )}
@@ -162,14 +161,13 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
         <div className="mr-0 flex flex-col items-center justify-between gap-2 p-4 pr-4">
           <CheckIndicator className="md:!h-5 md:!w-5" checked={selected} />
         </div>
-      ) : !hideIcon ? (
-        <div className="mr-0 flex flex-col items-center justify-between gap-2 p-4 pr-4">
-          <Icon type={icon} className={`text-accessory-tint-${tint}`} />
-        </div>
       ) : (
         <div className="pr-4" />
       )}
-      <div className={`min-w-0 flex-grow ${hasOffsetBorder && 'border-b border-solid border-border'} px-0 py-4`}>
+      <div
+        data-note-list-item-content
+        className={`min-w-0 flex-grow ${hasOffsetBorder && 'border-b border-solid border-border'} px-0 py-4`}
+      >
         <ListItemTitle item={item} />
         <ListItemNotePreviewText item={item} hidePreview={hidePreview} />
         <ListItemMetadata item={item} hideDate={hideDate} sortBy={sortBy} />

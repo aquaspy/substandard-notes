@@ -97,7 +97,6 @@ export class ItemListController
     hideTags: true,
     hideDate: false,
     hideNotePreview: false,
-    hideEditorIcon: false,
   }
   isTableViewEnabled = false
   private reloadItemsPromise?: Promise<unknown>
@@ -746,11 +745,6 @@ export class ItemListController
       this.preferences.getValue(PrefKey.NotesHideTags, PrefDefaults[PrefKey.NotesHideTags]),
     )
 
-    newWebDisplayOptions.hideEditorIcon = resolveBooleanPreference(
-      selectedTagPreferences?.hideEditorIcon,
-      this.preferences.getValue(PrefKey.NotesHideEditorIcon, PrefDefaults[PrefKey.NotesHideEditorIcon]),
-    )
-
     const displayOptionsChanged =
       newDisplayOptions.sortBy !== this.displayOptions.sortBy ||
       newDisplayOptions.sortDirection !== this.displayOptions.sortDirection ||
@@ -760,7 +754,6 @@ export class ItemListController
       newDisplayOptions.includeProtected !== this.displayOptions.includeProtected ||
       newWebDisplayOptions.hideNotePreview !== this.webDisplayOptions.hideNotePreview ||
       newWebDisplayOptions.hideDate !== this.webDisplayOptions.hideDate ||
-      newWebDisplayOptions.hideEditorIcon !== this.webDisplayOptions.hideEditorIcon ||
       newWebDisplayOptions.hideTags !== this.webDisplayOptions.hideTags
 
     this.displayOptions = newDisplayOptions

@@ -116,7 +116,6 @@ const DisplayOptionsMenu: FunctionComponent<DisplayOptionsMenuProps> = ({
       ),
       hideDate: application.getPreference(PrefKey.NotesHideDate, PrefDefaults[PrefKey.NotesHideDate]),
       hideTags: application.getPreference(PrefKey.NotesHideTags, PrefDefaults[PrefKey.NotesHideTags]),
-      hideEditorIcon: application.getPreference(PrefKey.NotesHideEditorIcon, PrefDefaults[PrefKey.NotesHideEditorIcon]),
       newNoteTitleFormat: application.getPreference(
         PrefKey.NewNoteTitleFormat,
         PrefDefaults[PrefKey.NewNoteTitleFormat],
@@ -267,10 +266,6 @@ const DisplayOptionsMenu: FunctionComponent<DisplayOptionsMenuProps> = ({
     void changePreferences({ hideProtected: !preferences.hideProtected })
   }, [preferences, changePreferences])
 
-  const toggleEditorIcon = useCallback(() => {
-    void changePreferences({ hideEditorIcon: !preferences.hideEditorIcon })
-  }, [preferences, changePreferences])
-
   const toggleEntryMode = useCallback(() => {
     void changePreferences({ entryMode: isDailyEntry ? 'normal' : 'daily' })
   }, [isDailyEntry, changePreferences])
@@ -379,14 +374,6 @@ const DisplayOptionsMenu: FunctionComponent<DisplayOptionsMenuProps> = ({
           onChange={toggleHideTags}
         >
           {c('B3.Notes.NoteList.Action').t`Show tags`}
-        </MenuSwitchButtonItem>
-        <MenuSwitchButtonItem
-          disabled={controlsDisabled}
-          className="py-1 hover:bg-contrast focus:bg-info-backdrop"
-          checked={!preferences.hideEditorIcon}
-          onChange={toggleEditorIcon}
-        >
-          {c('B3.Notes.NoteList.Action').t`Show icon`}
         </MenuSwitchButtonItem>
       </MenuSection>
 

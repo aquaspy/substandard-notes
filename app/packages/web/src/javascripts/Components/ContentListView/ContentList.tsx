@@ -22,7 +22,7 @@ const ContentList: FunctionComponent<Props> = ({ application, items, selectedUui
   const { filesController, itemListController, navigationController, notesController } = application
 
   const { selectPreviousItem, selectNextItem } = itemListController
-  const { hideTags, hideDate, hideNotePreview, hideEditorIcon } = itemListController.webDisplayOptions
+  const { hideTags, hideDate, hideNotePreview } = itemListController.webDisplayOptions
   const { sortBy } = itemListController.displayOptions
   const selectedTag = navigationController.selected
 
@@ -104,7 +104,6 @@ const ContentList: FunctionComponent<Props> = ({ application, items, selectedUui
             hideDate={hideDate}
             hidePreview={hideNotePreview}
             hideTags={hideTags}
-            hideIcon={hideEditorIcon}
             sortBy={sortBy}
             filesController={filesController}
             onSelect={selectItem}
