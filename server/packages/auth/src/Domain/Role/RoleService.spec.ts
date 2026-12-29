@@ -213,12 +213,15 @@ describe('RoleService', () => {
       await createService().setOfflineUserRole(offlineUserSubscription)
 
       expect(roleRepository.findOneByName).toHaveBeenCalledWith(RoleName.NAMES.ProUser)
-      expect(offlineUserSubscriptionRepository.save).toHaveBeenCalledWith({
-        endsAt: 100,
-        cancelled: false,
-        planName: SubscriptionName.ProPlan,
-        roles: Promise.resolve([proRole]),
-      })
+      expect(offlineUserSubscriptionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          endsAt: 100,
+          cancelled: false,
+          planName: SubscriptionName.ProPlan,
+          roles: expect.any(Promise),
+        }),
+      )
+      expect(await offlineUserSubscription.roles).toEqual([proRole])
     })
 
     it('should not set offline role if no role name exists for subscription name', async () => {

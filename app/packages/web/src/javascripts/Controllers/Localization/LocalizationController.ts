@@ -41,6 +41,7 @@ export class LocalizationController extends AbstractViewController implements In
     private readonly preferencesController: PreferencesController,
     private readonly routeService: RouteServiceInterface,
     eventBus: InternalEventBusInterface,
+    private readonly reloadPage: () => void = () => window.location.reload(),
   ) {
     super(eventBus)
 
@@ -149,7 +150,7 @@ export class LocalizationController extends AbstractViewController implements In
       setPendingLocaleSwitch(locale)
     }
 
-    window.location.reload()
+    this.reloadPage()
   }
 
   private async showLocaleSwitchedToast(locale: string): Promise<void> {

@@ -71,21 +71,23 @@ describe('Register', () => {
       }),
     ).toEqual({ success: true, result: { response: { foo: 'bar' }, session } })
 
-    expect(userRepository.save).toHaveBeenCalledWith({
-      email: 'test@test.te',
-      encryptedPassword: expect.any(String),
-      encryptedServerKey: 'test',
-      serverEncryptionVersion: 1,
-      pwCost: 11,
-      pwNonce: undefined,
-      pwSalt: 'qweqwe',
-      updatedWithUserAgent: 'Mozilla',
-      uuid: expect.any(String),
-      version: '004',
-      roles: Promise.resolve([]),
-      createdAt: new Date(1),
-      updatedAt: new Date(1),
-    })
+    expect(userRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'test@test.te',
+        encryptedPassword: expect.any(String),
+        encryptedServerKey: 'test',
+        serverEncryptionVersion: 1,
+        pwCost: 11,
+        pwNonce: undefined,
+        pwSalt: 'qweqwe',
+        updatedWithUserAgent: 'Mozilla',
+        uuid: 'test',
+        version: '004',
+        roles: expect.any(Promise),
+        createdAt: new Date(1),
+        updatedAt: new Date(1),
+      }),
+    )
 
     expect(applyDefaultSettings.execute).toHaveBeenCalled()
   })
@@ -110,21 +112,23 @@ describe('Register', () => {
       }),
     ).toEqual({ success: true, result: { response: { foo: 'bar' }, session } })
 
-    expect(userRepository.save).toHaveBeenCalledWith({
-      email: 'test@test.te',
-      encryptedPassword: expect.any(String),
-      encryptedServerKey: 'test',
-      serverEncryptionVersion: 1,
-      pwCost: 11,
-      pwNonce: undefined,
-      pwSalt: 'qweqwe',
-      updatedWithUserAgent: 'Mozilla',
-      uuid: expect.any(String),
-      version: '004',
-      createdAt: new Date(1),
-      updatedAt: new Date(1),
-      roles: Promise.resolve([role]),
-    })
+    expect(userRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'test@test.te',
+        encryptedPassword: expect.any(String),
+        encryptedServerKey: 'test',
+        serverEncryptionVersion: 1,
+        pwCost: 11,
+        pwNonce: undefined,
+        pwSalt: 'qweqwe',
+        updatedWithUserAgent: 'Mozilla',
+        uuid: 'test',
+        version: '004',
+        createdAt: new Date(1),
+        updatedAt: new Date(1),
+        roles: expect.any(Promise),
+      }),
+    )
   })
 
   it('should fail to register if applying default settings fails', async () => {

@@ -27,7 +27,6 @@ jest.mock('@standardnotes/toast', () => ({
 }))
 
 describe('LocalizationController', () => {
-  const originalLocation = window.location
   let reload: jest.Mock
   let localizationEnabled: boolean
 
@@ -45,6 +44,7 @@ describe('LocalizationController', () => {
       {} as never,
       { getRoute: () => ({ type: 'none' }) } as never,
       { addEventHandler: jest.fn() } as never,
+      () => reload(),
     )
 
   const sendEvent = (controller: LocalizationController, type: ApplicationEvent) =>
@@ -67,11 +67,6 @@ describe('LocalizationController', () => {
 
   beforeEach(() => {
     reload = jest.fn()
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      writable: true,
-      value: { ...originalLocation, protocol: 'http:', reload },
-    })
 
     localizationEnabled = true
     setBrowserLanguages(['en-US'])
@@ -86,10 +81,6 @@ describe('LocalizationController', () => {
     sessionStorage.clear()
     localizationStore.setAvailableLocales({})
     localizationStore.setCurrentLocale('en_US')
-  })
-
-  afterAll(() => {
-    Object.defineProperty(window, 'location', { configurable: true, writable: true, value: originalLocation })
   })
 
   it('shows a toast after the reload when switching languages', async () => {
