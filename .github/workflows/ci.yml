@@ -31,7 +31,7 @@ jobs:
 
       - name: Build local workspace dependencies and crypto/snjs bundles
         working-directory: app
-        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rpt --from @standardnotes/snjs run build
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rp --topological-dev --from @standardnotes/snjs run build
 
       - name: Verify protocol 004 golden fixture
         working-directory: app
@@ -54,7 +54,7 @@ jobs:
 
       - name: Build local workspace dependencies and crypto/snjs bundles
         working-directory: app
-        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rpt --from @standardnotes/snjs run build
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rp --topological-dev --from @standardnotes/snjs run build
 
       - name: Install and build server
         working-directory: server
@@ -168,7 +168,7 @@ jobs:
 
       - name: Build shared workspace packages
         working-directory: app
-        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rpt --from '{@standardnotes/snjs,@standardnotes/styles,@standardnotes/icons,@standardnotes/i18n}' run build
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rp --topological-dev --from '{@standardnotes/snjs,@standardnotes/styles,@standardnotes/icons,@standardnotes/i18n}' run build
 
       - name: Run app lint
         working-directory: app
