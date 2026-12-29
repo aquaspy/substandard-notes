@@ -1,4 +1,10 @@
 {
-  "presets": ["@babel/preset-typescript", "@babel/preset-env"],
-  "plugins": [["@babel/plugin-transform-react-jsx"], "@babel/plugin-proposal-class-properties"]
+  "presets": [
+    "@babel/preset-typescript",
+    ["@babel/preset-env", { "targets": { "chrome": "80", "safari": "11" } }]
+  ],
+  "plugins": [
+    ["@babel/plugin-transform-react-jsx", { "runtime": "classic" }],
+    "@babel/plugin-transform-class-properties"
+  ]
 }

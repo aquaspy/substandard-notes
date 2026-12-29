@@ -49,8 +49,8 @@
     "@standardnotes/snjs": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.21",
-    "@babel/preset-env": "^7.29.20",
+    "@babel/core": "8.1.9",
+    "@babel/preset-env": "8.1.5",
     "@commitlint/cli": "^17.6.7",
     "@commitlint/config-conventional": "^17.6.7",
     "@standardnotes/config": "^2.4.3",

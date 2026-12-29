@@ -2,7 +2,6 @@ module.exports = function (api) {
   api.cache.forever()
 
   return {
-    presets: ['@babel/preset-env'],
-    plugins: ['@babel/plugin-syntax-dynamic-import'],
+    presets: [['@babel/preset-env', { targets: { chrome: '80', safari: '11' } }]],
   }
 }
