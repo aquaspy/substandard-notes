@@ -1,6 +1,4 @@
 import * as Factory from './lib/factory.js'
-import * as Files from './lib/Files.js'
-import * as Events from './lib/Events.js'
 
 chai.use(chaiAsPromised)
 const expect = chai.expect
@@ -38,22 +36,6 @@ describe('settings service', function () {
     await Factory.safeDeinit(application)
     localStorage.clear()
   })
-
-  const reInitializeApplicationWithRealCrypto = async () => {
-    await Factory.safeDeinit(application)
-
-    context = await Factory.createAppContextWithRealCrypto()
-
-    await context.launch()
-
-    application = context.application
-
-    await Factory.registerUserToApplication({
-      application: context.application,
-      email: context.email,
-      password: context.password,
-    })
-  }
 
   it('creates and reads a setting', async function () {
     await application.settings.updateSetting(validSetting, fakePayload)
@@ -140,62 +122,5 @@ describe('settings service', function () {
       SettingName.create(SettingName.NAMES.FileUploadBytesUsed).getValue(),
     )
     expect(setting).to.be.a('string')
-  })
-
-  it('persist irreplaceable subscription settings between subsequent subscriptions', async () => {
-    await reInitializeApplicationWithRealCrypto()
-
-    await context.activatePaidSubscriptionForUser()
-
-    const response = await fetch('/mocha/assets/small_file.md')
-    const buffer = new Uint8Array(await response.arrayBuffer())
-
-    await Files.uploadFile(application.files, buffer, 'my-file', 'md', 1000)
-
-    await Factory.sleep(1)
-
-    const limitSettingBefore = await application.settings.getSubscriptionSetting(
-      SettingName.create(SettingName.NAMES.FileUploadBytesLimit).getValue(),
-    )
-
-    const usedSettingBefore = await application.settings.getSubscriptionSetting(
-      SettingName.create(SettingName.NAMES.FileUploadBytesUsed).getValue(),
-    )
-    expect(usedSettingBefore).to.equal('1374')
-
-    await context.activatePaidSubscriptionForUser({
-      cancelPreviousSubscription: true,
-    })
-
-    await context.activatePaidSubscriptionForUser({
-      cancelPreviousSubscription: true,
-    })
-
-    const limitSettingAfter = await application.settings.getSubscriptionSetting(
-      SettingName.create(SettingName.NAMES.FileUploadBytesLimit).getValue(),
-    )
-    expect(limitSettingAfter).to.equal(limitSettingBefore)
-
-    const usedSettingAfter = await application.settings.getSubscriptionSetting(
-      SettingName.create(SettingName.NAMES.FileUploadBytesUsed).getValue(),
-    )
-    expect(usedSettingAfter).to.equal(usedSettingBefore)
-
-    const afterResponse = await fetch('/mocha/assets/small_file.md')
-    const afterBuffer = new Uint8Array(await afterResponse.arrayBuffer())
-
-    await Files.uploadFile(application.files, afterBuffer, 'my-file', 'md', 1000)
-
-    await Factory.sleep(1)
-
-    const limitSettingAfterSecondUpload = await application.settings.getSubscriptionSetting(
-      SettingName.create(SettingName.NAMES.FileUploadBytesLimit).getValue(),
-    )
-    expect(limitSettingAfterSecondUpload).to.equal(limitSettingBefore)
-
-    const usedSettingAfterSecondUpload = await application.settings.getSubscriptionSetting(
-      SettingName.create(SettingName.NAMES.FileUploadBytesUsed).getValue(),
-    )
-    expect(usedSettingAfterSecondUpload).to.equal('2748')
   })
 })

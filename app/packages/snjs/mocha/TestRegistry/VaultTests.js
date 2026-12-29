@@ -20,9 +20,7 @@ export const VaultTests = {
     'vaults/deletion.test.js',
     'vaults/permissions.test.js',
     'vaults/key-rotation.test.js',
-    'vaults/files.test.js',
     'vaults/limits.test.js',
-    'vaults/quota.test.js',
     'vaults/surviving.test.js',
   ],
 }

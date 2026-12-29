@@ -65,6 +65,10 @@ COOKIE_SAME_SITE=Lax
 LOG_LEVEL=error
 EOF
 
+if [[ -n "${HOME_SERVER_EXTRA_ENV:-}" ]]; then
+  printf '%s\n' "$HOME_SERVER_EXTRA_ENV" >> "$TMP_DIR/.env"
+fi
+
 (
   cd "$TMP_DIR"
   exec env NODE_ENV=production node --require "$PNP_PATH" "$SERVER_ENTRY" >"$LOG_PATH" 2>&1

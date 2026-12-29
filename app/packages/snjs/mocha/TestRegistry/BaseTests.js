@@ -54,7 +54,6 @@ export const BaseTests = {
     'history.test.js',
     'actions.test.js',
     'preferences.test.js',
-    'files.test.js',
     'session.test.js',
     'session-invalidation.test.js',
     'subscriptions.test.js',

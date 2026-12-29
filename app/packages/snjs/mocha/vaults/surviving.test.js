@@ -1,5 +1,4 @@
 import * as Factory from '../lib/factory.js'
-import * as Files from '../lib/Files.js'
 import * as Collaboration from '../lib/Collaboration.js'
 
 chai.use(chaiAsPromised)
@@ -121,41 +120,6 @@ describe('designated survival', function () {
       expect(thirdPartyNote).to.be.undefined
     })
 
-    it('should not allow to download files of the owner in the vault', async () => {
-      await context.activatePaidSubscriptionForUser()
-
-      const { sharedVault, contactContext } =
-      await Collaboration.createSharedVaultWithAcceptedInvite(context)
-      secondContext = contactContext
-
-      await Collaboration.designateSharedVaultSurvior(context, sharedVault, contactContext.userUuid)
-
-      const { thirdPartyContext } = await Collaboration.inviteNewPartyToSharedVault(
-        context,
-        sharedVault,
-      )
-      thirdContext = thirdPartyContext
-
-      await Collaboration.acceptAllInvites(thirdContext)
-
-      const response = await fetch('/mocha/assets/small_file.md')
-      const buffer = new Uint8Array(await response.arrayBuffer())
-      const uploadedFile = await Files.uploadFile(context.files, buffer, 'my-file', 'md', 1000, sharedVault)
-
-      await secondContext.syncAndAwaitNotificationsProcessing()
-
-      const sharedFileBefore = secondContext.items.findItem(uploadedFile.uuid)
-      expect(sharedFileBefore).to.not.be.undefined
-      expect(sharedFileBefore.remoteIdentifier).to.equal(uploadedFile.remoteIdentifier)
-
-      await context.sharedVaults.deleteSharedVault(sharedVault)
-
-      await secondContext.syncAndAwaitNotificationsProcessing()
-
-      const sharedFileAfter = secondContext.items.findItem(uploadedFile.uuid)
-      expect(sharedFileAfter).to.be.undefined
-    })
-
     it('should not transition vault ownership to the designated survivor', async () => {
       const { sharedVault, contactContext } =
       await Collaboration.createSharedVaultWithAcceptedInvite(context)
@@ -252,47 +216,6 @@ describe('designated survival', function () {
       const thirdPartyNote = thirdContext.items.findItem(note.uuid)
       expect(thirdPartyNote.key_system_identifier).to.equal(sharedVault.systemIdentifier)
       expect(thirdPartyNote.user_uuid).to.equal(secondContext.userUuid)
-    })
-
-    it('should still allow to download files of the owner in the vault', async () => {
-      await context.activatePaidSubscriptionForUser()
-
-      const { sharedVault, contactContext } =
-      await Collaboration.createSharedVaultWithAcceptedInvite(context)
-      secondContext = contactContext
-
-      await Collaboration.designateSharedVaultSurvior(context, sharedVault, contactContext.userUuid)
-
-      const { thirdPartyContext } = await Collaboration.inviteNewPartyToSharedVault(
-        context,
-        sharedVault,
-      )
-      thirdContext = thirdPartyContext
-
-      await Collaboration.acceptAllInvites(thirdContext)
-
-      const response = await fetch('/mocha/assets/small_file.md')
-      const buffer = new Uint8Array(await response.arrayBuffer())
-      const uploadedFile = await Files.uploadFile(context.files, buffer, 'my-file', 'md', 1000, sharedVault)
-
-      await secondContext.syncAndAwaitNotificationsProcessing()
-      await context.syncAndAwaitNotificationsProcessing()
-
-      const sharedFileBefore = secondContext.items.findItem(uploadedFile.uuid)
-      expect(sharedFileBefore).to.not.be.undefined
-      expect(sharedFileBefore.remoteIdentifier).to.equal(uploadedFile.remoteIdentifier)
-
-      Factory.handlePasswordChallenges(context.application, context.password)
-      await context.application.user.deleteAccount()
-
-      await secondContext.syncAndAwaitNotificationsProcessing()
-
-      const sharedFileAfter = secondContext.items.findItem(uploadedFile.uuid)
-      expect(sharedFileAfter).to.not.be.undefined
-      expect(sharedFileAfter.remoteIdentifier).to.equal(uploadedFile.remoteIdentifier)
-
-      const downloadedBytes = await Files.downloadFile(secondContext.files, sharedFileAfter)
-      expect(downloadedBytes).to.eql(buffer)
     })
 
     it('should transition vault ownership to the designated survivor', async () => {

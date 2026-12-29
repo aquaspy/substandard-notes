@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <title>Mocha Tests</title>
   <link href="assets/mocha.css" rel="stylesheet" />
-  <script src="https://unpkg.com/chai@4.3.6/chai.js"></script>
+  <script src="./vendor/chai.js"></script>
   <script src="./vendor/chai-as-promised-built.js"></script>
-  <script src="https://unpkg.com/regenerator-runtime@0.13.9/runtime.js"></script>
-  <script src="https://unpkg.com/mocha@9.2.2/mocha.js"></script>
-  <script src="https://unpkg.com/chai-subset@1.6.0/lib/chai-subset.js"></script>
-  <script src="https://unpkg.com/sinon@13.0.2/pkg/sinon.js"></script>
-  <script src="https://unpkg.com/@standardnotes/sncrypto-web@1.14.11/dist/sncrypto-web.js"></script>
+  <script src="./vendor/regenerator-runtime.js"></script>
+  <script src="./vendor/mocha.js"></script>
+  <script src="./vendor/chai-subset.js"></script>
+  <script src="./vendor/sinon.js"></script>
+  <script src="./vendor/sncrypto-web.js"></script>
   <script src="../dist/snjs.js"></script>
 
   <script type="module">
@@ -46,14 +46,21 @@
       MainRegistry.BaseTests.exclusive = true;
     }
 
+    const report = (type, data = {}) => {
+      if (typeof window.__reportSnjsMochaEvent === 'function') {
+        window.__reportSnjsMochaEvent({ type, ...data });
+      }
+    };
+
     const loadTest = (fileName) => {
-      return new Promise((resolve) => {
+      return new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.type = 'module';
         script.src = fileName;
         script.async = false;
         script.defer = false;
         script.addEventListener('load', resolve);
+        script.addEventListener('error', () => reject(new Error(`Failed to load test file: ${fileName}`)));
         document.head.append(script);
       })
     }
@@ -66,18 +73,48 @@
 
     InternalFeatureService.get().enableFeature(InternalFeature.Vaults);
 
-    if (MainRegistry.VaultTests.exclusive) {
-      await loadTests(MainRegistry.VaultTests.files);
-    } else if (MainRegistry.BaseTests.exclusive) {
-      await loadTests(MainRegistry.BaseTests.files);
-    } else {
-      await loadTests([
-        ...MainRegistry.BaseTests.files,
-        ...MainRegistry.VaultTests.files
-      ]);
+    try {
+      if (MainRegistry.VaultTests.exclusive) {
+        await loadTests(MainRegistry.VaultTests.files);
+      } else if (MainRegistry.BaseTests.exclusive) {
+        await loadTests(MainRegistry.BaseTests.files);
+      } else {
+        await loadTests([
+          ...MainRegistry.BaseTests.files,
+          ...MainRegistry.VaultTests.files
+        ]);
+      }
+    } catch (error) {
+      report('loadError', { message: error.message });
+      report('end', { passes: 0, failures: 0, pending: 0, duration: 0, loadError: true });
+      throw error;
     }
 
-    mocha.run()
+    const runner = mocha.run();
+    const startedAt = Date.now();
+    runner.on('pass', (test) => {
+      report('pass', { title: test.fullTitle(), duration: test.duration });
+    });
+    runner.on('fail', (test, error) => {
+      report('fail', {
+        title: test.fullTitle(),
+        duration: test.duration,
+        message: error && error.message,
+        stack: error && error.stack,
+      });
+    });
+    runner.on('pending', (test) => {
+      report('pending', { title: test.fullTitle() });
+    });
+    runner.on('end', () => {
+      const stats = runner.stats || {};
+      report('end', {
+        passes: stats.passes || 0,
+        failures: stats.failures || 0,
+        pending: stats.pending || 0,
+        duration: Date.now() - startedAt,
+      });
+    });
   </script>
 </head>
 

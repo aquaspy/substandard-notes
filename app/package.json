@@ -28,6 +28,7 @@
     "build:api": "yarn workspaces foreach -pt --topological-dev --verbose -R --from @standardnotes/api run build",
     "start:web": "yarn workspace @standardnotes/web start",
     "e2e": "yarn workspace @standardnotes/snjs run start:test-server",
+    "e2e:mocha": "node ../scripts/e2e/snjs-mocha.mjs",
     "e2e:test": "yarn dlx mocha-headless-chrome --timeout 3600000 -f http://localhost:9001/mocha/test.html",
     "golden:crypto": "node golden/crypto-golden.mjs",
     "golden:sync": "node golden/sync-golden.mjs",
