@@ -110,8 +110,8 @@ const RAW_RUNTIME_STATE =
           ["ini", "npm:4.1.1"],\
           ["jest-util", "npm:29.5.0"],\
           ["prettier", "npm:3.0.3"],\
-          ["ts-node", "virtual:ef6136dc31186c42f92851afb237eadaa9d36085920cabb6ed6ea317680c8271d6b94afcb795fd7e58c08243e470be87ece6bb707daf3ecb0604f7fd8c1aa682#npm:10.9.1"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["ts-node", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:10.9.2"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["typescript-eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:8.77.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3544,7 +3544,7 @@ const RAW_RUNTIME_STATE =
           ["prettyjson", "npm:1.2.5"],\
           ["reflect-metadata", "npm:0.2.2"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["winston", "npm:3.19.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3607,7 +3607,7 @@ const RAW_RUNTIME_STATE =
           ["sqlite3", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:5.1.7"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
           ["typeorm", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:0.3.31"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["ua-parser-js", "npm:1.0.37"],\
           ["uuid", "npm:9.0.0"],\
           ["winston", "npm:3.19.0"]\
@@ -3625,7 +3625,7 @@ const RAW_RUNTIME_STATE =
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["reflect-metadata", "npm:0.2.2"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -3639,7 +3639,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:20.19.43"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -3652,9 +3652,10 @@ const RAW_RUNTIME_STATE =
           ["@standardnotes/predicates", "workspace:packages/predicates"],\
           ["@standardnotes/security", "workspace:packages/security"],\
           ["@types/jest", "npm:29.5.2"],\
+          ["@types/node", "npm:20.19.43"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -3683,13 +3684,14 @@ const RAW_RUNTIME_STATE =
           ["@standardnotes/domain-events-infra", "workspace:packages/domain-events-infra"],\
           ["@types/ioredis", "npm:5.0.0"],\
           ["@types/jest", "npm:29.5.2"],\
+          ["@types/node", "npm:20.19.43"],\
           ["ioredis", "npm:5.3.2"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["opentelemetry-instrumentation-typeorm", "virtual:685a6222c3349423674bb7f0684ba34e2ab20912010f352e04dcf707a156e13183fc382e2417cb37a60f3e7b52fd0178c53181674890e1773eb83e190dc13378#npm:0.39.1"],\
           ["reflect-metadata", "npm:0.2.2"],\
           ["sqs-consumer", "virtual:685a6222c3349423674bb7f0684ba34e2ab20912010f352e04dcf707a156e13183fc382e2417cb37a60f3e7b52fd0178c53181674890e1773eb83e190dc13378#npm:8.1.0"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["winston", "npm:3.19.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3722,6 +3724,8 @@ const RAW_RUNTIME_STATE =
           ["@types/cookie-parser", "npm:1.4.6"],\
           ["@types/cors", "npm:2.8.13"],\
           ["@types/express", "npm:4.17.17"],\
+          ["@types/jest", "npm:29.5.2"],\
+          ["@types/node", "npm:20.19.43"],\
           ["cookie-parser", "npm:1.4.6"],\
           ["cors", "npm:2.8.5"],\
           ["dotenv", "npm:16.6.1"],\
@@ -3731,7 +3735,7 @@ const RAW_RUNTIME_STATE =
           ["inversify", "npm:6.0.1"],\
           ["inversify-express-utils", "npm:6.4.3"],\
           ["reflect-metadata", "npm:0.2.2"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["winston", "npm:3.19.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3759,9 +3763,10 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@standardnotes/predicates", "workspace:packages/predicates"],\
           ["@types/jest", "npm:29.5.2"],\
+          ["@types/node", "npm:20.19.43"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -3813,7 +3818,7 @@ const RAW_RUNTIME_STATE =
           ["sqlite3", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:5.1.7"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
           ["typeorm", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:0.3.31"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["winston", "npm:3.19.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3826,11 +3831,12 @@ const RAW_RUNTIME_STATE =
           ["@standardnotes/security", "workspace:packages/security"],\
           ["@types/jest", "npm:29.5.2"],\
           ["@types/jsonwebtoken", "npm:9.0.2"],\
+          ["@types/node", "npm:20.19.43"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["jsonwebtoken", "npm:9.0.3"],\
           ["reflect-metadata", "npm:0.2.2"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -3851,8 +3857,8 @@ const RAW_RUNTIME_STATE =
           ["ini", "npm:4.1.1"],\
           ["jest-util", "npm:29.5.0"],\
           ["prettier", "npm:3.0.3"],\
-          ["ts-node", "virtual:ef6136dc31186c42f92851afb237eadaa9d36085920cabb6ed6ea317680c8271d6b94afcb795fd7e58c08243e470be87ece6bb707daf3ecb0604f7fd8c1aa682#npm:10.9.1"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["ts-node", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:10.9.2"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["typescript-eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:8.77.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3864,8 +3870,10 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@standardnotes/domain-core", "workspace:packages/domain-core"],\
           ["@standardnotes/settings", "workspace:packages/settings"],\
+          ["@types/jest", "npm:29.5.2"],\
+          ["@types/node", "npm:20.19.43"],\
           ["reflect-metadata", "npm:0.2.2"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -3892,8 +3900,8 @@ const RAW_RUNTIME_STATE =
           ["reflect-metadata", "npm:0.2.2"],\
           ["regenerator-runtime", "npm:0.13.11"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["ts-loader", "virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:9.4.3"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["ts-loader", "virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:9.6.2"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["webpack", "virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:5.85.0"]\
         ],\
         "linkType": "SOFT"\
@@ -3945,7 +3953,7 @@ const RAW_RUNTIME_STATE =
           ["sqlite3", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:5.1.7"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
           ["typeorm", "virtual:31b5a94a105c89c9294c3d524a7f8929fe63ee5a2efadf21951ca4c0cfd2ecf02e8f4ef5a066bbda091f1e3a56e57c6749069a080618c96b22e51131a330fc4a#npm:0.3.31"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["ua-parser-js", "npm:1.0.37"],\
           ["uuid", "npm:9.0.0"],\
           ["winston", "npm:3.19.0"]\
@@ -3960,12 +3968,13 @@ const RAW_RUNTIME_STATE =
           ["@standardnotes/time", "workspace:packages/time"],\
           ["@types/jest", "npm:29.5.2"],\
           ["@types/microtime", "npm:2.1.0"],\
+          ["@types/node", "npm:20.19.43"],\
           ["dayjs", "npm:1.11.23"],\
           ["jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.5.0"],\
           ["microtime", "npm:3.1.1"],\
           ["reflect-metadata", "npm:0.2.2"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -4503,7 +4512,7 @@ const RAW_RUNTIME_STATE =
           ["ignore", "npm:7.0.18"],\
           ["natural-compare", "npm:1.4.0"],\
           ["ts-api-utils", "virtual:f1c2deb002905463df178ecf5df1a07ef6bd2d116b027e1cf725ad8fbb31f65a92520c3092f35c200ef32896217fedf89d529c31e37bdc81683d2bb063293163#npm:2.5.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/eslint",\
@@ -4536,7 +4545,7 @@ const RAW_RUNTIME_STATE =
           ["@typescript-eslint/visitor-keys", "npm:8.77.0"],\
           ["debug", "virtual:33589d8154ee9b01f053e5f9b9657e36e349d10535f5963e24203660b3292f6b5d3ad64314773b25cb7ba33298de2f25c2ed9454e5f5e9999e7c3b19f6286965#npm:4.4.3"],\
           ["eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:9.37.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/eslint",\
@@ -4563,7 +4572,7 @@ const RAW_RUNTIME_STATE =
           ["@typescript-eslint/tsconfig-utils", "virtual:b855ee44c5adf71f888a4eae288b901e55ef417a94c76abf91a4da5c336fe5df94846167db36034799090e5af878ed44bf7a6f233e539d64138893d99f29d0c2#npm:8.77.0"],\
           ["@typescript-eslint/types", "npm:8.77.0"],\
           ["debug", "virtual:33589d8154ee9b01f053e5f9b9657e36e349d10535f5963e24203660b3292f6b5d3ad64314773b25cb7ba33298de2f25c2ed9454e5f5e9999e7c3b19f6286965#npm:4.4.3"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/typescript",\
@@ -4596,7 +4605,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@types/typescript", null],\
           ["@typescript-eslint/tsconfig-utils", "virtual:b855ee44c5adf71f888a4eae288b901e55ef417a94c76abf91a4da5c336fe5df94846167db36034799090e5af878ed44bf7a6f233e539d64138893d99f29d0c2#npm:8.77.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/typescript",\
@@ -4625,7 +4634,7 @@ const RAW_RUNTIME_STATE =
           ["debug", "virtual:33589d8154ee9b01f053e5f9b9657e36e349d10535f5963e24203660b3292f6b5d3ad64314773b25cb7ba33298de2f25c2ed9454e5f5e9999e7c3b19f6286965#npm:4.4.3"],\
           ["eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:9.37.0"],\
           ["ts-api-utils", "virtual:f1c2deb002905463df178ecf5df1a07ef6bd2d116b027e1cf725ad8fbb31f65a92520c3092f35c200ef32896217fedf89d529c31e37bdc81683d2bb063293163#npm:2.5.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/eslint",\
@@ -4671,7 +4680,7 @@ const RAW_RUNTIME_STATE =
           ["tinyglobby", "npm:0.2.17"],\
           ["ts-api-utils", "virtual:f1c2deb002905463df178ecf5df1a07ef6bd2d116b027e1cf725ad8fbb31f65a92520c3092f35c200ef32896217fedf89d529c31e37bdc81683d2bb063293163#npm:2.5.0"],\
           ["tsrs", null],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/tsrs",\
@@ -4703,7 +4712,7 @@ const RAW_RUNTIME_STATE =
           ["@typescript-eslint/typescript-estree", "virtual:6666f52665d8d6f70a8ead62f964d7a7704e8e5260961564e134dd52734d2db86eb5ad0cea0bff70e669bf9d1a6b14feb36c8f8952b731821c18cec3fccfc9cc#npm:8.77.0"],\
           ["@typescript-eslint/utils", "virtual:6666f52665d8d6f70a8ead62f964d7a7704e8e5260961564e134dd52734d2db86eb5ad0cea0bff70e669bf9d1a6b14feb36c8f8952b731821c18cec3fccfc9cc#npm:8.77.0"],\
           ["eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:9.37.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/eslint",\
@@ -11483,6 +11492,13 @@ const RAW_RUNTIME_STATE =
           ["source-map", "npm:0.6.1"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["npm:0.7.6", {\
+        "packageLocation": "./.yarn/cache/source-map-npm-0.7.6-a3854be193-c8d2da7c57.zip/node_modules/source-map/",\
+        "packageDependencies": [\
+          ["source-map", "npm:0.7.6"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["source-map-support", [\
@@ -12113,7 +12129,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@types/typescript", null],\
           ["ts-api-utils", "virtual:f1c2deb002905463df178ecf5df1a07ef6bd2d116b027e1cf725ad8fbb31f65a92520c3092f35c200ef32896217fedf89d529c31e37bdc81683d2bb063293163#npm:2.5.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
         ],\
         "packagePeers": [\
           "@types/typescript",\
@@ -12157,7 +12173,7 @@ const RAW_RUNTIME_STATE =
           ["semver", "npm:7.8.6"],\
           ["ts-jest", "virtual:c75350f894bcdeec82206c6672d56c89ab086b4969a08381be7496e3aba546ce3a41617b57b619a4951ba82e11b2309ab1753426847dd0ee254c99d5ed23a170#npm:29.4.15"],\
           ["type-fest", "npm:4.41.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["yargs-parser", "npm:21.1.1"]\
         ],\
         "packagePeers": [\
@@ -12182,29 +12198,32 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["ts-loader", [\
-      ["npm:9.4.3", {\
-        "packageLocation": "./.yarn/cache/ts-loader-npm-9.4.3-e0b7d45adb-2e6540493b.zip/node_modules/ts-loader/",\
+      ["npm:9.6.2", {\
+        "packageLocation": "./.yarn/cache/ts-loader-npm-9.6.2-fb95e8881d-9df2167f5d.zip/node_modules/ts-loader/",\
         "packageDependencies": [\
-          ["ts-loader", "npm:9.4.3"]\
+          ["ts-loader", "npm:9.6.2"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:9.4.3", {\
-        "packageLocation": "./.yarn/__virtual__/ts-loader-virtual-5f84c52a7d/0/cache/ts-loader-npm-9.4.3-e0b7d45adb-2e6540493b.zip/node_modules/ts-loader/",\
+      ["virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:9.6.2", {\
+        "packageLocation": "./.yarn/__virtual__/ts-loader-virtual-7a242f8ae0/0/cache/ts-loader-npm-9.6.2-fb95e8881d-9df2167f5d.zip/node_modules/ts-loader/",\
         "packageDependencies": [\
+          ["@types/loader-utils", null],\
           ["@types/typescript", null],\
           ["@types/webpack", null],\
           ["chalk", "npm:4.1.2"],\
-          ["enhanced-resolve", "npm:5.14.1"],\
-          ["micromatch", "npm:4.0.5"],\
-          ["semver", "npm:7.8.6"],\
-          ["ts-loader", "virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:9.4.3"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["loader-utils", null],\
+          ["picomatch", "npm:4.0.7"],\
+          ["source-map", "npm:0.7.6"],\
+          ["ts-loader", "virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:9.6.2"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["webpack", "virtual:251b55e6186f136d0456117ba65ba163d1a38b49e5d09875aa42c66c71e5a9085f9a3cc24c7aae5da7499c53d95e6948b9284db4d7d1f035f288826df740c6bf#npm:5.85.0"]\
         ],\
         "packagePeers": [\
+          "@types/loader-utils",\
           "@types/typescript",\
           "@types/webpack",\
+          "loader-utils",\
           "typescript",\
           "webpack"\
         ],\
@@ -12218,6 +12237,49 @@ const RAW_RUNTIME_STATE =
           ["ts-node", "npm:10.9.1"]\
         ],\
         "linkType": "SOFT"\
+      }],\
+      ["npm:10.9.2", {\
+        "packageLocation": "./.yarn/cache/ts-node-npm-10.9.2-3f3890b9ac-a91a15b3c9.zip/node_modules/ts-node/",\
+        "packageDependencies": [\
+          ["ts-node", "npm:10.9.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:10.9.2", {\
+        "packageLocation": "./.yarn/__virtual__/ts-node-virtual-7c0d948ccc/0/cache/ts-node-npm-10.9.2-3f3890b9ac-a91a15b3c9.zip/node_modules/ts-node/",\
+        "packageDependencies": [\
+          ["@cspotcode/source-map-support", "npm:0.8.1"],\
+          ["@swc/core", null],\
+          ["@swc/wasm", null],\
+          ["@tsconfig/node10", "npm:1.0.9"],\
+          ["@tsconfig/node12", "npm:1.0.11"],\
+          ["@tsconfig/node14", "npm:1.0.3"],\
+          ["@tsconfig/node16", "npm:1.0.4"],\
+          ["@types/node", "npm:20.19.43"],\
+          ["@types/swc__core", null],\
+          ["@types/swc__wasm", null],\
+          ["@types/typescript", null],\
+          ["acorn", "npm:8.15.0"],\
+          ["acorn-walk", "npm:8.2.0"],\
+          ["arg", "npm:4.1.3"],\
+          ["create-require", "npm:1.1.1"],\
+          ["diff", "npm:4.0.2"],\
+          ["make-error", "npm:1.3.6"],\
+          ["ts-node", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:10.9.2"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
+          ["v8-compile-cache-lib", "npm:3.0.1"],\
+          ["yn", "npm:3.1.1"]\
+        ],\
+        "packagePeers": [\
+          "@swc/core",\
+          "@swc/wasm",\
+          "@types/node",\
+          "@types/swc__core",\
+          "@types/swc__wasm",\
+          "@types/typescript",\
+          "typescript"\
+        ],\
+        "linkType": "HARD"\
       }],\
       ["virtual:ef6136dc31186c42f92851afb237eadaa9d36085920cabb6ed6ea317680c8271d6b94afcb795fd7e58c08243e470be87ece6bb707daf3ecb0604f7fd8c1aa682#npm:10.9.1", {\
         "packageLocation": "./.yarn/__virtual__/ts-node-virtual-4c9d9a7987/0/cache/ts-node-npm-10.9.1-6c268be7f4-bee56d4dc9.zip/node_modules/ts-node/",\
@@ -12458,6 +12520,13 @@ const RAW_RUNTIME_STATE =
           ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5", {\
+        "packageLocation": "./.yarn/cache/typescript-patch-bfb0cdd3b9-22b67a18da.zip/node_modules/typescript/",\
+        "packageDependencies": [\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["typescript-eslint", [\
@@ -12478,7 +12547,7 @@ const RAW_RUNTIME_STATE =
           ["@typescript-eslint/typescript-estree", "virtual:6666f52665d8d6f70a8ead62f964d7a7704e8e5260961564e134dd52734d2db86eb5ad0cea0bff70e669bf9d1a6b14feb36c8f8952b731821c18cec3fccfc9cc#npm:8.77.0"],\
           ["@typescript-eslint/utils", "virtual:6666f52665d8d6f70a8ead62f964d7a7704e8e5260961564e134dd52734d2db86eb5ad0cea0bff70e669bf9d1a6b14feb36c8f8952b731821c18cec3fccfc9cc#npm:8.77.0"],\
           ["eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:9.37.0"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"],\
+          ["typescript", "patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"],\
           ["typescript-eslint", "virtual:8859b278716fedf3e7458b5628625f7e35678c418626878559a0b816445001b7e24c55546f4677ba4c20b521aa0cf52cc33ac07deff171e383ada6eeab69933f#npm:8.77.0"]\
         ],\
         "packagePeers": [\

@@ -2432,7 +2432,7 @@ __metadata:
     prettyjson: "npm:^1.2.5"
     reflect-metadata: "npm:^0.2.1"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
     winston: "npm:^3.19.0"
   languageName: unknown
   linkType: soft
@@ -2508,7 +2508,7 @@ __metadata:
     sqlite3: "npm:^5.1.7"
     ts-jest: "npm:^29.4.15"
     typeorm: "npm:^0.3.31"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
     ua-parser-js: "npm:^1.0.35"
     uuid: "npm:^9.0.0"
     winston: "npm:^3.19.0"
@@ -2524,7 +2524,7 @@ __metadata:
     jest: "npm:^29.5.0"
     reflect-metadata: "npm:^0.2.1"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -2536,7 +2536,7 @@ __metadata:
     "@types/node": "npm:^20.19.43"
     jest: "npm:^29.5.0"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -2563,13 +2563,14 @@ __metadata:
     "@standardnotes/domain-events": "workspace:*"
     "@types/ioredis": "npm:^5.0.0"
     "@types/jest": "npm:^29.5.1"
+    "@types/node": "npm:^20.19.43"
     ioredis: "npm:^5.2.4"
     jest: "npm:^29.5.0"
     opentelemetry-instrumentation-typeorm: "npm:^0.39.1"
     reflect-metadata: "npm:^0.2.1"
     sqs-consumer: "npm:^8.1.0"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
     winston: "npm:^3.19.0"
   languageName: unknown
   linkType: soft
@@ -2581,9 +2582,10 @@ __metadata:
     "@standardnotes/predicates": "workspace:*"
     "@standardnotes/security": "workspace:*"
     "@types/jest": "npm:^29.5.1"
+    "@types/node": "npm:^20.19.43"
     jest: "npm:^29.5.0"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -2612,6 +2614,8 @@ __metadata:
     "@types/cookie-parser": "npm:^1"
     "@types/cors": "npm:^2.8.9"
     "@types/express": "npm:^4.17.14"
+    "@types/jest": "npm:^29.5.1"
+    "@types/node": "npm:^20.19.43"
     cookie-parser: "npm:^1.4.6"
     cors: "npm:2.8.5"
     dotenv: "npm:^16.0.1"
@@ -2621,7 +2625,7 @@ __metadata:
     inversify: "npm:^6.0.1"
     inversify-express-utils: "npm:^6.4.3"
     reflect-metadata: "npm:^0.2.1"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
     winston: "npm:^3.19.0"
   languageName: unknown
   linkType: soft
@@ -2646,9 +2650,10 @@ __metadata:
   resolution: "@standardnotes/predicates@workspace:packages/predicates"
   dependencies:
     "@types/jest": "npm:^29.5.1"
+    "@types/node": "npm:^20.19.43"
     jest: "npm:^29.5.0"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -2697,7 +2702,7 @@ __metadata:
     sqlite3: "npm:^5.1.7"
     ts-jest: "npm:^29.4.15"
     typeorm: "npm:^0.3.31"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
     winston: "npm:^3.19.0"
   languageName: unknown
   linkType: soft
@@ -2708,11 +2713,12 @@ __metadata:
   dependencies:
     "@types/jest": "npm:^29.5.1"
     "@types/jsonwebtoken": "npm:^9.0.1"
+    "@types/node": "npm:^20.19.43"
     jest: "npm:^29.5.0"
     jsonwebtoken: "npm:^9.0.0"
     reflect-metadata: "npm:^0.2.1"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -2731,9 +2737,9 @@ __metadata:
     ini: "npm:^4.1.1"
     jest-util: "npm:^29.5.0"
     prettier: "npm:^3.0.3"
-    ts-node: "npm:^10.9.1"
-    typescript: "npm:5.9.3"
-    typescript-eslint: "npm:^8.77.0"
+    ts-node: "npm:^10.9.2"
+    typescript: "npm:6.0.3"
+    typescript-eslint: "npm:8.77.0"
   languageName: unknown
   linkType: soft
 
@@ -2742,8 +2748,10 @@ __metadata:
   resolution: "@standardnotes/settings@workspace:packages/settings"
   dependencies:
     "@standardnotes/domain-core": "workspace:^"
+    "@types/jest": "npm:^29.5.1"
+    "@types/node": "npm:^20.19.43"
     reflect-metadata: "npm:^0.2.1"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -2767,8 +2775,8 @@ __metadata:
     reflect-metadata: "npm:^0.2.1"
     regenerator-runtime: "npm:^0.13.9"
     ts-jest: "npm:^29.4.15"
-    ts-loader: "npm:^9.2.6"
-    typescript: "npm:5.9.3"
+    ts-loader: "npm:^9.6.2"
+    typescript: "npm:6.0.3"
     webpack: "npm:^5.82.0"
   languageName: unknown
   linkType: soft
@@ -2818,7 +2826,7 @@ __metadata:
     sqlite3: "npm:^5.1.7"
     ts-jest: "npm:^29.4.15"
     typeorm: "npm:^0.3.31"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
     ua-parser-js: "npm:^1.0.35"
     uuid: "npm:^9.0.0"
     winston: "npm:^3.19.0"
@@ -2831,12 +2839,13 @@ __metadata:
   dependencies:
     "@types/jest": "npm:^29.5.1"
     "@types/microtime": "npm:^2.1.0"
+    "@types/node": "npm:^20.19.43"
     dayjs: "npm:^1.11.6"
     jest: "npm:^29.5.0"
     microtime: "npm:^3.1.0"
     reflect-metadata: "npm:^0.2.1"
     ts-jest: "npm:^29.4.15"
-    typescript: "npm:5.9.3"
+    typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -5077,7 +5086,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"enhanced-resolve@npm:^5.0.0, enhanced-resolve@npm:^5.14.1":
+"enhanced-resolve@npm:^5.14.1":
   version: 5.14.1
   resolution: "enhanced-resolve@npm:5.14.1"
   dependencies:
@@ -7663,7 +7672,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"micromatch@npm:^4.0.0, micromatch@npm:^4.0.4":
+"micromatch@npm:^4.0.4":
   version: 4.0.5
   resolution: "micromatch@npm:4.0.5"
   dependencies:
@@ -8442,7 +8451,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"picomatch@npm:^4.0.4":
+"picomatch@npm:^4.0.0, picomatch@npm:^4.0.4":
   version: 4.0.7
   resolution: "picomatch@npm:4.0.7"
   checksum: 10/66e1df34bc39c72fa3756be4069f7887ea3e35e94bba1c3f6167763007698cb04b8a0a365161d186fda6e9571a2d3efb606b2966eb6a7dea6252911224dc2f48
@@ -9268,6 +9277,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"source-map@npm:^0.7.4":
+  version: 0.7.6
+  resolution: "source-map@npm:0.7.6"
+  checksum: 10/c8d2da7c57c14f3fd7568f764b39ad49bbf9dd7632b86df3542b31fed117d4af2fb74a4f886fc06baf7a510fee68e37998efc3080aacdac951c36211dc29a7a3
+  languageName: node
+  linkType: hard
+
 "spdx-correct@npm:^3.0.0":
   version: 3.2.0
   resolution: "spdx-correct@npm:3.2.0"
@@ -9818,22 +9834,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-loader@npm:^9.2.6":
-  version: 9.4.3
-  resolution: "ts-loader@npm:9.4.3"
+"ts-loader@npm:^9.6.2":
+  version: 9.6.2
+  resolution: "ts-loader@npm:9.6.2"
   dependencies:
     chalk: "npm:^4.1.0"
-    enhanced-resolve: "npm:^5.0.0"
-    micromatch: "npm:^4.0.0"
-    semver: "npm:^7.3.4"
+    picomatch: "npm:^4.0.0"
+    source-map: "npm:^0.7.4"
   peerDependencies:
+    loader-utils: "*"
     typescript: "*"
-    webpack: ^5.0.0
-  checksum: 10/2e6540493bd1b20bcb5d2dc38e0ea2635328e860d0a2d10933618950238d5c7b3964927af5c938a2f238a5f7aa37759a36df04eeeb49b2876a8221c6ad163aae
+    webpack: ^4.0.0 || ^5.0.0
+  peerDependenciesMeta:
+    loader-utils:
+      optional: true
+  checksum: 10/9df2167f5d558a57ade8e6340b854dbe19433ab1fe4ce0314995dd7f8133b03fb2a219e5206a130cf1d260717f838c9f735a5476d152c8777fcbe99d847f1f2d
   languageName: node
   linkType: hard
 
-"ts-node@npm:^10.8.1, ts-node@npm:^10.9.1":
+"ts-node@npm:^10.8.1":
   version: 10.9.1
   resolution: "ts-node@npm:10.9.1"
   dependencies:
@@ -9868,6 +9887,44 @@ __metadata:
     ts-node-transpile-only: dist/bin-transpile.js
     ts-script: dist/bin-script-deprecated.js
   checksum: 10/bee56d4dc96ccbafc99dfab7b73fbabc62abab2562af53cdea91c874a301b9d11e42bc33c0a032a6ed6d813dbdc9295ec73dde7b73ea4ebde02b0e22006f7e04
+  languageName: node
+  linkType: hard
+
+"ts-node@npm:^10.9.2":
+  version: 10.9.2
+  resolution: "ts-node@npm:10.9.2"
+  dependencies:
+    "@cspotcode/source-map-support": "npm:^0.8.0"
+    "@tsconfig/node10": "npm:^1.0.7"
+    "@tsconfig/node12": "npm:^1.0.7"
+    "@tsconfig/node14": "npm:^1.0.0"
+    "@tsconfig/node16": "npm:^1.0.2"
+    acorn: "npm:^8.4.1"
+    acorn-walk: "npm:^8.1.1"
+    arg: "npm:^4.1.0"
+    create-require: "npm:^1.1.0"
+    diff: "npm:^4.0.1"
+    make-error: "npm:^1.1.1"
+    v8-compile-cache-lib: "npm:^3.0.1"
+    yn: "npm:3.1.1"
+  peerDependencies:
+    "@swc/core": ">=1.2.50"
+    "@swc/wasm": ">=1.2.50"
+    "@types/node": "*"
+    typescript: ">=2.7"
+  peerDependenciesMeta:
+    "@swc/core":
+      optional: true
+    "@swc/wasm":
+      optional: true
+  bin:
+    ts-node: dist/bin.js
+    ts-node-cwd: dist/bin-cwd.js
+    ts-node-esm: dist/bin-esm.js
+    ts-node-script: dist/bin-script.js
+    ts-node-transpile-only: dist/bin-transpile.js
+    ts-script: dist/bin-script-deprecated.js
+  checksum: 10/a91a15b3c9f76ac462f006fa88b6bfa528130dcfb849dd7ef7f9d640832ab681e235b8a2bc58ecde42f72851cc1d5d4e22c901b0c11aa51001ea1d395074b794
   languageName: node
   linkType: hard
 
@@ -10036,7 +10093,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript-eslint@npm:^8.77.0":
+"typescript-eslint@npm:8.77.0":
   version: 8.77.0
   resolution: "typescript-eslint@npm:8.77.0"
   dependencies:
@@ -10051,7 +10108,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:5.9.3, typescript@npm:^4.6.4 || ^5.0.0":
+"typescript@npm:6.0.3":
+  version: 6.0.3
+  resolution: "typescript@npm:6.0.3"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/0ef2357a4cffd916b52b683a021cdab0f81eea4e9aa35f2d254581c9a5106da02224e3392e1b0ed42b7a48f80c966e5f52b8e1a27941fa0523c1705a9c2e0330
+  languageName: node
+  linkType: hard
+
+"typescript@npm:^4.6.4 || ^5.0.0":
   version: 5.9.3
   resolution: "typescript@npm:5.9.3"
   bin:
@@ -10061,7 +10128,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>, typescript@patch:typescript@npm%3A^4.6.4 || ^5.0.0#optional!builtin<compat/typescript>":
+"typescript@patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>":
+  version: 6.0.3
+  resolution: "typescript@patch:typescript@npm%3A6.0.3#optional!builtin<compat/typescript>::version=6.0.3&hash=5786d5"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/22b67a18dafedf9b1468b64ca20d9aa02ea61d449b65413d8aa6552aeb63f52ef369e86beb25b6b4c91a803d9726ee5c196f391a9b64201263263410a4223ee6
+  languageName: node
+  linkType: hard
+
+"typescript@patch:typescript@npm%3A^4.6.4 || ^5.0.0#optional!builtin<compat/typescript>":
   version: 5.9.3
   resolution: "typescript@patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"
   bin:

@@ -19,7 +19,7 @@ import {
   TransferPayload,
   UuidString,
 } from '@standardnotes/snjs'
-import { ColorSchemeObserverService } from 'ColorSchemeObserverService'
+import { ColorSchemeObserverService } from '../ColorSchemeObserverService'
 import {
   Alert,
   Appearance,

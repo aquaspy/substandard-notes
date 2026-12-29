@@ -1,6 +1,6 @@
 import { LoggingDomain, log } from './../../../Logging'
 import { PlaintextBackupsMapping, DesktopWatchedDirectoriesChange } from '@web/Application/Device/DesktopSnjsExports'
-import { AppState } from 'app/AppState'
+import { AppState } from '../../../AppState'
 import { promises as fs } from 'fs'
 import { WebContents } from 'electron'
 import { StoreKeys } from '../Store/StoreKeys'

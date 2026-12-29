@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "types": ["node", "jest"],
+    "esModuleInterop": false,
     "alwaysStrict": true,
     "declaration": true,
     "declarationMap": true,
@@ -7,7 +9,8 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "node10",
+    "ignoreDeprecations": "6.0",
     "noFallthroughCasesInSwitch": true,
     "noImplicitAny": true,
     "noImplicitOverride": true,

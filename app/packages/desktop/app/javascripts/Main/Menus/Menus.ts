@@ -1,4 +1,4 @@
-import { AppState } from 'app/AppState'
+import { AppState } from '../../../AppState'
 import {
   app,
   BrowserWindow,

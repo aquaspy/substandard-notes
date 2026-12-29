@@ -1,7 +1,6 @@
 {
   "extends": "../../UILib.tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "rootDir": "src",
     "outDir": "dist"
   },

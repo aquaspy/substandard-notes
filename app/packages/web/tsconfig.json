@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "skipLibCheck": true,
+    "types": ["jest", "node", "wicg-file-system-access"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "target": "ES2019",
     "module": "ES2020",
@@ -14,12 +15,11 @@
     "declaration": true,
     "newLine": "lf",
     "declarationDir": "dist/@types",
-    "baseUrl": ".",
     "jsx": "react-jsx",
     "typeRoots": ["./src/javascripts/Types/External", "../../node_modules/@types", "node_modules/@types"],
     "paths": {
       "@/*": ["./src/javascripts/*"],
-      "@Controllers/*": ["src/javascripts/Controllers/*"]
+      "@Controllers/*": ["./src/javascripts/Controllers/*"]
     }
   },
   "include": ["src/javascripts"]

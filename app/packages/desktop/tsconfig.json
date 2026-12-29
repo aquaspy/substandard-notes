@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2019",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "module": "es2020",
     "types": ["node"],
     "allowJs": true,
@@ -11,7 +11,6 @@
     "strict": true,
     "esModuleInterop": true,
     "typeRoots": ["./app/@types", "./node_modules/@types"],
-    "baseUrl": ".",
     "paths": {
       "@web/*": ["../web/src/javascripts/*"]
     }

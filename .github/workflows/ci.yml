@@ -235,6 +235,37 @@ jobs:
           node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop tsc
           node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile tsc
 
+  typecheck-ts7:
+    name: TypeScript 7 optional typecheck
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+
+      - name: Install app dependencies
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
+
+      - name: Install TypeScript 7 isolated
+        run: npm install --prefix "$RUNNER_TEMP/ts7" typescript@7.1.2
+
+      - name: Build shared workspace packages
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rp --topological-dev --from '{@standardnotes/snjs,@standardnotes/styles,@standardnotes/icons,@standardnotes/i18n}' run build
+
+      - name: Typecheck with TypeScript 7 (optional)
+        working-directory: app
+        run: |
+          "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" --version
+          "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" -p packages/web/tsconfig.json --noEmit
+          "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" -p packages/desktop/tsconfig.json --noEmit
+          "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" -p packages/mobile/tsconfig.json --noEmit
+
   server-lint-test:
     name: Server lint, test and build
     runs-on: ubuntu-24.04

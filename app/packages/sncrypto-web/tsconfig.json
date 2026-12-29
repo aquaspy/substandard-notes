@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
     "target": "esnext",
+    "rootDir": "./src",
     "module": "ES2020",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowJs": true,
     "strict": true,
     "isolatedModules": true,
