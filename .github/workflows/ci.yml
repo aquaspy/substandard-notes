@@ -29,11 +29,9 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
-      - name: Build local crypto and snjs bundles
+      - name: Build local workspace dependencies and crypto/snjs bundles
         working-directory: app
-        run: |
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/sncrypto-web build
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/snjs build
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rpt --from @standardnotes/snjs run build
 
       - name: Verify protocol 004 golden fixture
         working-directory: app
@@ -54,11 +52,9 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
-      - name: Build local crypto and snjs bundles
+      - name: Build local workspace dependencies and crypto/snjs bundles
         working-directory: app
-        run: |
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/sncrypto-web build
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/snjs build
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rpt --from @standardnotes/snjs run build
 
       - name: Install and build server
         working-directory: server
@@ -170,6 +166,10 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
+      - name: Build shared workspace packages
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces foreach -Rpt --from '{@standardnotes/snjs,@standardnotes/styles,@standardnotes/icons,@standardnotes/i18n}' run build
+
       - name: Run app lint
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs lint
@@ -200,12 +200,12 @@ jobs:
         working-directory: server
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
 
-      - name: Lint, test and build server
+      - name: Lint, build and test server
         working-directory: server
         run: |
           node .yarn/releases/yarn-4.19.0.cjs lint
-          node .yarn/releases/yarn-4.19.0.cjs test
           node .yarn/releases/yarn-4.19.0.cjs build
+          node .yarn/releases/yarn-4.19.0.cjs test
 
   audit-app:
     name: App dependency audit gate
