@@ -39,7 +39,8 @@
   "resolutions": {
     "node-abi": "4.45.0",
     "@typescript-eslint/eslint-plugin": "8.32.1",
-    "@typescript-eslint/parser": "8.32.1"
+    "@typescript-eslint/parser": "8.32.1",
+    "@babel/runtime": "7.29.20"
   },
   "dependencies": {
     "@standardnotes/snjs": "workspace:*"
