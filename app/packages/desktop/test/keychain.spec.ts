@@ -13,11 +13,17 @@ class FakeSafeStorage implements SafeStorageAdapter {
   public shouldReEncrypt = false
   public encryptGate: Promise<void> | undefined
   public encryptShouldFail = false
+  public encryptEntered: Promise<void>
+  private resolveEncryptEntered: () => void = () => {}
 
   constructor(
     public available = true,
     public cipherPrefix = 'v11',
-  ) {}
+  ) {
+    this.encryptEntered = new Promise<void>((resolve) => {
+      this.resolveEncryptEntered = resolve
+    })
+  }
 
   async isEncryptionAvailable(): Promise<boolean> {
     return this.available
@@ -25,6 +31,7 @@ class FakeSafeStorage implements SafeStorageAdapter {
 
   async encryptString(plainText: string): Promise<Buffer> {
     this.encryptCalls++
+    this.resolveEncryptEntered()
     await this.encryptGate
     if (this.encryptShouldFail) {
       throw new Error('encryption failed')
@@ -153,6 +160,12 @@ test('clear() racing an in-flight set() does not resurrect the secret', async (t
   const store = new KeychainStore(filePath, 'linux', safeStorage)
 
   const setPromise = store.set({ secret: 'value' })
+  // Wait until set() is actually inside encryptString() (the Linux
+  // availability probe) before starting clear(), so clear() genuinely
+  // races an in-flight encryption instead of merely being queued after
+  // a set() that has not run yet.
+  await safeStorage.encryptEntered
+  t.is(safeStorage.encryptCalls, 1)
   const clearPromise = store.clear()
   releaseEncrypt()
 

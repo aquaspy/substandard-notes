@@ -1,6 +1,7 @@
 import * as express from 'express'
 import * as http from 'http'
 import { AddressInfo } from 'net'
+import * as zlib from 'zlib'
 
 import { createSqliteRequestSerializer } from './SqliteRequestSerializer'
 
@@ -43,11 +44,18 @@ function startRequest(
   baseUrl: string,
   path: string,
   method: string,
+  body?: string | Buffer,
+  headers?: Record<string, string>,
 ): { promise: Promise<HttpResult>; abort: () => void } {
   let clientRequest: http.ClientRequest | undefined
 
+  const requestHeaders: Record<string, string> = { ...headers }
+  if (body !== undefined && requestHeaders['Content-Length'] === undefined) {
+    requestHeaders['Content-Length'] = String(Buffer.byteLength(body))
+  }
+
   const promise = new Promise<HttpResult>((resolve, reject) => {
-    clientRequest = http.request(`${baseUrl}${path}`, { method }, (response) => {
+    clientRequest = http.request(`${baseUrl}${path}`, { method, headers: requestHeaders }, (response) => {
       const chunks: Buffer[] = []
       response.on('data', (chunk: Buffer) => chunks.push(chunk))
       response.on('end', () =>
@@ -55,6 +63,9 @@ function startRequest(
       )
     })
     clientRequest.on('error', reject)
+    if (body !== undefined) {
+      clientRequest.write(body)
+    }
     clientRequest.end()
   })
 
@@ -62,6 +73,15 @@ function startRequest(
     promise,
     abort: () => clientRequest?.destroy(),
   }
+}
+
+function startJsonRequest(
+  baseUrl: string,
+  path: string,
+  method: string,
+  value: unknown,
+): { promise: Promise<HttpResult>; abort: () => void } {
+  return startRequest(baseUrl, path, method, JSON.stringify(value), { 'Content-Type': 'application/json' })
 }
 
 describe('SqliteRequestSerializer', () => {
@@ -261,5 +281,147 @@ describe('SqliteRequestSerializer', () => {
 
     expect(boomResult.status).toBe(500)
     expect(okResult.status).toBe(200)
+  })
+
+  it('serializes concurrent JSON POSTs and a GET with a JSON body without dropping queued requests', async () => {
+    const firstStarted = deferred()
+    const releaseFirst = deferred()
+    const order: string[] = []
+
+    const app = createApp()
+    app.post('/first', async (request, response) => {
+      order.push('first-start')
+      firstStarted.resolve()
+      await releaseFirst.promise
+      order.push('first-finish')
+      response.json({ echo: request.body })
+    })
+    app.post('/second', (request, response) => {
+      order.push('second-start')
+      order.push('second-finish')
+      response.json({ echo: request.body })
+    })
+    app.get('/third', (request, response) => {
+      order.push('third-start')
+      order.push('third-finish')
+      response.json({ echo: request.body })
+    })
+    await startServer(app)
+
+    const firstRequest = startJsonRequest(baseUrl, '/first', 'POST', { n: 1 })
+    await withTimeout(firstStarted.promise)
+
+    const secondRequest = startJsonRequest(baseUrl, '/second', 'POST', { n: 2 })
+    await tick(50)
+    const thirdRequest = startJsonRequest(baseUrl, '/third', 'GET', { n: 3 })
+    await tick(150)
+
+    // Both later requests are still queued behind the first handler;
+    // their already-consumed JSON bodies must not look like disconnects.
+    expect(order).toEqual(['first-start'])
+
+    releaseFirst.resolve()
+
+    const firstResult = await withTimeout(firstRequest.promise)
+    const secondResult = await withTimeout(secondRequest.promise)
+    const thirdResult = await withTimeout(thirdRequest.promise)
+
+    expect([firstResult.status, secondResult.status, thirdResult.status]).toEqual([200, 200, 200])
+    expect(JSON.parse(firstResult.body)).toEqual({ echo: { n: 1 } })
+    expect(JSON.parse(secondResult.body)).toEqual({ echo: { n: 2 } })
+    expect(JSON.parse(thirdResult.body)).toEqual({ echo: { n: 3 } })
+    expect(order).toEqual([
+      'first-start',
+      'first-finish',
+      'second-start',
+      'second-finish',
+      'third-start',
+      'third-finish',
+    ])
+  })
+
+  it('lets a solo gzip-compressed JSON POST through express.json() reach the handler', async () => {
+    const app = createApp()
+    app.post('/echo', (request, response) => {
+      response.json({ echo: request.body })
+    })
+    await startServer(app)
+
+    const result = await withTimeout(
+      startRequest(baseUrl, '/echo', 'POST', zlib.gzipSync(JSON.stringify({ hello: 'world' })), {
+        'Content-Type': 'application/json',
+        'Content-Encoding': 'gzip',
+      }).promise,
+    )
+
+    expect(result.status).toBe(200)
+    expect(JSON.parse(result.body)).toEqual({ echo: { hello: 'world' } })
+  })
+
+  it('does not deadlock when a queued JSON POST client aborts before its turn', async () => {
+    const firstStarted = deferred()
+    const releaseFirst = deferred()
+    let queuedHandlerRuns = 0
+
+    const app = createApp()
+    app.get('/first', async (_request, response) => {
+      firstStarted.resolve()
+      await releaseFirst.promise
+      response.json({ ok: true })
+    })
+    app.post('/queued', (_request, response) => {
+      queuedHandlerRuns += 1
+      response.json({ ok: true })
+    })
+    app.get('/third', (_request, response) => {
+      response.json({ ok: true })
+    })
+    await startServer(app)
+
+    const firstRequest = startRequest(baseUrl, '/first', 'GET')
+    await withTimeout(firstStarted.promise)
+
+    const queuedRequest = startJsonRequest(baseUrl, '/queued', 'POST', { n: 2 })
+    const queuedOutcome = queuedRequest.promise.catch(() => undefined)
+    await tick(150)
+    queuedRequest.abort()
+    await tick(150)
+
+    const thirdRequest = startRequest(baseUrl, '/third', 'GET')
+    releaseFirst.resolve()
+
+    const firstResult = await withTimeout(firstRequest.promise)
+    const thirdResult = await withTimeout(thirdRequest.promise)
+    await queuedOutcome
+
+    expect(firstResult.status).toBe(200)
+    expect(thirdResult.status).toBe(200)
+    expect(queuedHandlerRuns).toBe(0)
+  })
+
+  it('releases the gate when a post-headers handler error destroys the socket without ending the response', async () => {
+    const order: string[] = []
+
+    const app = createApp()
+    app.get('/boom', (_request, response) => {
+      order.push('boom')
+      response.writeHead(200, { 'Content-Type': 'text/plain' })
+      response.write('partial')
+      throw new Error('boom after headers')
+    })
+    app.get('/ok', (_request, response) => {
+      order.push('ok')
+      response.json({ ok: true })
+    })
+    await startServer(app)
+
+    const boomRequest = startRequest(baseUrl, '/boom', 'GET')
+    const boomOutcome = boomRequest.promise.catch(() => undefined)
+    await withTimeout(boomOutcome)
+
+    const okResult = await withTimeout(startRequest(baseUrl, '/ok', 'GET').promise)
+
+    expect(okResult.status).toBe(200)
+    expect(order).toEqual(['boom', 'ok'])
   })
 })

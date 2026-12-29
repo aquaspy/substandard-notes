@@ -9,6 +9,17 @@ import type { NextFunction, Request, Response } from 'express'
  * Reads are gated too: a GET that runs while a write transaction is open
  * can observe uncommitted rows. This includes the legacy mutating GET
  * routes, which are ordinary GETs as far as Express routing is concerned.
+ *
+ * Disconnect detection is response-side only. The body parsers
+ * (express.json()/raw()/text()) run before this middleware, so by the
+ * time a request arrives here its body may already be fully consumed:
+ * on Node >= 16 a consumed request is `destroyed` and emits 'close'
+ * without the client having gone anywhere (for a gzip body the request
+ * is already `destroyed` on arrival). Treating request state as a
+ * disconnect drops live JSON/gzip POSTs. The response, by contrast, is
+ * untouched until the handler produces output, so
+ * `response.destroyed || response.writableEnded` — plus the response
+ * 'close' event — is the only reliable "client is gone" signal here.
  */
 export function createSqliteRequestSerializer(): (request: Request, response: Response, next: NextFunction) => void {
   let locked = false
@@ -26,13 +37,21 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     }
   }
 
-  return (request: Request, response: Response, next: NextFunction) => {
-    if (isClientGone(request, response)) {
+  return (_request: Request, response: Response, next: NextFunction) => {
+    if (isResponseGone(response)) {
       return
     }
 
     let started = false
     let released = false
+    // True once downstream dispatch has settled the response: end() was
+    // called, the response finished, or an error destroyed the socket
+    // during synchronous dispatch. A client abort while the handler is
+    // still running also closes the response, but does not settle it —
+    // in that case the gate must stay closed until the handler settles,
+    // because its transaction may still be open on the shared
+    // connection. The handler's eventual end() call settles it then.
+    let settled = false
 
     function releaseOnce(): void {
       if (released || !started) {
@@ -44,8 +63,6 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     }
 
     function cleanupQueuedListeners(): void {
-      request.removeListener('aborted', onClientGoneWhileQueued)
-      request.removeListener('close', onClientGoneWhileQueued)
       response.removeListener('close', onClientGoneWhileQueued)
     }
 
@@ -58,19 +75,19 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     }
 
     function onClientGoneWhileQueued(): void {
-      if (!started && isClientGone(request, response)) {
+      if (!started && isResponseGone(response)) {
         cancel()
       }
     }
 
     function onResponseClose(): void {
-      // The client disconnected. If the handler already produced its
-      // response, its database work has finished and the gate can open.
-      // While the handler is still running, keep the gate closed: letting
-      // the next request in would enter BEGIN IMMEDIATE on the shared
-      // connection while this transaction is still open. The finish and
-      // end() handlers release the gate once the handler settles.
-      if (response.writableEnded) {
+      // 'close' after a finished response is the normal end of the
+      // request. 'close' before that means either the client aborted
+      // (handler may still be running — keep the gate closed; the
+      // finish/end() handlers release it once the handler settles) or
+      // an error destroyed the socket after the handler settled
+      // (release so the gate cannot deadlock).
+      if (response.writableFinished || settled) {
         setImmediate(releaseOnce)
       }
     }
@@ -79,17 +96,21 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       started = true
       cleanupQueuedListeners()
 
-      if (isClientGone(request, response)) {
+      if (isResponseGone(response)) {
         releaseOnce()
         return
       }
 
-      response.once('finish', releaseOnce)
+      response.once('finish', () => {
+        settled = true
+        releaseOnce()
+      })
       response.once('close', onResponseClose)
 
       const originalEnd = response.end.bind(response) as unknown as (...args: unknown[]) => Response
       response.end = ((...args: unknown[]) => {
         const result = originalEnd(...args)
+        settled = true
         setImmediate(releaseOnce)
         return result
       }) as unknown as Response['end']
@@ -97,15 +118,30 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
       try {
         next()
       } catch (error) {
+        settled = true
         releaseOnce()
         next(error)
+        return
+      }
+
+      // Express routes synchronous handler throws to error handling
+      // inside the next() dispatch above. When headers were already
+      // sent, finalhandler destroys the socket instead of ending the
+      // response, so neither 'finish' nor end() ever fires; the socket
+      // already being destroyed when dispatch returns is how that
+      // settled-by-error state is observable. An async handler that is
+      // still running when its client aborts leaves the socket intact
+      // at this point, so it is not marked settled here.
+      if (response.destroyed || response.socket?.destroyed) {
+        settled = true
+        setImmediate(releaseOnce)
       }
     }
 
     const waiter: Waiter = {
       start,
       cancel,
-      isGone: () => !started && isClientGone(request, response),
+      isGone: () => !started && isResponseGone(response),
     }
 
     if (!locked && waiters.length === 0) {
@@ -115,8 +151,6 @@ export function createSqliteRequestSerializer(): (request: Request, response: Re
     }
 
     waiters.push(waiter)
-    request.once('aborted', onClientGoneWhileQueued)
-    request.once('close', onClientGoneWhileQueued)
     response.once('close', onClientGoneWhileQueued)
   }
 }
@@ -127,6 +161,6 @@ type Waiter = {
   isGone: () => boolean
 }
 
-function isClientGone(request: Request, response: Response): boolean {
-  return request.aborted || request.destroyed || response.writableEnded || response.destroyed
+function isResponseGone(response: Response): boolean {
+  return response.destroyed || response.writableEnded
 }

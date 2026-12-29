@@ -191,7 +191,7 @@ export class HomeServer implements HomeServerInterface {
         app.use(createSqliteRequestSerializer())
 
         if (env.get('E2E_TESTING', true) === 'true') {
-          app.post('/e2e/activate-premium', (request: Request, response: Response) => {
+          app.post('/e2e/activate-premium', (request: Request, response: Response, next: NextFunction) => {
             void this.activatePremiumFeatures({
               username: request.body.username,
               subscriptionId: request.body.subscriptionId,
@@ -199,13 +199,15 @@ export class HomeServer implements HomeServerInterface {
               uploadBytesLimit: request.body.uploadBytesLimit,
               endsAt: request.body.endsAt ? new Date(request.body.endsAt) : undefined,
               cancelPreviousSubscription: request.body.cancelPreviousSubscription,
-            }).then((result) => {
-              if (result.isFailed()) {
-                response.status(400).send({ error: { message: result.getError() } })
-              } else {
-                response.status(200).send({ message: result.getValue() })
-              }
             })
+              .then((result) => {
+                if (result.isFailed()) {
+                  response.status(400).send({ error: { message: result.getError() } })
+                } else {
+                  response.status(200).send({ message: result.getValue() })
+                }
+              })
+              .catch(next)
           })
         }
       })
