@@ -1,6 +1,9 @@
 import { RawKeychainValue } from '@standardnotes/snjs'
 import * as RCTKeychain from 'react-native-keychain'
 
+// R-04e: keep the Standard Notes react-native-keychain fork instead of upstream 11
+// so credentials stored by previous app versions remain readable without migration.
+
 export default class Keychain {
   static async setKeys(keys: object) {
     const iOSOptions = {
