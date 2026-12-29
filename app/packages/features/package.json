@@ -2,7 +2,7 @@
   "name": "@standardnotes/features",
   "version": "1.61.8",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "Features SDK for Standard Notes projects",
   "main": "dist/index.js",

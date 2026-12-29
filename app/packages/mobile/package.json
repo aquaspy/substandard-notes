@@ -70,7 +70,7 @@
     "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "dependencies": {
     "@standardnotes/snjs": "workspace:*",

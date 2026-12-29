@@ -2,7 +2,7 @@
   "name": "@standardnotes/ui-services",
   "version": "1.40.12",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "UI Services for Standard Notes clients",
   "main": "./src/index.ts",

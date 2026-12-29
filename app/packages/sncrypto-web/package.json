@@ -2,7 +2,7 @@
   "name": "@standardnotes/sncrypto-web",
   "version": "1.14.12",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "SNCrypto Web",
   "main": "dist/index.js",

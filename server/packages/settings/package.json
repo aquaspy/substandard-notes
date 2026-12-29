@@ -2,7 +2,7 @@
   "name": "@standardnotes/settings",
   "version": "1.23.10",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Settings SDK for Standard Notes projects",
   "main": "dist/src/index.js",

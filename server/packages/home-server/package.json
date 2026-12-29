@@ -2,7 +2,7 @@
   "name": "@standardnotes/home-server",
   "version": "1.23.9",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Standard Notes Home Server",
   "main": "dist/src/index.js",

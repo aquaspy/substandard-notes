@@ -2,7 +2,7 @@
   "name": "@standardnotes/services",
   "version": "1.73.2",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "Services for Standard Notes SNJS library",
   "main": "./src/index.ts",

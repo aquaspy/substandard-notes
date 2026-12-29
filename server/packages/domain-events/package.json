@@ -2,7 +2,7 @@
   "name": "@standardnotes/domain-events",
   "version": "2.141.2",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Domain Events SDK used in SN projects",
   "main": "dist/src/index.js",

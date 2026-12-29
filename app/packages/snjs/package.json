@@ -7,7 +7,7 @@
     "directory": "packages/snjs"
   },
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "main": "dist/snjs.js",
   "author": "Standard Notes",

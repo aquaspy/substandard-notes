@@ -2,7 +2,7 @@
   "name": "@standardnotes/api-gateway",
   "version": "1.92.9",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "API Gateway For Standard Notes Services",
   "main": "dist/src/index.js",

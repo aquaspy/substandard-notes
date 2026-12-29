@@ -2,7 +2,7 @@
   "name": "@standardnotes/files",
   "version": "1.20.25",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "Client-side files library",
   "main": "./src/index.ts",

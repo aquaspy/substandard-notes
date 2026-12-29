@@ -2,7 +2,7 @@
   "name": "@standardnotes/security",
   "version": "1.17.5",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Security SDK for Standard Notes projects",
   "main": "dist/src/index.js",

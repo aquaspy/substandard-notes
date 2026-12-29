@@ -2,7 +2,7 @@
   "name": "@standardnotes/domain-core",
   "version": "1.41.9",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Domain Core SDK used in SN projects",
   "main": "dist/src/index.js",

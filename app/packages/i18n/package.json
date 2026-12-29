@@ -2,7 +2,7 @@
   "name": "@standardnotes/i18n",
   "version": "1.0.3",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "Internationalization utilities for Standard Notes",
   "main": "dist/index.js",

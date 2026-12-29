@@ -2,7 +2,7 @@
   "name": "@standardnotes/revisions-server",
   "version": "1.51.25",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Revisions Server",
   "main": "dist/src/index.js",

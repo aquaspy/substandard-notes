@@ -19,7 +19,7 @@ Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standa
 
 ## Stack
 
-Node.js 22.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 18.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.78.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
+Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3 and Babel 8; web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 18.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.78.1 on Babel 7. The home-server is written in TypeScript and runs as compiled JavaScript on Node.js with one SQLite database and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
 
 ### iOS status
 
@@ -240,7 +240,7 @@ Browser / Electron / Android WebView
 Web client (plain text, E2EE protocol 004)
   |
   v
-home-server (Node 22.24, TypeScript 6, SQLite, memory cache)
+home-server (Node 24.24, TypeScript 6, SQLite, memory cache)
   |
   v
 substandard-notes-data volume
@@ -369,7 +369,7 @@ For a manual server without Docker, see `server/README.md`.
 - The home-server uses one SQLite database and an in-memory cache. Run one instance per data volume.
 - Android keeps Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backups. It does not upload attachments.
 - Android uses the system WebView and needs version 111 or newer (Android System WebView or Chrome). `minSdk` stays at 28 (Android 9), so an Android 9 device whose WebView was never updated may not render the client correctly.
-- The desktop client stores session data in the OS keychain by default and does not expose Node or the remote module to the renderer. On Linux it can fall back to local storage if keychain access is unavailable or declined.
+- The desktop client stores session data encrypted with Electron safeStorage in the OS keychain (Keychain on macOS, DPAPI on Windows, gnome_libsecret or KWallet on Linux) and does not expose Node or the remote module to the renderer. On Linux it refuses basic_text/unknown backends and never falls back to plaintext storage.
 - Transactional email, email backups, billing, analytics and attachment storage are not part of the default path.
 - The Tauri shell is an unsupported prototype. Use the Electron client for releases.
 - iOS is PWA-only for now. There is no App Store build, signing identity or TestFlight pipeline.

@@ -2,7 +2,7 @@
   "name": "@standardnotes/syncing-server",
   "version": "1.136.12",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Syncing Server",
   "main": "dist/src/index.js",

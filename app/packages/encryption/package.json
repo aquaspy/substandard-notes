@@ -2,7 +2,7 @@
   "name": "@standardnotes/encryption",
   "version": "1.21.121",
   "engines": {
-    "node": ">=22.13 <23"
+    "node": ">=24.3.0 <25"
   },
   "description": "Payload encryption used in SNJS library",
   "main": "./src/index.ts",

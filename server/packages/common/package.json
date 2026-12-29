@@ -2,7 +2,7 @@
   "name": "@standardnotes/common",
   "version": "1.52.5",
   "engines": {
-    "node": ">=22.0.0 <23.0.0"
+    "node": ">=24.3.0 <25"
   },
   "description": "Common types and utilities for Standard Notes projects",
   "main": "dist/src/index.js",
