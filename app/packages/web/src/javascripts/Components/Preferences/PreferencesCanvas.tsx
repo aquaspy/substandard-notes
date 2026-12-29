@@ -10,7 +10,7 @@ const PreferencesCanvas: FunctionComponent<PreferencesProps & { menu: Preference
   <div className="flex min-h-0 flex-grow flex-col md:flex-row md:justify-between">
     <PreferencesMenuView menu={props.menu} />
     <div
-      className="min-h-0 flex-grow overflow-auto bg-[--preferences-background-color]"
+      className="min-h-0 flex-grow overflow-auto bg-(--preferences-background-color)"
       tabIndex={FOCUSABLE_BUT_NOT_TABBABLE}
     >
       <PaneSelector {...props} />

@@ -129,7 +129,7 @@ module.exports = (env) => {
           ],
         },
         {
-          test: /\.s?css$/,
+          test: /\.scss$/,
           use: [
             {
               loader: MiniCssExtractPlugin.loader,
@@ -138,7 +138,20 @@ module.exports = (env) => {
               },
             },
             'css-loader',
+            'postcss-loader',
             'sass-loader',
+          ],
+        },
+        {
+          test: /\.css$/,
+          use: [
+            {
+              loader: MiniCssExtractPlugin.loader,
+              options: {
+                publicPath: '../', // The base assets directory in relation to the stylesheets
+              },
+            },
+            'css-loader',
             'postcss-loader',
           ],
         },

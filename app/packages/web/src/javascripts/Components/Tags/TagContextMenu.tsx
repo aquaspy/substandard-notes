@@ -102,7 +102,7 @@ const TagContextMenu = ({ navigationController, selectedTag }: ContextMenuProps)
           />
           <button
             aria-label={c('B4.Notes.TagsLinkedItems.Action').t`Save tag name`}
-            className="rounded border border-border bg-transparent px-1.5 active:bg-default translucent-ui:border-[--popover-border-color] md:hidden"
+            className="rounded border border-border bg-transparent px-1.5 active:bg-default translucent-ui:border-(--popover-border-color) md:hidden"
             onClick={() => saveTitle(true)}
           >
             <Icon type="check" />

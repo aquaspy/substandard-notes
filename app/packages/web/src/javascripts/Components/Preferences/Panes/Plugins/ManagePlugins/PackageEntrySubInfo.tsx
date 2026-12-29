@@ -86,7 +86,7 @@ const PluginEntrySubInfo: FunctionComponent<Props> = ({ plugin }) => {
         ref={inputRef}
         disabled={!isRenaming || !renameable}
         autoComplete="off"
-        className="no-border mr-2 flex-grow rounded-sm bg-default px-0 py-1 text-sm font-bold text-text"
+        className="no-border mr-2 flex-grow rounded-xs bg-default px-0 py-1 text-sm font-bold text-text"
         type="text"
         value={newPluginName}
         onChange={({ target: input }) => setNewPluginName((input as HTMLInputElement)?.value)}

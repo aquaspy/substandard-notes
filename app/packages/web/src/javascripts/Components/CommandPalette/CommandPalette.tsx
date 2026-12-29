@@ -51,7 +51,7 @@ function ListItemDescription({ item }: { item: CommandPaletteItem }) {
   return (
     <>
       {item.description.slice(0, range[0])}
-      <span className="rounded-sm bg-[color-mix(in_srgb,var(--sn-stylekit-accessory-tint-color-1),rgba(255,255,255,.1))] p-px">
+      <span className="rounded-xs bg-[color-mix(in_srgb,var(--sn-stylekit-accessory-tint-color-1),rgba(255,255,255,.1))] p-px">
         {item.description.slice(range[0], range[1])}
       </span>
       {item.description.slice(range[1])}
@@ -357,7 +357,7 @@ function CommandPalette() {
   return (
     <Dialog
       store={dialog}
-      className="fixed inset-3 bottom-[10vh] top-[10vh] z-modal m-auto mt-0 flex h-fit max-h-[70vh] w-[min(45rem,90vw)] flex-col gap-3 overflow-auto rounded-xl border border-[--popover-border-color] bg-[--popover-background-color] px-3 py-3 shadow-main [backdrop-filter:var(--popover-backdrop-filter)]"
+      className="fixed inset-3 bottom-[10vh] top-[10vh] z-modal m-auto mt-0 flex h-fit max-h-[70vh] w-[min(45rem,90vw)] flex-col gap-3 overflow-auto rounded-xl border border-(--popover-border-color) bg-(--popover-background-color) px-3 py-3 shadow-main [backdrop-filter:var(--popover-backdrop-filter)]"
       backdrop={<div className="bg-passive-5 opacity-50 transition-opacity duration-75 data-[enter]:opacity-85" />}
     >
       <ComboboxProvider
@@ -369,7 +369,7 @@ function CommandPalette() {
         }}
       >
         <TabProvider selectedId={selectedTab} setSelectedId={(id) => setSelectedTab((id as TabId) || 'all')}>
-          <div className="flex rounded-lg border border-[--popover-border-color] bg-[--popover-background-color] px-2">
+          <div className="flex rounded-lg border border-(--popover-border-color) bg-(--popover-background-color) px-2">
             <ComboboxInput />
           </div>
           <TabList className="flex items-center gap-1">

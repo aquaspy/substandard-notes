@@ -1,0 +1,111 @@
+@import 'tailwindcss' source(none);
+
+@source '../javascripts/**/*.tsx';
+@source '../../../toast/src/**/*.tsx';
+@source inline('text-accessory-tint-1 text-accessory-tint-2 text-accessory-tint-3 text-accessory-tint-4 text-accessory-tint-5 text-accessory-tint-6 border-accessory-tint-1 border-accessory-tint-2 border-accessory-tint-3 border-accessory-tint-4 border-accessory-tint-5 border-accessory-tint-6 leading-none leading-tight leading-snug leading-normal leading-relaxed leading-loose');
+
+@custom-variant pointer-coarse (@media (pointer: coarse));
+@custom-variant translucent-ui (.translucent-ui &);
+@custom-variant xsm-only (@media (min-width: 320px) and (max-width: 639px));
+@custom-variant sm-only (@media (min-width: 640px) and (max-width: 767px));
+@custom-variant md-only (@media (min-width: 768px) and (max-width: 1023px));
+@custom-variant lg-only (@media (min-width: 1024px) and (max-width: 1279px));
+
+@theme inline {
+  --z-index-editor-content: var(--z-index-editor-content);
+  --z-index-editor-title-bar: var(--z-index-editor-title-bar);
+  --z-index-resizer-overlay: var(--z-index-resizer-overlay);
+  --z-index-component-view: var(--z-index-component-view);
+  --z-index-panel-resizer: var(--z-index-panel-resizer);
+  --z-index-dropdown-menu: var(--z-index-dropdown-menu);
+  --z-index-footer-bar: var(--z-index-footer-bar);
+  --z-index-footer-bar-item: var(--z-index-footer-bar-item);
+  --z-index-footer-bar-item-panel: var(--z-index-footer-bar-item-panel);
+  --z-index-preferences: var(--z-index-preferences);
+  --z-index-purchase-flow: var(--z-index-purchase-flow);
+  --z-index-lock-screen: var(--z-index-lock-screen);
+  --z-index-modal: var(--z-index-modal);
+  --z-index-toast: var(--z-index-toast);
+  --z-index-tooltip: var(--z-index-tooltip);
+}
+
+@theme {
+  --spacing-4_5: 1.125rem;
+  --spacing-5_5: 1.325rem;
+  --spacing-8_5: 2.125rem;
+  --spacing-13: 3.25rem;
+  --spacing-15: 3.75rem;
+  --spacing-18: 4.5rem;
+  --spacing-26: 6.5rem;
+  --spacing-30: 7.5rem;
+  --spacing-50: 12.5rem;
+  --spacing-70: 17.5rem;
+  --spacing-87_5: 21.875rem;
+  --spacing-125: 31.25rem;
+  --spacing-160: 40rem;
+  --spacing-safe-top: var(--safe-area-inset-top);
+  --spacing-safe-bottom: var(--safe-area-inset-bottom);
+  --spacing-safe-left: var(--safe-area-inset-left);
+  --spacing-safe-right: var(--safe-area-inset-right);
+
+  --shadow-inner: var(--sn-stylekit-info-color) 1px 1px 0px 0px inset,
+    var(--sn-stylekit-info-color) -1px -1px 0px 0px inset;
+  --shadow-bottom: currentcolor 0px -1px 0px 0px inset, currentcolor 0px 1px 0px 0px;
+  --shadow-main: 0px 4px 8px rgba(0, 0, 0, 0.12), 0px 2px 8px rgba(0, 0, 0, 0.04);
+
+  --text-menu-item: 0.813rem;
+  --text-mobile-menu-item: 1.1rem;
+  --text-tablet-menu-item: 0.95rem;
+  --text-navigation-list-item: 0.88rem;
+  --text-mobile-navigation-list-item: 1rem;
+  --text-editor: var(--sn-stylekit-font-size-editor);
+
+  --transition-property-width: width;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-neutral: var(--sn-stylekit-neutral-color);
+  --color-neutral-contrast: var(--sn-stylekit-neutral-contrast-color);
+  --color-info: var(--sn-stylekit-info-color);
+  --color-info-darkened: var(--sn-stylekit-info-color-darkened);
+  --color-info-contrast: var(--sn-stylekit-info-contrast-color);
+  --color-info-backdrop: var(--sn-stylekit-info-backdrop-color);
+  --color-success: var(--sn-stylekit-success-color);
+  --color-success-contrast: var(--sn-stylekit-success-contrast-color);
+  --color-warning: var(--sn-stylekit-warning-color);
+  --color-warning-contrast: var(--sn-stylekit-warning-contrast-color);
+  --color-danger: var(--sn-stylekit-danger-color);
+  --color-danger-contrast: var(--sn-stylekit-danger-contrast-color);
+  --color-danger-light: var(--sn-stylekit-danger-light-color, var(--sn-stylekit-danger-color));
+  --color-default: var(--sn-stylekit-background-color);
+  --color-foreground: var(--sn-stylekit-foreground-color);
+  --color-contrast: var(--sn-stylekit-contrast-background-color);
+  --color-secondary-contrast: var(--sn-stylekit-secondary-contrast-border-color);
+  --color-secondary-background: var(--sn-stylekit-secondary-background-color);
+  --color-text: var(--sn-stylekit-contrast-foreground-color);
+  --color-border: var(--sn-stylekit-border-color);
+  --color-secondary-border: var(--sn-stylekit-secondary-border-color);
+  --color-passive-0: var(--sn-stylekit-passive-color-0);
+  --color-passive-1: var(--sn-stylekit-passive-color-1);
+  --color-passive-2: var(--sn-stylekit-passive-color-2);
+  --color-passive-3: var(--sn-stylekit-passive-color-3);
+  --color-passive-4: var(--sn-stylekit-passive-color-4);
+  --color-passive-4-opacity-variant: var(--sn-stylekit-passive-color-4-opacity-variant);
+  --color-passive-5: var(--sn-stylekit-passive-color-5);
+  --color-passive-6: var(--sn-stylekit-passive-color-6);
+  --color-passive-super-light: var(--sn-stylekit-passive-color-super-light);
+  --color-accessory-tint-1: var(--sn-stylekit-accessory-tint-color-1);
+  --color-accessory-tint-2: var(--sn-stylekit-accessory-tint-color-2);
+  --color-accessory-tint-3: var(--sn-stylekit-accessory-tint-color-3);
+  --color-accessory-tint-4: var(--sn-stylekit-accessory-tint-color-4);
+  --color-accessory-tint-5: var(--sn-stylekit-accessory-tint-color-5);
+  --color-accessory-tint-6: var(--sn-stylekit-accessory-tint-color-6);
+  --color-normal-button: var(--normal-button-background-color);
+}
+
+@layer base {
+  ul,
+  ol {
+    list-style-type: revert;
+  }
+}

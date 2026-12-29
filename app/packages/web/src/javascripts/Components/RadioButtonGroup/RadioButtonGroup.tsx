@@ -20,7 +20,7 @@ function RadioButtonGroup<Value extends string>({ value, items, onChange, classN
   return (
     <RadioGroup
       store={radio}
-      className={`flex divide-x divide-border rounded border border-border md:translucent-ui:border-[--popover-border-color] ${
+      className={`flex divide-x divide-border rounded border border-border md:translucent-ui:border-(--popover-border-color) ${
         className ?? ''
       }`}
     >
