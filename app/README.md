@@ -25,6 +25,16 @@ yarn build:web
 
 The production build is written to `packages/web/dist`.
 
+## Dependency rule: minimum age of 7 days
+
+This tree sets `npmMinimalAgeGate: 10080` (7 days) and `checksumBehavior: throw` in `.yarnrc.yml`. A version published less than 7 days ago is rejected even if it is the latest. Choose the latest stable release that is at least 7 days old:
+
+```bash
+npm view <package> time --json | tail -20
+```
+
+An exception is allowed only for a critical security patch, and must be justified in the pull request description with the advisory and the reason waiting is not possible. Never change `checksumBehavior` back to `update` to make an install pass; regenerate the lockfile in a dedicated pull request if a checksum is corrupted.
+
 ## License and origin
 
 This code derives from [standardnotes/app](https://github.com/standardnotes/app) and keeps the AGPL-3.0 license in `LICENSE`. Internal package names (`@standardnotes/*`) are preserved to reduce divergence from upstream. If you distribute Substandard Notes, the AGPL-3.0 obligations apply to the distributed code.
