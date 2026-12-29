@@ -5349,8 +5349,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/api@workspace:packages/api"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/common": "npm:^1.52.4"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@standardnotes/models": "workspace:*"
     "@standardnotes/responses": "workspace:*"
     "@standardnotes/utils": "workspace:*"
@@ -5400,12 +5400,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@standardnotes/common@npm:^1.50.0":
-  version: 1.50.0
-  resolution: "@standardnotes/common@npm:1.50.0"
+"@standardnotes/common@npm:^1.52.4":
+  version: 1.52.4
+  resolution: "@standardnotes/common@npm:1.52.4"
   dependencies:
-    reflect-metadata: "npm:^0.1.13"
-  checksum: 10/4c167e61cb6b109a8be1025561d957a7e3f6102f0836e0cbdd5c58cead2332f0dfb55780748ec43050d59d7e0455f56a3e36ed49248cc3f17446980f7ddd9d57
+    reflect-metadata: "npm:^0.2.1"
+  checksum: 10/25a33759a1939e3db415afb127e1ab0bc3c315a1e2fbf0e9d0a7706c30086b87bfe0b77127dcf8dab5b2f233d3080bd55438ac02ba7840175a670ce7e66df1ba
   languageName: node
   linkType: hard
 
@@ -5430,7 +5430,7 @@ __metadata:
     "@babel/core": "npm:8.1.9"
     "@babel/preset-env": "npm:8.1.5"
     "@electron/notarize": "npm:^3.1.2"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@standardnotes/electron-clear-data": "npm:1.1.1"
     "@standardnotes/snjs": "workspace:*"
     "@standardnotes/utils": "workspace:*"
@@ -5470,22 +5470,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@standardnotes/domain-core@npm:^1.40.0":
-  version: 1.40.0
-  resolution: "@standardnotes/domain-core@npm:1.40.0"
-  dependencies:
-    uuid: "npm:^9.0.0"
-  checksum: 10/a3264173a109440f99d558a5da044c706d68e759a8f7de62a57ad63422b2461074d8159eee4af1f7e6dddd672acb5626006fcfc476f010d6d375d5d4159f793e
+"@standardnotes/domain-core@npm:^1.41.9":
+  version: 1.41.9
+  resolution: "@standardnotes/domain-core@npm:1.41.9"
+  checksum: 10/18bef84bc662b8f04a1c3e84da33bae0a1fec7681b05e7ee6c4fef59dd6e83d2e7f738e1b8d3a5e1460d8979e87851a216ef6b3b34b848792ccb71a19413ada8
   languageName: node
   linkType: hard
 
-"@standardnotes/domain-events@npm:^2.138.1":
-  version: 2.138.1
-  resolution: "@standardnotes/domain-events@npm:2.138.1"
+"@standardnotes/domain-events@npm:^2.141.1":
+  version: 2.141.1
+  resolution: "@standardnotes/domain-events@npm:2.141.1"
   dependencies:
-    "@standardnotes/predicates": "npm:1.8.1"
-    "@standardnotes/security": "npm:1.17.2"
-  checksum: 10/b16311de92c9d28d2416191bad58abf0618cc3395af8def877a1a1e0b17da8fd756f33c604232f7193ab6a01cf093867a31f6c988af943763a7bda3a257771e1
+    "@standardnotes/predicates": "npm:1.8.2"
+    "@standardnotes/security": "npm:1.17.4"
+  checksum: 10/01c5836bccd176363d9fbd66db778216ae4638a1cbeac62e17aa07549554fffec41b8925e2f42c98d3bad993715e2b85297cb0a454d70d224dd33e1ae3fb2029
   languageName: node
   linkType: hard
 
@@ -5509,9 +5507,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/encryption@workspace:packages/encryption"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
+    "@standardnotes/common": "npm:^1.52.4"
     "@standardnotes/config": "npm:2.4.3"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@standardnotes/models": "workspace:*"
     "@standardnotes/responses": "workspace:*"
     "@standardnotes/sncrypto-common": "workspace:*"
@@ -5533,8 +5531,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/features@workspace:packages/features"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/common": "npm:^1.52.4"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@types/jest": "npm:^29.2.3"
     "@typescript-eslint/eslint-plugin": "npm:^8.77.0"
     eslint: "npm:^9.37.0"
@@ -5550,7 +5548,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/filepicker@workspace:packages/filepicker"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
+    "@standardnotes/common": "npm:^1.52.4"
     "@standardnotes/files": "workspace:*"
     "@standardnotes/utils": "workspace:*"
     "@types/jest": "npm:^29.2.3"
@@ -5569,7 +5567,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/files@workspace:packages/files"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
+    "@standardnotes/common": "npm:^1.52.4"
     "@standardnotes/encryption": "workspace:*"
     "@standardnotes/models": "workspace:*"
     "@standardnotes/responses": "workspace:*"
@@ -5707,8 +5705,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/models@workspace:packages/models"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/common": "npm:^1.52.4"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@standardnotes/features": "workspace:*"
     "@standardnotes/responses": "workspace:*"
     "@standardnotes/sncrypto-common": "workspace:^"
@@ -5726,10 +5724,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@standardnotes/predicates@npm:1.8.1":
-  version: 1.8.1
-  resolution: "@standardnotes/predicates@npm:1.8.1"
-  checksum: 10/c141c0a681d5d9597ba5759d1ff1543f925431152bfb727e7d2c22369f9e3c7690f93fb4dffdafaaa2aa70f1b78be5408260a7e85bd1dcbe449528b15b23fb4a
+"@standardnotes/predicates@npm:1.8.2":
+  version: 1.8.2
+  resolution: "@standardnotes/predicates@npm:1.8.2"
+  checksum: 10/d62f3bc8ba0df011b943dc40c45b04104054700bb56ae0df67b799d686c28a8203060b682895e153b4d315376c0ec9ca6ceda89718cfc6cf2d49d1e273ed90bc
   languageName: node
   linkType: hard
 
@@ -5744,7 +5742,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/responses@workspace:packages/responses"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
+    "@standardnotes/common": "npm:^1.52.4"
     "@standardnotes/features": "workspace:*"
     "@types/jest": "npm:^29.2.3"
     "@typescript-eslint/eslint-plugin": "npm:^8.77.0"
@@ -5757,13 +5755,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@standardnotes/security@npm:1.17.2":
-  version: 1.17.2
-  resolution: "@standardnotes/security@npm:1.17.2"
+"@standardnotes/security@npm:1.17.4":
+  version: 1.17.4
+  resolution: "@standardnotes/security@npm:1.17.4"
   dependencies:
     jsonwebtoken: "npm:^9.0.0"
-    reflect-metadata: "npm:^0.1.13"
-  checksum: 10/3bd86a917b6ad8bbe5cce4af4f83927ebbf3dc2ff980ca6d9962478c93d1bebce7b1d44e0160ed3567d81b67989436b11dfb121033f76ee6f2c1ef51a175fe29
+    reflect-metadata: "npm:^0.2.1"
+  checksum: 10/17851413bf49a00e692c0509dfb1e640e8d1a9def216b455c9be558ccf3f195a6b7b0f129be97653eaaa30e33d047cbb63fab68cd4759f4a1e67af0fbb97eecc
   languageName: node
   linkType: hard
 
@@ -5772,8 +5770,8 @@ __metadata:
   resolution: "@standardnotes/services@workspace:packages/services"
   dependencies:
     "@standardnotes/api": "workspace:^"
-    "@standardnotes/common": "npm:^1.50.0"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/common": "npm:^1.52.4"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@standardnotes/encryption": "workspace:^"
     "@standardnotes/features": "workspace:^"
     "@standardnotes/files": "workspace:^"
@@ -5794,13 +5792,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@standardnotes/settings@npm:^1.22.0":
-  version: 1.22.0
-  resolution: "@standardnotes/settings@npm:1.22.0"
+"@standardnotes/settings@npm:^1.23.10":
+  version: 1.23.10
+  resolution: "@standardnotes/settings@npm:1.23.10"
   dependencies:
-    "@standardnotes/domain-core": "npm:^1.40.0"
-    reflect-metadata: "npm:^0.1.13"
-  checksum: 10/7a2ca6f0269c80d4950e2bbaa01061b1ca184785ecf46c01b5bbe4834f953f5853a825479f73d9a2965fbe7377e1c3d2a135ee55f5bb1bc35d3692797a759759
+    "@standardnotes/domain-core": "npm:^1.41.9"
+    reflect-metadata: "npm:^0.2.1"
+  checksum: 10/08e660611b8ee1cfeb97c708530c8d19394f8bed9ae94b932cd64ad330b47e12b89f524af36a291aa506e4e328b0656f6934f5b3ea27efe871312c0921980a64
   languageName: node
   linkType: hard
 
@@ -5851,16 +5849,16 @@ __metadata:
     "@babel/core": "npm:8.1.9"
     "@babel/preset-env": "npm:8.1.5"
     "@standardnotes/api": "workspace:*"
-    "@standardnotes/common": "npm:^1.50.0"
-    "@standardnotes/domain-core": "npm:^1.40.0"
-    "@standardnotes/domain-events": "npm:^2.138.1"
+    "@standardnotes/common": "npm:^1.52.4"
+    "@standardnotes/domain-core": "npm:^1.41.9"
+    "@standardnotes/domain-events": "npm:^2.141.1"
     "@standardnotes/encryption": "workspace:*"
     "@standardnotes/features": "workspace:*"
     "@standardnotes/files": "workspace:*"
     "@standardnotes/models": "workspace:*"
     "@standardnotes/responses": "workspace:*"
     "@standardnotes/services": "workspace:*"
-    "@standardnotes/settings": "npm:^1.22.0"
+    "@standardnotes/settings": "npm:^1.23.10"
     "@standardnotes/sncrypto-common": "workspace:*"
     "@standardnotes/sncrypto-web": "workspace:*"
     "@standardnotes/utils": "workspace:*"
@@ -5961,8 +5959,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/ui-services@workspace:packages/ui-services"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
-    "@standardnotes/domain-core": "npm:^1.40.0"
+    "@standardnotes/common": "npm:^1.52.4"
+    "@standardnotes/domain-core": "npm:^1.41.9"
     "@standardnotes/features": "workspace:^"
     "@standardnotes/filepicker": "workspace:^"
     "@standardnotes/models": "workspace:^"
@@ -5990,7 +5988,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@standardnotes/utils@workspace:packages/utils"
   dependencies:
-    "@standardnotes/common": "npm:^1.50.0"
+    "@standardnotes/common": "npm:^1.52.4"
     "@types/jest": "npm:^29.2.3"
     "@types/jsdom": "npm:^20.0.1"
     "@types/lodash": "npm:^4.14.189"
@@ -19868,10 +19866,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"reflect-metadata@npm:^0.1.13":
-  version: 0.1.13
-  resolution: "reflect-metadata@npm:0.1.13"
-  checksum: 10/732570da35d2d96f8fdd5aac60fb263aa92f6512eaded5962b052bd9e90f22a9dec5aaf0d7ff4bfe97646c9530e8444e8435c2d80b24d0bdf938b5d47f6f5b83
+"reflect-metadata@npm:^0.2.1":
+  version: 0.2.2
+  resolution: "reflect-metadata@npm:0.2.2"
+  checksum: 10/1c93f9ac790fea1c852fde80c91b2760420069f4862f28e6fae0c00c6937a56508716b0ed2419ab02869dd488d123c4ab92d062ae84e8739ea7417fae10c4745
   languageName: node
   linkType: hard
 
@@ -22960,15 +22958,6 @@ __metadata:
   bin:
     uuid: dist/esm/bin/uuid
   checksum: 10/16411d3dc12a08d6691616c09a75e66a7f900ba1beef6628a76fe0602f82fae2ee537b564d0b7bc95c24f58d059ca9b58c75a1e806118efb50e17822ff00ddd2
-  languageName: node
-  linkType: hard
-
-"uuid@npm:^9.0.0":
-  version: 9.0.0
-  resolution: "uuid@npm:9.0.0"
-  bin:
-    uuid: dist/bin/uuid
-  checksum: 10/23857699a616d1b48224bc2b8440eae6e57d25463c3a0200e514ba8279dfa3bde7e92ea056122237839cfa32045e57d8f8f4a30e581d720fd72935572853ae2e
   languageName: node
   linkType: hard
 

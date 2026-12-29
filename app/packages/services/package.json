@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@standardnotes/api": "workspace:^",
-    "@standardnotes/common": "^1.50.0",
-    "@standardnotes/domain-core": "^1.40.0",
+    "@standardnotes/common": "^1.52.4",
+    "@standardnotes/domain-core": "^1.41.9",
     "@standardnotes/encryption": "workspace:^",
     "@standardnotes/features": "workspace:^",
     "@standardnotes/files": "workspace:^",

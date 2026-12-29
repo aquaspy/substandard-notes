@@ -43,6 +43,7 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
   const resolve = {
     extensions: ['.ts', '.js'],
     alias: {
+      'node:crypto': path.resolve(__dirname, '../../shims/node-crypto.cjs'),
       '@web': path.resolve(__dirname, '../web/src/javascripts'),
     },
   }

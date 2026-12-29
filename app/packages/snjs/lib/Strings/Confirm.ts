@@ -1,4 +1,5 @@
-import { ProtocolExpirationDates, ProtocolVersion } from '@standardnotes/common'
+import { ProtocolVersion } from '@standardnotes/common'
+import { ProtocolExpirationDates } from '@standardnotes/models'
 import { HelpSecurityUrl, jtString } from '@standardnotes/features'
 import { c } from 'ttag'
 

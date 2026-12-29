@@ -38,7 +38,7 @@
     "hoistingLimits": "workspaces"
   },
   "dependencies": {
-    "@standardnotes/domain-core": "^1.40.0",
+    "@standardnotes/domain-core": "^1.41.9",
     "@standardnotes/electron-clear-data": "1.1.1",
     "@standardnotes/snjs": "workspace:*",
     "@standardnotes/utils": "workspace:*",

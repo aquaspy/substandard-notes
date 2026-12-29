@@ -1,10 +1,4 @@
-import {
-  AnyKeyParamsContent,
-  ApplicationIdentifier,
-  KeyParamsOrigination,
-  ProtocolVersion,
-  ProtocolVersionLatest,
-} from '@standardnotes/common'
+import { AnyKeyParamsContent, KeyParamsOrigination, ProtocolVersion } from '@standardnotes/common'
 import {
   CreateNewRootKey,
   CreateAnyKeyParams,
@@ -13,6 +7,8 @@ import {
   EncryptionOperatorsInterface,
 } from '@standardnotes/encryption'
 import {
+  ApplicationIdentifier,
+  ProtocolVersionLatest,
   DecryptedPayload,
   DecryptedTransferPayload,
   EncryptedPayload,

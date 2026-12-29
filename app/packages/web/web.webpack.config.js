@@ -89,6 +89,7 @@ module.exports = (env) => {
         fs: false,
       },
       alias: {
+        'node:crypto': path.resolve(__dirname, '../../shims/node-crypto.cjs'),
         '@': path.resolve(__dirname, 'src/javascripts'),
         '@Controllers': path.resolve(__dirname, 'src/javascripts/controllers'),
         '@Services': path.resolve(__dirname, 'src/javascripts/services'),

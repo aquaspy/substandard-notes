@@ -9,6 +9,7 @@ module.exports = {
   resolve: {
     extensions: ['.ts', '.js'],
     alias: {
+        'node:crypto': path.resolve(__dirname, '../../shims/node-crypto.cjs'),
       '@Lib': path.resolve(__dirname, 'lib'),
       '@Services': path.resolve(__dirname, 'lib/services'),
       '@Payloads': path.resolve(__dirname, 'lib/protocol/payloads'),
