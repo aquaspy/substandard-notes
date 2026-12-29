@@ -1,24 +1,33 @@
 export type SafeStoragePlatform = NodeJS.Platform
 
 /**
- * Electron's safeStorage falls back to a hardcoded password on Linux when no
- * real OS keyring is selected (`basic_text`). Refuse that backend, and any
- * backend we do not recognise, instead of storing secrets with a key that is
- * not protected by the OS keyring.
+ * Chromium's asynchronous safeStorage only uses the OS keyring providers
+ * (Secret Service / KWallet via FreedesktopSecretKeyProvider, or the XDG
+ * Secret portal) on Linux when it emits a `v11` or `v12` ciphertext tag. Its
+ * `PosixKeyProvider` fallback uses a hardcoded password and emits `v10`.
+ * Electron's `getSelectedStorageBackend()` describes the deprecated synchronous
+ * API instead, so it can report `basic_text` on desktops the sync detector does
+ * not recognise (for example Hyprland) even while the async API is using the
+ * real keyring, or report `kwallet6` while the async keyring is unusable and
+ * silently falls back to `v10`.
  */
-export function isAllowedLinuxSafeStorageBackend(backend: string): boolean {
-  return backend === 'gnome_libsecret' || /^kwallet\d*$/.test(backend)
+export const LinuxAsyncSafeStorageCiphertextPrefixes = ['v11', 'v12'] as const
+
+export function hasSecureLinuxAsyncCiphertext(encrypted: Buffer): boolean {
+  const prefix = encrypted.subarray(0, 3).toString('latin1')
+
+  return (LinuxAsyncSafeStorageCiphertextPrefixes as readonly string[]).includes(prefix)
 }
 
-export function assertSafeStorageBackend(platform: SafeStoragePlatform, backend: string): void {
+export function assertSecureSafeStorageCiphertext(platform: SafeStoragePlatform, encrypted: Buffer): void {
   if (platform !== 'linux') {
     return
   }
 
-  if (!isAllowedLinuxSafeStorageBackend(backend)) {
+  if (!hasSecureLinuxAsyncCiphertext(encrypted)) {
     throw new Error(
-      `Refusing to use Electron safeStorage backend "${backend}" on Linux. ` +
-        'A real OS keyring (gnome_libsecret or kwallet*) is required; plaintext/basic_text storage is not allowed.',
+      'Refusing to use Electron safeStorage asynchronous encryption on Linux without a working OS keyring. ' +
+        'The ciphertext was not produced by the Secret Service/KWallet key provider; basic_text/plaintext storage is not allowed.',
     )
   }
 }

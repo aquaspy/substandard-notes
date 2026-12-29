@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { assertSafeStorageBackend, SafeStoragePlatform } from './SafeStorageBackend'
+import { assertSecureSafeStorageCiphertext, type SafeStoragePlatform } from './SafeStorageBackend'
 
 export interface DecryptedString {
   result: string
@@ -11,7 +11,6 @@ export interface SafeStorageAdapter {
   isEncryptionAvailable(): Promise<boolean>
   encryptString(plainText: string): Promise<Buffer>
   decryptString(encrypted: Buffer): Promise<DecryptedString>
-  getSelectedStorageBackend(): string
 }
 
 type KeychainFile = {
@@ -19,7 +18,11 @@ type KeychainFile = {
   encrypted: string
 }
 
+const availabilityProbe = 'substandard-notes-safe-storage-probe'
+
 export class KeychainStore {
+  private availabilityCheck: Promise<void> | undefined
+
   constructor(
     private readonly filePath: string,
     private readonly platform: SafeStoragePlatform,
@@ -27,14 +30,24 @@ export class KeychainStore {
   ) {}
 
   async checkAvailable(): Promise<void> {
-    if (this.platform === 'linux') {
-      assertSafeStorageBackend(this.platform, this.safeStorage.getSelectedStorageBackend())
-    }
+    this.availabilityCheck ??= this.performAvailabilityCheck().catch((error) => {
+      this.availabilityCheck = undefined
+      throw error
+    })
 
+    return this.availabilityCheck
+  }
+
+  private async performAvailabilityCheck(): Promise<void> {
     if (!(await this.safeStorage.isEncryptionAvailable())) {
       throw new Error(
         `Electron safeStorage encryption is not available on ${this.platform}; refusing to store secrets in plaintext.`,
       )
+    }
+
+    if (this.platform === 'linux') {
+      const probe = await this.safeStorage.encryptString(availabilityProbe)
+      assertSecureSafeStorageCiphertext(this.platform, probe)
     }
   }
 
@@ -59,6 +72,7 @@ export class KeychainStore {
 
     const plainText = JSON.stringify(value)
     const encrypted = await this.safeStorage.encryptString(plainText)
+    assertSecureSafeStorageCiphertext(this.platform, encrypted)
     const serialized = JSON.stringify({ version: 1, encrypted: encrypted.toString('base64') } satisfies KeychainFile)
     const directory = path.dirname(this.filePath)
     const temporaryPath = path.join(
@@ -119,7 +133,10 @@ export class KeychainStore {
   }
 
   private async decrypt(encryptedValue: string): Promise<DecryptedString> {
-    return this.safeStorage.decryptString(Buffer.from(encryptedValue, 'base64'))
+    const encrypted = Buffer.from(encryptedValue, 'base64')
+    assertSecureSafeStorageCiphertext(this.platform, encrypted)
+
+    return this.safeStorage.decryptString(encrypted)
   }
 
   private readEncryptedValue(): string | undefined {

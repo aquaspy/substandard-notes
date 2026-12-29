@@ -8,13 +8,16 @@ import { KeychainStore } from './KeychainStore'
 
 const keychainFileName = 'keychain.safe.json'
 
+let keychainStore: KeychainStore | undefined
+
 function getKeychainStore(): KeychainStore {
-  return new KeychainStore(path.join(Paths.userDataDir, keychainFileName), process.platform, {
+  keychainStore ??= new KeychainStore(path.join(Paths.userDataDir, keychainFileName), process.platform, {
     isEncryptionAvailable: () => safeStorage.isAsyncEncryptionAvailable(),
     encryptString: (plainText) => safeStorage.encryptStringAsync(plainText),
     decryptString: (encrypted) => safeStorage.decryptStringAsync(encrypted),
-    getSelectedStorageBackend: () => safeStorage.getSelectedStorageBackend(),
   })
+
+  return keychainStore
 }
 
 async function ensureKeychainAccess(store: Store): Promise<BrowserWindow | undefined> {

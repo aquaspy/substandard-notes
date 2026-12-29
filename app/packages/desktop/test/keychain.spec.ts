@@ -4,8 +4,8 @@ import os from 'os'
 import path from 'path'
 import { KeychainStore, SafeStorageAdapter } from '../app/javascripts/Main/Keychain/KeychainStore'
 import {
-  assertSafeStorageBackend,
-  isAllowedLinuxSafeStorageBackend,
+  assertSecureSafeStorageCiphertext,
+  hasSecureLinuxAsyncCiphertext,
 } from '../app/javascripts/Main/Keychain/SafeStorageBackend'
 
 class FakeSafeStorage implements SafeStorageAdapter {
@@ -13,8 +13,8 @@ class FakeSafeStorage implements SafeStorageAdapter {
   public shouldReEncrypt = false
 
   constructor(
-    public backend = 'gnome_libsecret',
     public available = true,
+    public cipherPrefix = 'v11',
   ) {}
 
   async isEncryptionAvailable(): Promise<boolean> {
@@ -23,63 +23,68 @@ class FakeSafeStorage implements SafeStorageAdapter {
 
   async encryptString(plainText: string): Promise<Buffer> {
     this.encryptCalls++
-    return Buffer.from(`encrypted:${plainText}`, 'utf8')
+    return Buffer.from(`${this.cipherPrefix}encrypted:${plainText}`, 'utf8')
   }
 
   async decryptString(encrypted: Buffer) {
     const value = encrypted.toString('utf8')
-    if (!value.startsWith('encrypted:')) {
+    const prefix = `${this.cipherPrefix}encrypted:`
+    if (!value.startsWith(prefix)) {
       throw new Error('bad ciphertext')
     }
-    return { result: value.slice('encrypted:'.length), shouldReEncrypt: this.shouldReEncrypt }
-  }
-
-  getSelectedStorageBackend(): string {
-    return this.backend
+    return { result: value.slice(prefix.length), shouldReEncrypt: this.shouldReEncrypt }
   }
 }
 
 const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'substandard-notes-keychain-'))
 
-test('allows only real OS keyring backends on Linux', (t) => {
-  t.true(isAllowedLinuxSafeStorageBackend('gnome_libsecret'))
-  t.true(isAllowedLinuxSafeStorageBackend('kwallet'))
-  t.true(isAllowedLinuxSafeStorageBackend('kwallet5'))
-  t.true(isAllowedLinuxSafeStorageBackend('kwallet6'))
+test('only accepts the Linux async keyring ciphertext tags', (t) => {
+  t.true(hasSecureLinuxAsyncCiphertext(Buffer.from('v11ciphertext')))
+  t.true(hasSecureLinuxAsyncCiphertext(Buffer.from('v12ciphertext')))
+  t.false(hasSecureLinuxAsyncCiphertext(Buffer.from('v10ciphertext')))
+  t.false(hasSecureLinuxAsyncCiphertext(Buffer.from('ciphertext')))
 
-  t.false(isAllowedLinuxSafeStorageBackend('basic_text'))
-  t.false(isAllowedLinuxSafeStorageBackend('unknown'))
-  t.false(isAllowedLinuxSafeStorageBackend('plaintext'))
+  t.notThrows(() => assertSecureSafeStorageCiphertext('linux', Buffer.from('v11ciphertext')))
+  t.notThrows(() => assertSecureSafeStorageCiphertext('linux', Buffer.from('v12ciphertext')))
+  t.throws(() => assertSecureSafeStorageCiphertext('linux', Buffer.from('v10ciphertext')), {
+    message: /Refusing to use Electron safeStorage/,
+  })
 })
 
-test('rejects basic_text and unknown backends on Linux and writes nothing', async (t) => {
+test('rejects Linux async fallback to the hardcoded v10 key and writes nothing', async (t) => {
   const root = tempDir()
   const filePath = path.join(root, 'keychain.safe.json')
+  const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage(true, 'v10'))
 
-  for (const backend of ['basic_text', 'unknown']) {
-    const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage(backend))
-
-    await t.throwsAsync(() => store.checkAvailable(), { message: /Refusing to use Electron safeStorage backend/ })
-    await t.throwsAsync(() => store.set({ secret: 'value' }), { message: /Refusing to use Electron safeStorage/ })
-    t.false(fs.existsSync(filePath))
-  }
+  await t.throwsAsync(() => store.checkAvailable(), { message: /Refusing to use Electron safeStorage/ })
+  await t.throwsAsync(() => store.set({ secret: 'value' }), { message: /Refusing to use Electron safeStorage/ })
+  t.false(fs.existsSync(filePath))
 })
 
 test('rejects unavailable safeStorage encryption on every platform', async (t) => {
   const root = tempDir()
-  const store = new KeychainStore(
-    path.join(root, 'keychain.safe.json'),
-    'darwin',
-    new FakeSafeStorage('unknown', false),
-  )
+  const store = new KeychainStore(path.join(root, 'keychain.safe.json'), 'darwin', new FakeSafeStorage(false))
 
   await t.throwsAsync(() => store.set({ secret: 'value' }), { message: /encryption is not available/ })
+})
+
+test('non-Linux platforms do not require the Linux keyring ciphertext tag', async (t) => {
+  const root = tempDir()
+  const filePath = path.join(root, 'keychain.safe.json')
+  const store = new KeychainStore(filePath, 'darwin', new FakeSafeStorage(true, 'v10'))
+  const value = { identifier: { version: '004', masterKey: 'secret' } }
+
+  await store.set(value)
+  t.deepEqual(await store.get(), value)
+
+  t.notThrows(() => assertSecureSafeStorageCiphertext('win32', Buffer.from('v10ciphertext')))
+  t.notThrows(() => assertSecureSafeStorageCiphertext('darwin', Buffer.from('ciphertext')))
 })
 
 test('round-trips a keychain value atomically with owner-only permissions', async (t) => {
   const root = tempDir()
   const filePath = path.join(root, 'keychain.safe.json')
-  const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage('kwallet6'))
+  const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage())
 
   t.is(await store.get(), undefined)
 
@@ -99,7 +104,7 @@ test('round-trips a keychain value atomically with owner-only permissions', asyn
 test('re-encrypts the keychain file when safeStorage asks for it', async (t) => {
   const root = tempDir()
   const filePath = path.join(root, 'keychain.safe.json')
-  const safeStorage = new FakeSafeStorage('gnome_libsecret')
+  const safeStorage = new FakeSafeStorage(true, 'v11')
   const store = new KeychainStore(filePath, 'linux', safeStorage)
   const value = { identifier: { version: '004', masterKey: 'secret' } }
 
@@ -118,25 +123,11 @@ test('rejects malformed or corrupted keychain files instead of returning garbage
   const store = new KeychainStore(filePath, 'linux', new FakeSafeStorage())
 
   fs.writeFileSync(filePath, JSON.stringify({ version: 1, encrypted: Buffer.from('broken').toString('base64') }))
+  await t.throwsAsync(() => store.get(), { message: /Refusing to use Electron safeStorage/ })
+
+  fs.writeFileSync(filePath, JSON.stringify({ version: 1, encrypted: Buffer.from('v11broken').toString('base64') }))
   await t.throwsAsync(() => store.get(), { message: /bad ciphertext/ })
 
   fs.writeFileSync(filePath, JSON.stringify({ version: 2, encrypted: 'abc' }))
   await t.throwsAsync(() => store.get(), { message: /malformed/ })
-})
-
-test('non-Linux platforms do not require a Linux keyring backend', (t) => {
-  t.notThrows(() => assertSafeStorageBackend('darwin', 'unknown'))
-  t.notThrows(() => assertSafeStorageBackend('win32', 'basic_text'))
-  t.throws(() => assertSafeStorageBackend('linux', 'basic_text'))
-})
-
-test('non-Linux stores do not query the Linux-only backend selector', async (t) => {
-  const root = tempDir()
-  const safeStorage = new FakeSafeStorage()
-  safeStorage.getSelectedStorageBackend = () => {
-    throw new Error('Linux backend selector should not be called on darwin')
-  }
-  const store = new KeychainStore(path.join(root, 'keychain.safe.json'), 'darwin', safeStorage)
-
-  await t.notThrowsAsync(() => store.checkAvailable())
 })
