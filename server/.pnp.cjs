@@ -127,1643 +127,343 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@aws-crypto/crc32", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-crc32-npm-3.0.0-10d83e85b0-672d593fd9.zip/node_modules/@aws-crypto/crc32/",\
+    ["@aws-sdk/checksums", [\
+      ["npm:3.1003.0", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-checksums-npm-3.1003.0-50cd78e885-53fcc46b4e.zip/node_modules/@aws-sdk/checksums/",\
         "packageDependencies": [\
-          ["@aws-crypto/crc32", "npm:3.0.0"],\
-          ["@aws-crypto/util", "npm:3.0.0"],\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/crc32c", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-crc32c-npm-3.0.0-79c813b90d-3e604ad7a8.zip/node_modules/@aws-crypto/crc32c/",\
-        "packageDependencies": [\
-          ["@aws-crypto/crc32c", "npm:3.0.0"],\
-          ["@aws-crypto/util", "npm:3.0.0"],\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/ie11-detection", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-ie11-detection-npm-3.0.0-71f24dcf6a-f5aee4a11a.zip/node_modules/@aws-crypto/ie11-detection/",\
-        "packageDependencies": [\
-          ["@aws-crypto/ie11-detection", "npm:3.0.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/sha1-browser", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-sha1-browser-npm-3.0.0-f8218a7691-8c30fa1e42.zip/node_modules/@aws-crypto/sha1-browser/",\
-        "packageDependencies": [\
-          ["@aws-crypto/ie11-detection", "npm:3.0.0"],\
-          ["@aws-crypto/sha1-browser", "npm:3.0.0"],\
-          ["@aws-crypto/supports-web-crypto", "npm:3.0.0"],\
-          ["@aws-crypto/util", "npm:3.0.0"],\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["@aws-sdk/util-locate-window", "npm:3.310.0"],\
-          ["@aws-sdk/util-utf8-browser", "npm:3.259.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/sha256-browser", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-sha256-browser-npm-3.0.0-467f48a447-4e075906c4.zip/node_modules/@aws-crypto/sha256-browser/",\
-        "packageDependencies": [\
-          ["@aws-crypto/ie11-detection", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-crypto/supports-web-crypto", "npm:3.0.0"],\
-          ["@aws-crypto/util", "npm:3.0.0"],\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["@aws-sdk/util-locate-window", "npm:3.310.0"],\
-          ["@aws-sdk/util-utf8-browser", "npm:3.259.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/sha256-js", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-sha256-js-npm-3.0.0-2ba1013fd6-f9fc2d5163.zip/node_modules/@aws-crypto/sha256-js/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-crypto/util", "npm:3.0.0"],\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/supports-web-crypto", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-supports-web-crypto-npm-3.0.0-55222d294a-8a48788d28.zip/node_modules/@aws-crypto/supports-web-crypto/",\
-        "packageDependencies": [\
-          ["@aws-crypto/supports-web-crypto", "npm:3.0.0"],\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-crypto/util", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/@aws-crypto-util-npm-3.0.0-6c4b38c78e-92c835b83d.zip/node_modules/@aws-crypto/util/",\
-        "packageDependencies": [\
-          ["@aws-crypto/util", "npm:3.0.0"],\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["@aws-sdk/util-utf8-browser", "npm:3.259.0"],\
-          ["tslib", "npm:1.14.1"]\
+          ["@aws-sdk/checksums", "npm:3.1003.0"],\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/client-cloudwatch", [\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-cloudwatch-npm-3.485.0-afe4ac001f-0e02739ef1.zip/node_modules/@aws-sdk/client-cloudwatch/",\
+      ["npm:3.1195.0", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-client-cloudwatch-npm-3.1195.0-8588e330c9-211666d232.zip/node_modules/@aws-sdk/client-cloudwatch/",\
         "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-cloudwatch", "npm:3.485.0"],\
-          ["@aws-sdk/client-sts", "npm:3.485.0"],\
-          ["@aws-sdk/core", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-signing", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.485.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:5f6733bd23aee10dd05576af160f1b93e0bb4a20b288e9b818dc0b69bdb08ea1a09d5836816f02bdafc9c01487816ae339c6b680c2f7849dfe249436c5f2b499#npm:3.485.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["@smithy/util-waiter", "npm:2.0.16"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/client-cloudwatch", "npm:3.1195.0"],\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-node", "npm:3.973.2"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/middleware-compression", "npm:4.6.2"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/client-s3", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-s3-npm-3.484.0-681638ab7a-701523f3b3.zip/node_modules/@aws-sdk/client-s3/",\
+      ["npm:3.1195.0", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-client-s3-npm-3.1195.0-9ed4bac3a0-8f13ed8987.zip/node_modules/@aws-sdk/client-s3/",\
         "packageDependencies": [\
-          ["@aws-crypto/sha1-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-s3", "npm:3.484.0"],\
-          ["@aws-sdk/client-sts", "npm:3.484.0"],\
-          ["@aws-sdk/core", "npm:3.481.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.484.0"],\
-          ["@aws-sdk/middleware-bucket-endpoint", "npm:3.484.0"],\
-          ["@aws-sdk/middleware-expect-continue", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-flexible-checksums", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-location-constraint", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-sdk-s3", "npm:3.484.0"],\
-          ["@aws-sdk/middleware-signing", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-ssec", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@aws-sdk/signature-v4-multi-region", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@aws-sdk/xml-builder", "npm:3.472.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/eventstream-serde-browser", "npm:2.0.16"],\
-          ["@smithy/eventstream-serde-config-resolver", "npm:2.0.16"],\
-          ["@smithy/eventstream-serde-node", "npm:2.0.16"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-blob-browser", "npm:2.0.17"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/hash-stream-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/md5-js", "npm:2.0.18"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-stream", "npm:2.0.24"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["@smithy/util-waiter", "npm:2.0.16"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/checksums", "npm:3.1003.0"],\
+          ["@aws-sdk/client-s3", "npm:3.1195.0"],\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-node", "npm:3.973.2"],\
+          ["@aws-sdk/middleware-sdk-s3", "npm:3.972.98"],\
+          ["@aws-sdk/signature-v4-multi-region", "npm:3.996.53"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/client-sns", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sns-npm-3.484.0-9b2324ab20-22085f4087.zip/node_modules/@aws-sdk/client-sns/",\
+      ["npm:3.1195.0", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-client-sns-npm-3.1195.0-163e428b96-f76c9e0f8d.zip/node_modules/@aws-sdk/client-sns/",\
         "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sns", "npm:3.484.0"],\
-          ["@aws-sdk/client-sts", "npm:3.484.0"],\
-          ["@aws-sdk/core", "npm:3.481.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.484.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-signing", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sns-npm-3.490.0-2cd839225d-4d8875521c.zip/node_modules/@aws-sdk/client-sns/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sns", "npm:3.490.0"],\
-          ["@aws-sdk/client-sts", "npm:3.490.0"],\
-          ["@aws-sdk/core", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.490.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-signing", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.489.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:26ec4a89785e0643103d1dd3b2a86d8c63d7fd76dbfb0e516f1dc429fef4581a7306b382504a8b85e8fb995888356d6341786deec607cb64b29957c728540295#npm:3.489.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/client-sns", "npm:3.1195.0"],\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-node", "npm:3.973.2"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/client-sqs", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sqs-npm-3.484.0-33759d74cc-1fe91d60c4.zip/node_modules/@aws-sdk/client-sqs/",\
+      ["npm:3.1195.0", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-client-sqs-npm-3.1195.0-c546a89236-ce4aa76b1f.zip/node_modules/@aws-sdk/client-sqs/",\
         "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sqs", "npm:3.484.0"],\
-          ["@aws-sdk/client-sts", "npm:3.484.0"],\
-          ["@aws-sdk/core", "npm:3.481.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.484.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-sdk-sqs", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/md5-js", "npm:2.0.18"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/client-sso", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sso-npm-3.484.0-f5e5a564ba-2a63f49f74.zip/node_modules/@aws-sdk/client-sso/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sso", "npm:3.484.0"],\
-          ["@aws-sdk/core", "npm:3.481.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sso-npm-3.485.0-5f6733bd23-635de0e310.zip/node_modules/@aws-sdk/client-sso/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sso", "npm:3.485.0"],\
-          ["@aws-sdk/core", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.485.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:5f6733bd23aee10dd05576af160f1b93e0bb4a20b288e9b818dc0b69bdb08ea1a09d5836816f02bdafc9c01487816ae339c6b680c2f7849dfe249436c5f2b499#npm:3.485.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sso-npm-3.490.0-26ec4a8978-785147e3c2.zip/node_modules/@aws-sdk/client-sso/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sso", "npm:3.490.0"],\
-          ["@aws-sdk/core", "npm:3.490.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.489.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:26ec4a89785e0643103d1dd3b2a86d8c63d7fd76dbfb0e516f1dc429fef4581a7306b382504a8b85e8fb995888356d6341786deec607cb64b29957c728540295#npm:3.489.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/client-sts", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sts-npm-3.484.0-5ea7bc6077-3d81f5b9cc.zip/node_modules/@aws-sdk/client-sts/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sts", "npm:3.484.0"],\
-          ["@aws-sdk/core", "npm:3.481.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.484.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sts-npm-3.485.0-cc69ab3505-98c7f4d722.zip/node_modules/@aws-sdk/client-sts/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sts", "npm:3.485.0"],\
-          ["@aws-sdk/core", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.485.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:5f6733bd23aee10dd05576af160f1b93e0bb4a20b288e9b818dc0b69bdb08ea1a09d5836816f02bdafc9c01487816ae339c6b680c2f7849dfe249436c5f2b499#npm:3.485.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-client-sts-npm-3.490.0-f3cd7f7c70-19d1b98694.zip/node_modules/@aws-sdk/client-sts/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/client-sts", "npm:3.490.0"],\
-          ["@aws-sdk/core", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.490.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.489.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:26ec4a89785e0643103d1dd3b2a86d8c63d7fd76dbfb0e516f1dc429fef4581a7306b382504a8b85e8fb995888356d6341786deec607cb64b29957c728540295#npm:3.489.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/client-sqs", "npm:3.1195.0"],\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-node", "npm:3.973.2"],\
+          ["@aws-sdk/middleware-sdk-sqs", "npm:3.972.54"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/core", [\
-      ["npm:3.481.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-core-npm-3.481.0-26466cae44-0bc324627f.zip/node_modules/@aws-sdk/core/",\
+      ["npm:3.982.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-core-npm-3.982.2-1f40a3c83e-52b1e6a140.zip/node_modules/@aws-sdk/core/",\
         "packageDependencies": [\
-          ["@aws-sdk/core", "npm:3.481.0"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-core-npm-3.485.0-77ed30ee18-b84dafb213.zip/node_modules/@aws-sdk/core/",\
-        "packageDependencies": [\
-          ["@aws-sdk/core", "npm:3.485.0"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-core-npm-3.490.0-3725a806be-3e81f37825.zip/node_modules/@aws-sdk/core/",\
-        "packageDependencies": [\
-          ["@aws-sdk/core", "npm:3.490.0"],\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@aws-sdk/xml-builder", "npm:3.972.45"],\
+          ["@aws/lambda-invoke-store", "npm:0.3.0"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/signature-v4", "npm:5.7.6"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["bowser", "npm:2.11.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/credential-provider-env", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-env-npm-3.468.0-c10d791ad8-5e8fe5c7a9.zip/node_modules/@aws-sdk/credential-provider-env/",\
+      ["npm:3.972.91", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-env-npm-3.972.91-2657e88e0f-eca88a4de7.zip/node_modules/@aws-sdk/credential-provider-env/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-env", "npm:3.972.91"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-env-npm-3.485.0-0fda7f74e0-b8346ea6f5.zip/node_modules/@aws-sdk/credential-provider-env/",\
+      }]\
+    ]],\
+    ["@aws-sdk/credential-provider-http", [\
+      ["npm:3.973.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-http-npm-3.973.2-7f12f690dd-b31b15c6f4.zip/node_modules/@aws-sdk/credential-provider-http/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-env-npm-3.489.0-e86b20f5e4-95ab96ee49.zip/node_modules/@aws-sdk/credential-provider-env/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-http", "npm:3.973.2"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/credential-provider-ini", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-ini-npm-3.484.0-1ac0286a6e-0c5440bc8f.zip/node_modules/@aws-sdk/credential-provider-ini/",\
+      ["npm:3.974.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-ini-npm-3.974.2-9c16910184-28d0fa268a.zip/node_modules/@aws-sdk/credential-provider-ini/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.468.0"],\
-          ["@aws-sdk/credential-provider-ini", "npm:3.484.0"],\
-          ["@aws-sdk/credential-provider-process", "npm:3.468.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.484.0"],\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-env", "npm:3.972.91"],\
+          ["@aws-sdk/credential-provider-http", "npm:3.973.2"],\
+          ["@aws-sdk/credential-provider-ini", "npm:3.974.2"],\
+          ["@aws-sdk/credential-provider-login", "npm:3.973.2"],\
+          ["@aws-sdk/credential-provider-process", "npm:3.972.91"],\
+          ["@aws-sdk/credential-provider-sso", "npm:3.974.2"],\
+          ["@aws-sdk/credential-provider-web-identity", "npm:3.973.2"],\
+          ["@aws-sdk/nested-clients", "npm:3.998.10"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/credential-provider-imds", "npm:4.6.0"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-ini-npm-3.485.0-bec3aaa989-3176b03ee1.zip/node_modules/@aws-sdk/credential-provider-ini/",\
+      }]\
+    ]],\
+    ["@aws-sdk/credential-provider-login", [\
+      ["npm:3.973.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-login-npm-3.973.2-caee9d5ed1-18394fd2b8.zip/node_modules/@aws-sdk/credential-provider-login/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-ini", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-process", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-ini-npm-3.490.0-51f9d0faff-4e4cd2633a.zip/node_modules/@aws-sdk/credential-provider-ini/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.489.0"],\
-          ["@aws-sdk/credential-provider-ini", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-process", "npm:3.489.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-login", "npm:3.973.2"],\
+          ["@aws-sdk/nested-clients", "npm:3.998.10"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/credential-provider-node", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-node-npm-3.484.0-34d535702b-cdbe0b61b8.zip/node_modules/@aws-sdk/credential-provider-node/",\
+      ["npm:3.973.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-node-npm-3.973.2-2e4a8a1dcd-099b8720f1.zip/node_modules/@aws-sdk/credential-provider-node/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.468.0"],\
-          ["@aws-sdk/credential-provider-ini", "npm:3.484.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.484.0"],\
-          ["@aws-sdk/credential-provider-process", "npm:3.468.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.484.0"],\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-node-npm-3.485.0-9f40e4a3cf-d31e5a95ea.zip/node_modules/@aws-sdk/credential-provider-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-ini", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-process", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-node-npm-3.490.0-3cbe0ec5e6-2f8141c3e1.zip/node_modules/@aws-sdk/credential-provider-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-env", "npm:3.489.0"],\
-          ["@aws-sdk/credential-provider-ini", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-node", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-process", "npm:3.489.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-env", "npm:3.972.91"],\
+          ["@aws-sdk/credential-provider-http", "npm:3.973.2"],\
+          ["@aws-sdk/credential-provider-ini", "npm:3.974.2"],\
+          ["@aws-sdk/credential-provider-node", "npm:3.973.2"],\
+          ["@aws-sdk/credential-provider-process", "npm:3.972.91"],\
+          ["@aws-sdk/credential-provider-sso", "npm:3.974.2"],\
+          ["@aws-sdk/credential-provider-web-identity", "npm:3.973.2"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/credential-provider-imds", "npm:4.6.0"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/credential-provider-process", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-process-npm-3.468.0-b7b56db295-7a345716ac.zip/node_modules/@aws-sdk/credential-provider-process/",\
+      ["npm:3.972.91", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-process-npm-3.972.91-b542f16c08-ba8fd3a98c.zip/node_modules/@aws-sdk/credential-provider-process/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-process", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-process-npm-3.485.0-62d3460338-e740fb949e.zip/node_modules/@aws-sdk/credential-provider-process/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-process", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-process-npm-3.489.0-9370bfd061-42f4f5f21d.zip/node_modules/@aws-sdk/credential-provider-process/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-process", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-process", "npm:3.972.91"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/credential-provider-sso", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-sso-npm-3.484.0-716e7ba5ab-e6b1a40862.zip/node_modules/@aws-sdk/credential-provider-sso/",\
+      ["npm:3.974.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-sso-npm-3.974.2-38956df18e-0998c3b3d9.zip/node_modules/@aws-sdk/credential-provider-sso/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-sso", "npm:3.484.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.484.0"],\
-          ["@aws-sdk/token-providers", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-sso-npm-3.485.0-42db25db09-7269315797.zip/node_modules/@aws-sdk/credential-provider-sso/",\
-        "packageDependencies": [\
-          ["@aws-sdk/client-sso", "npm:3.485.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.485.0"],\
-          ["@aws-sdk/token-providers", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.490.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-sso-npm-3.490.0-9acb6828c0-ef2eff8fbc.zip/node_modules/@aws-sdk/credential-provider-sso/",\
-        "packageDependencies": [\
-          ["@aws-sdk/client-sso", "npm:3.490.0"],\
-          ["@aws-sdk/credential-provider-sso", "npm:3.490.0"],\
-          ["@aws-sdk/token-providers", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-sso", "npm:3.974.2"],\
+          ["@aws-sdk/nested-clients", "npm:3.998.10"],\
+          ["@aws-sdk/token-providers", "npm:3.1195.0"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/credential-provider-web-identity", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-web-identity-npm-3.468.0-27b7ef7b56-a5fac59563.zip/node_modules/@aws-sdk/credential-provider-web-identity/",\
+      ["npm:3.973.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-web-identity-npm-3.973.2-33f0edde45-ebf2b053fb.zip/node_modules/@aws-sdk/credential-provider-web-identity/",\
         "packageDependencies": [\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-web-identity-npm-3.485.0-420b04bcce-33125ce0b7.zip/node_modules/@aws-sdk/credential-provider-web-identity/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-credential-provider-web-identity-npm-3.489.0-002a8c8ade-911bc3fd28.zip/node_modules/@aws-sdk/credential-provider-web-identity/",\
-        "packageDependencies": [\
-          ["@aws-sdk/credential-provider-web-identity", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-bucket-endpoint", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-bucket-endpoint-npm-3.484.0-479003f9eb-f801171542.zip/node_modules/@aws-sdk/middleware-bucket-endpoint/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-bucket-endpoint", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-arn-parser", "npm:3.465.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-expect-continue", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-expect-continue-npm-3.468.0-cd9cff215c-0a34c9ca88.zip/node_modules/@aws-sdk/middleware-expect-continue/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-expect-continue", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-flexible-checksums", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-flexible-checksums-npm-3.468.0-480c797bd4-458260d6bb.zip/node_modules/@aws-sdk/middleware-flexible-checksums/",\
-        "packageDependencies": [\
-          ["@aws-crypto/crc32", "npm:3.0.0"],\
-          ["@aws-crypto/crc32c", "npm:3.0.0"],\
-          ["@aws-sdk/middleware-flexible-checksums", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/is-array-buffer", "npm:2.0.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-host-header", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-host-header-npm-3.468.0-553e3b4841-d511dea932.zip/node_modules/@aws-sdk/middleware-host-header/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-host-header-npm-3.485.0-2e625f9614-9ca3da2a26.zip/node_modules/@aws-sdk/middleware-host-header/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-host-header", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-host-header-npm-3.489.0-10c65ea2e3-3f80f71691.zip/node_modules/@aws-sdk/middleware-host-header/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-host-header", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-location-constraint", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-location-constraint-npm-3.468.0-e2f386f988-18efae21e5.zip/node_modules/@aws-sdk/middleware-location-constraint/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-location-constraint", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-logger", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-logger-npm-3.468.0-772d7d281b-75dba345d9.zip/node_modules/@aws-sdk/middleware-logger/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-logger-npm-3.485.0-3ff7eeabbb-2fcb731794.zip/node_modules/@aws-sdk/middleware-logger/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-logger", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-logger-npm-3.489.0-ba04fd0161-0bbf9d08c7.zip/node_modules/@aws-sdk/middleware-logger/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-logger", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-recursion-detection", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-recursion-detection-npm-3.468.0-bb4bb98493-490855cfde.zip/node_modules/@aws-sdk/middleware-recursion-detection/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-recursion-detection-npm-3.485.0-af05ed4810-afdea18930.zip/node_modules/@aws-sdk/middleware-recursion-detection/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-recursion-detection-npm-3.489.0-2cefe5fc6b-91eb0b3b46.zip/node_modules/@aws-sdk/middleware-recursion-detection/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/credential-provider-web-identity", "npm:3.973.2"],\
+          ["@aws-sdk/nested-clients", "npm:3.998.10"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/middleware-sdk-s3", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-sdk-s3-npm-3.484.0-eaf1f9a9ec-34a0e072bd.zip/node_modules/@aws-sdk/middleware-sdk-s3/",\
+      ["npm:3.972.98", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-sdk-s3-npm-3.972.98-bf5ed2bbd1-63b16dd6f8.zip/node_modules/@aws-sdk/middleware-sdk-s3/",\
         "packageDependencies": [\
-          ["@aws-sdk/middleware-sdk-s3", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-arn-parser", "npm:3.465.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/middleware-sdk-s3", "npm:3.972.98"],\
+          ["@aws-sdk/signature-v4-multi-region", "npm:3.996.53"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/middleware-sdk-sqs", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-sdk-sqs-npm-3.468.0-f0880a0da5-becbe86421.zip/node_modules/@aws-sdk/middleware-sdk-sqs/",\
+      ["npm:3.972.54", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-sdk-sqs-npm-3.972.54-b437990f17-23ae9f7f6b.zip/node_modules/@aws-sdk/middleware-sdk-sqs/",\
         "packageDependencies": [\
-          ["@aws-sdk/middleware-sdk-sqs", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-hex-encoding", "npm:2.0.0"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/middleware-sdk-sqs", "npm:3.972.54"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@aws-sdk/middleware-signing", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-signing-npm-3.468.0-494dad0053-e14d0ace15.zip/node_modules/@aws-sdk/middleware-signing/",\
+    ["@aws-sdk/nested-clients", [\
+      ["npm:3.998.10", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-nested-clients-npm-3.998.10-3a5a09057b-caf3d0a454.zip/node_modules/@aws-sdk/nested-clients/",\
         "packageDependencies": [\
-          ["@aws-sdk/middleware-signing", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-signing-npm-3.485.0-3117db6053-f9dbb39d8d.zip/node_modules/@aws-sdk/middleware-signing/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-signing", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-signing-npm-3.489.0-722d97a2fd-6fedba4569.zip/node_modules/@aws-sdk/middleware-signing/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-signing", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-ssec", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-ssec-npm-3.468.0-42fa5e9e14-0b4cb3d3b1.zip/node_modules/@aws-sdk/middleware-ssec/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-ssec", "npm:3.468.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/middleware-user-agent", [\
-      ["npm:3.478.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-user-agent-npm-3.478.0-539de2616b-884b801535.zip/node_modules/@aws-sdk/middleware-user-agent/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-user-agent-npm-3.485.0-983204fccf-a8fc812aff.zip/node_modules/@aws-sdk/middleware-user-agent/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-user-agent", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.485.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-middleware-user-agent-npm-3.489.0-4a9e57c5ff-51fc7a8a03.zip/node_modules/@aws-sdk/middleware-user-agent/",\
-        "packageDependencies": [\
-          ["@aws-sdk/middleware-user-agent", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.489.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/region-config-resolver", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-region-config-resolver-npm-3.484.0-47da420d23-6ac74ff9fd.zip/node_modules/@aws-sdk/region-config-resolver/",\
-        "packageDependencies": [\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-region-config-resolver-npm-3.485.0-1a69e46754-55bc5128b8.zip/node_modules/@aws-sdk/region-config-resolver/",\
-        "packageDependencies": [\
-          ["@aws-sdk/region-config-resolver", "npm:3.485.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-region-config-resolver-npm-3.489.0-0721047a4a-045a630c94.zip/node_modules/@aws-sdk/region-config-resolver/",\
-        "packageDependencies": [\
-          ["@aws-sdk/region-config-resolver", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/nested-clients", "npm:3.998.10"],\
+          ["@aws-sdk/signature-v4-multi-region", "npm:3.996.53"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/signature-v4-multi-region", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-signature-v4-multi-region-npm-3.484.0-f3947630d8-9da3df0725.zip/node_modules/@aws-sdk/signature-v4-multi-region/",\
+      ["npm:3.996.53", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-signature-v4-multi-region-npm-3.996.53-f55b00567a-107b695b5e.zip/node_modules/@aws-sdk/signature-v4-multi-region/",\
         "packageDependencies": [\
-          ["@aws-sdk/middleware-sdk-s3", "npm:3.484.0"],\
-          ["@aws-sdk/signature-v4-multi-region", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/signature-v4-multi-region", "npm:3.996.53"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/signature-v4", "npm:5.7.6"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/token-providers", [\
-      ["npm:3.484.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-token-providers-npm-3.484.0-de836ec37a-e9258ba192.zip/node_modules/@aws-sdk/token-providers/",\
+      ["npm:3.1195.0", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-token-providers-npm-3.1195.0-efb4c77a0d-9f23a62409.zip/node_modules/@aws-sdk/token-providers/",\
         "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.468.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.478.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.484.0"],\
-          ["@aws-sdk/token-providers", "npm:3.484.0"],\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-token-providers-npm-3.485.0-1fb5ab9dfb-aed270b625.zip/node_modules/@aws-sdk/token-providers/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.485.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.485.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.485.0"],\
-          ["@aws-sdk/token-providers", "npm:3.485.0"],\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:5f6733bd23aee10dd05576af160f1b93e0bb4a20b288e9b818dc0b69bdb08ea1a09d5836816f02bdafc9c01487816ae339c6b680c2f7849dfe249436c5f2b499#npm:3.485.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-token-providers-npm-3.489.0-05002406d6-ee7a20eff7.zip/node_modules/@aws-sdk/token-providers/",\
-        "packageDependencies": [\
-          ["@aws-crypto/sha256-browser", "npm:3.0.0"],\
-          ["@aws-crypto/sha256-js", "npm:3.0.0"],\
-          ["@aws-sdk/middleware-host-header", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-logger", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-recursion-detection", "npm:3.489.0"],\
-          ["@aws-sdk/middleware-user-agent", "npm:3.489.0"],\
-          ["@aws-sdk/region-config-resolver", "npm:3.489.0"],\
-          ["@aws-sdk/token-providers", "npm:3.489.0"],\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:26ec4a89785e0643103d1dd3b2a86d8c63d7fd76dbfb0e516f1dc429fef4581a7306b382504a8b85e8fb995888356d6341786deec607cb64b29957c728540295#npm:3.489.0"],\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/core", "npm:3.982.2"],\
+          ["@aws-sdk/nested-clients", "npm:3.998.10"],\
+          ["@aws-sdk/token-providers", "npm:3.1195.0"],\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/types", [\
-      ["npm:3.342.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-types-npm-3.342.0-9a22255552-6115dbc6fe.zip/node_modules/@aws-sdk/types/",\
+      ["npm:3.975.2", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-types-npm-3.975.2-edc60c5845-571c334f96.zip/node_modules/@aws-sdk/types/",\
         "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.342.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-types-npm-3.468.0-83450ef3ba-d2599c6e73.zip/node_modules/@aws-sdk/types/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-types-npm-3.485.0-6aa8cab069-588aae4b49.zip/node_modules/@aws-sdk/types/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-types-npm-3.489.0-f0f748fbaa-48778dad14.zip/node_modules/@aws-sdk/types/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/util-arn-parser", [\
-      ["npm:3.465.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-arn-parser-npm-3.465.0-2fa2c5d9ca-0fb11c7e3d.zip/node_modules/@aws-sdk/util-arn-parser/",\
-        "packageDependencies": [\
-          ["@aws-sdk/util-arn-parser", "npm:3.465.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/util-endpoints", [\
-      ["npm:3.478.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-endpoints-npm-3.478.0-613fdc6d7f-4cdb7f5374.zip/node_modules/@aws-sdk/util-endpoints/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.478.0"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-endpoints-npm-3.485.0-5e0fad395e-c1844fed8b.zip/node_modules/@aws-sdk/util-endpoints/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.485.0"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-endpoints-npm-3.489.0-1f2dd7e944-68f921982f.zip/node_modules/@aws-sdk/util-endpoints/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-endpoints", "npm:3.489.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/util-locate-window", [\
-      ["npm:3.310.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-locate-window-npm-3.310.0-0bb775a2bf-163f27aad3.zip/node_modules/@aws-sdk/util-locate-window/",\
-        "packageDependencies": [\
-          ["@aws-sdk/util-locate-window", "npm:3.310.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/util-user-agent-browser", [\
-      ["npm:3.468.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-user-agent-browser-npm-3.468.0-e212e154e6-b2d78fa856.zip/node_modules/@aws-sdk/util-user-agent-browser/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.468.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["bowser", "npm:2.11.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-user-agent-browser-npm-3.485.0-23925a5581-d1e4d4c635.zip/node_modules/@aws-sdk/util-user-agent-browser/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.485.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["bowser", "npm:2.11.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-user-agent-browser-npm-3.489.0-ffb94f7b1d-2bb414b8d8.zip/node_modules/@aws-sdk/util-user-agent-browser/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-browser", "npm:3.489.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["bowser", "npm:2.11.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/util-user-agent-node", [\
-      ["npm:3.470.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-user-agent-node-npm-3.470.0-99b784cecc-05571ba83d.zip/node_modules/@aws-sdk/util-user-agent-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/util-user-agent-node", "npm:3.470.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["npm:3.485.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-user-agent-node-npm-3.485.0-7991a74cb3-e2805ef37b.zip/node_modules/@aws-sdk/util-user-agent-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/util-user-agent-node", "npm:3.485.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["npm:3.489.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-user-agent-node-npm-3.489.0-082349e8a9-95dc1e07b6.zip/node_modules/@aws-sdk/util-user-agent-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/util-user-agent-node", "npm:3.489.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:26ec4a89785e0643103d1dd3b2a86d8c63d7fd76dbfb0e516f1dc429fef4581a7306b382504a8b85e8fb995888356d6341786deec607cb64b29957c728540295#npm:3.489.0", {\
-        "packageLocation": "./.yarn/__virtual__/@aws-sdk-util-user-agent-node-virtual-73c334651c/0/cache/@aws-sdk-util-user-agent-node-npm-3.489.0-082349e8a9-95dc1e07b6.zip/node_modules/@aws-sdk/util-user-agent-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.489.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:26ec4a89785e0643103d1dd3b2a86d8c63d7fd76dbfb0e516f1dc429fef4581a7306b382504a8b85e8fb995888356d6341786deec607cb64b29957c728540295#npm:3.489.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@types/aws-crt", null],\
-          ["aws-crt", null],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/aws-crt",\
-          "aws-crt"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:5f6733bd23aee10dd05576af160f1b93e0bb4a20b288e9b818dc0b69bdb08ea1a09d5836816f02bdafc9c01487816ae339c6b680c2f7849dfe249436c5f2b499#npm:3.485.0", {\
-        "packageLocation": "./.yarn/__virtual__/@aws-sdk-util-user-agent-node-virtual-c26ab353dd/0/cache/@aws-sdk-util-user-agent-node-npm-3.485.0-7991a74cb3-e2805ef37b.zip/node_modules/@aws-sdk/util-user-agent-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.485.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:5f6733bd23aee10dd05576af160f1b93e0bb4a20b288e9b818dc0b69bdb08ea1a09d5836816f02bdafc9c01487816ae339c6b680c2f7849dfe249436c5f2b499#npm:3.485.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@types/aws-crt", null],\
-          ["aws-crt", null],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/aws-crt",\
-          "aws-crt"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0", {\
-        "packageLocation": "./.yarn/__virtual__/@aws-sdk-util-user-agent-node-virtual-92b1b7bd6e/0/cache/@aws-sdk-util-user-agent-node-npm-3.470.0-99b784cecc-05571ba83d.zip/node_modules/@aws-sdk/util-user-agent-node/",\
-        "packageDependencies": [\
-          ["@aws-sdk/types", "npm:3.468.0"],\
-          ["@aws-sdk/util-user-agent-node", "virtual:f5e5a564ba918754c8b3b080eb29a2688af35b9c1a773de63eb148390564369a40f304a7384da1d22d51cb840254882c972d18d82a96c4804ada9a0446f624d6#npm:3.470.0"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@types/aws-crt", null],\
-          ["aws-crt", null],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/aws-crt",\
-          "aws-crt"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@aws-sdk/util-utf8-browser", [\
-      ["npm:3.259.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-util-utf8-browser-npm-3.259.0-343a1dba08-bdcf29a92a.zip/node_modules/@aws-sdk/util-utf8-browser/",\
-        "packageDependencies": [\
-          ["@aws-sdk/util-utf8-browser", "npm:3.259.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/types", "npm:3.975.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@aws-sdk/xml-builder", [\
-      ["npm:3.472.0", {\
-        "packageLocation": "./.yarn/cache/@aws-sdk-xml-builder-npm-3.472.0-f6544cf8de-6d06e77e49.zip/node_modules/@aws-sdk/xml-builder/",\
+      ["npm:3.972.45", {\
+        "packageLocation": "./.yarn/cache/@aws-sdk-xml-builder-npm-3.972.45-1d062566a8-0eaa54dc14.zip/node_modules/@aws-sdk/xml-builder/",\
         "packageDependencies": [\
-          ["@aws-sdk/xml-builder", "npm:3.472.0"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@aws-sdk/xml-builder", "npm:3.972.45"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@aws/lambda-invoke-store", [\
+      ["npm:0.3.0", {\
+        "packageLocation": "./.yarn/cache/@aws-lambda-invoke-store-npm-0.3.0-bb9c49e5d2-4a6c7af164.zip/node_modules/@aws/lambda-invoke-store/",\
+        "packageDependencies": [\
+          ["@aws/lambda-invoke-store", "npm:0.3.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -4739,721 +3439,84 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@smithy/abort-controller", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-abort-controller-npm-2.0.16-b8d8984e38-3fa2db15cb.zip/node_modules/@smithy/abort-controller/",\
-        "packageDependencies": [\
-          ["@smithy/abort-controller", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/chunked-blob-reader", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-chunked-blob-reader-npm-2.0.0-1b1d26e056-3e35ce2bb2.zip/node_modules/@smithy/chunked-blob-reader/",\
-        "packageDependencies": [\
-          ["@smithy/chunked-blob-reader", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/chunked-blob-reader-native", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/@smithy-chunked-blob-reader-native-npm-2.0.1-b955b5f9e7-3e3e1a9004.zip/node_modules/@smithy/chunked-blob-reader-native/",\
-        "packageDependencies": [\
-          ["@smithy/chunked-blob-reader-native", "npm:2.0.1"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/config-resolver", [\
-      ["npm:2.0.23", {\
-        "packageLocation": "./.yarn/cache/@smithy-config-resolver-npm-2.0.23-4743f0f2af-a590108883.zip/node_modules/@smithy/config-resolver/",\
-        "packageDependencies": [\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@smithy/core", [\
-      ["npm:1.2.2", {\
-        "packageLocation": "./.yarn/cache/@smithy-core-npm-1.2.2-e3b4172b61-4a6ff42aa0.zip/node_modules/@smithy/core/",\
+      ["npm:3.43.3", {\
+        "packageLocation": "./.yarn/cache/@smithy-core-npm-3.43.3-1512835159-f40816a607.zip/node_modules/@smithy/core/",\
         "packageDependencies": [\
-          ["@smithy/core", "npm:1.2.2"],\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@smithy/credential-provider-imds", [\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-credential-provider-imds-npm-2.0.5-9d030ec083-1f74754fb4.zip/node_modules/@smithy/credential-provider-imds/",\
+      ["npm:4.6.0", {\
+        "packageLocation": "./.yarn/cache/@smithy-credential-provider-imds-npm-4.6.0-f758538f64-5d44eb5e03.zip/node_modules/@smithy/credential-provider-imds/",\
         "packageDependencies": [\
-          ["@smithy/credential-provider-imds", "npm:2.0.5"],\
-          ["@smithy/node-config-provider", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["@smithy/url-parser", "npm:2.0.5"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.1.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-credential-provider-imds-npm-2.1.5-7b73128979-829d1c1c37.zip/node_modules/@smithy/credential-provider-imds/",\
-        "packageDependencies": [\
-          ["@smithy/credential-provider-imds", "npm:2.1.5"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/property-provider", "npm:2.0.17"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/eventstream-codec", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-eventstream-codec-npm-2.0.16-ef8445d828-c0fe19690b.zip/node_modules/@smithy/eventstream-codec/",\
-        "packageDependencies": [\
-          ["@aws-crypto/crc32", "npm:3.0.0"],\
-          ["@smithy/eventstream-codec", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-hex-encoding", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-eventstream-codec-npm-2.0.5-c0c674f015-d0d18490e2.zip/node_modules/@smithy/eventstream-codec/",\
-        "packageDependencies": [\
-          ["@aws-crypto/crc32", "npm:3.0.0"],\
-          ["@smithy/eventstream-codec", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["@smithy/util-hex-encoding", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/eventstream-serde-browser", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-eventstream-serde-browser-npm-2.0.16-d171e92c78-7a8e5314a5.zip/node_modules/@smithy/eventstream-serde-browser/",\
-        "packageDependencies": [\
-          ["@smithy/eventstream-serde-browser", "npm:2.0.16"],\
-          ["@smithy/eventstream-serde-universal", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/eventstream-serde-config-resolver", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-eventstream-serde-config-resolver-npm-2.0.16-a8b1cf9e00-4ed2af1665.zip/node_modules/@smithy/eventstream-serde-config-resolver/",\
-        "packageDependencies": [\
-          ["@smithy/eventstream-serde-config-resolver", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/eventstream-serde-node", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-eventstream-serde-node-npm-2.0.16-883b7e6434-83c21f0d38.zip/node_modules/@smithy/eventstream-serde-node/",\
-        "packageDependencies": [\
-          ["@smithy/eventstream-serde-node", "npm:2.0.16"],\
-          ["@smithy/eventstream-serde-universal", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/eventstream-serde-universal", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-eventstream-serde-universal-npm-2.0.16-d5b8609c7f-fa35f30745.zip/node_modules/@smithy/eventstream-serde-universal/",\
-        "packageDependencies": [\
-          ["@smithy/eventstream-codec", "npm:2.0.16"],\
-          ["@smithy/eventstream-serde-universal", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/credential-provider-imds", "npm:4.6.0"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@smithy/fetch-http-handler", [\
-      ["npm:2.3.2", {\
-        "packageLocation": "./.yarn/cache/@smithy-fetch-http-handler-npm-2.3.2-b9530474f8-0f64f8398f.zip/node_modules/@smithy/fetch-http-handler/",\
+      ["npm:5.8.1", {\
+        "packageLocation": "./.yarn/cache/@smithy-fetch-http-handler-npm-5.8.1-e0e73597ac-58de2dd217.zip/node_modules/@smithy/fetch-http-handler/",\
         "packageDependencies": [\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/querystring-builder", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/fetch-http-handler", "npm:5.8.1"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@smithy/hash-blob-browser", [\
-      ["npm:2.0.17", {\
-        "packageLocation": "./.yarn/cache/@smithy-hash-blob-browser-npm-2.0.17-ccff341100-a277c4c51b.zip/node_modules/@smithy/hash-blob-browser/",\
+    ["@smithy/middleware-compression", [\
+      ["npm:4.6.2", {\
+        "packageLocation": "./.yarn/cache/@smithy-middleware-compression-npm-4.6.2-bbd116d6db-15968699e0.zip/node_modules/@smithy/middleware-compression/",\
         "packageDependencies": [\
-          ["@smithy/chunked-blob-reader", "npm:2.0.0"],\
-          ["@smithy/chunked-blob-reader-native", "npm:2.0.1"],\
-          ["@smithy/hash-blob-browser", "npm:2.0.17"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/hash-node", [\
-      ["npm:2.0.18", {\
-        "packageLocation": "./.yarn/cache/@smithy-hash-node-npm-2.0.18-79ffc3da48-ca85ebafaf.zip/node_modules/@smithy/hash-node/",\
-        "packageDependencies": [\
-          ["@smithy/hash-node", "npm:2.0.18"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-buffer-from", "npm:2.0.0"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/hash-stream-node", [\
-      ["npm:2.0.18", {\
-        "packageLocation": "./.yarn/cache/@smithy-hash-stream-node-npm-2.0.18-8ce56ec5c5-7b6c2caeaf.zip/node_modules/@smithy/hash-stream-node/",\
-        "packageDependencies": [\
-          ["@smithy/hash-stream-node", "npm:2.0.18"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/invalid-dependency", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-invalid-dependency-npm-2.0.16-c4a849e5ab-0055d593c2.zip/node_modules/@smithy/invalid-dependency/",\
-        "packageDependencies": [\
-          ["@smithy/invalid-dependency", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/is-array-buffer", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-is-array-buffer-npm-2.0.0-c87c41f2d4-30f8e51403.zip/node_modules/@smithy/is-array-buffer/",\
-        "packageDependencies": [\
-          ["@smithy/is-array-buffer", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/md5-js", [\
-      ["npm:2.0.18", {\
-        "packageLocation": "./.yarn/cache/@smithy-md5-js-npm-2.0.18-a9ba3398ff-471e7b3d4d.zip/node_modules/@smithy/md5-js/",\
-        "packageDependencies": [\
-          ["@smithy/md5-js", "npm:2.0.18"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/middleware-content-length", [\
-      ["npm:2.0.18", {\
-        "packageLocation": "./.yarn/cache/@smithy-middleware-content-length-npm-2.0.18-f345e9f245-84414174ec.zip/node_modules/@smithy/middleware-content-length/",\
-        "packageDependencies": [\
-          ["@smithy/middleware-content-length", "npm:2.0.18"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/middleware-endpoint", [\
-      ["npm:2.3.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-middleware-endpoint-npm-2.3.0-d3b86c3321-6a4a407556.zip/node_modules/@smithy/middleware-endpoint/",\
-        "packageDependencies": [\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.2.8"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/middleware-retry", [\
-      ["npm:2.0.26", {\
-        "packageLocation": "./.yarn/cache/@smithy-middleware-retry-npm-2.0.26-6e50994008-a615088a66.zip/node_modules/@smithy/middleware-retry/",\
-        "packageDependencies": [\
-          ["@smithy/middleware-retry", "npm:2.0.26"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/service-error-classification", "npm:2.0.9"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"],\
-          ["uuid", "npm:8.3.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/middleware-serde", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-middleware-serde-npm-2.0.16-50454d9d71-d3b2ffafd1.zip/node_modules/@smithy/middleware-serde/",\
-        "packageDependencies": [\
-          ["@smithy/middleware-serde", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/middleware-stack", [\
-      ["npm:2.0.10", {\
-        "packageLocation": "./.yarn/cache/@smithy-middleware-stack-npm-2.0.10-430dd62aa0-fcd8236988.zip/node_modules/@smithy/middleware-stack/",\
-        "packageDependencies": [\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/node-config-provider", [\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-node-config-provider-npm-2.0.5-6d861a8fb6-45dff9f337.zip/node_modules/@smithy/node-config-provider/",\
-        "packageDependencies": [\
-          ["@smithy/node-config-provider", "npm:2.0.5"],\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.1.9", {\
-        "packageLocation": "./.yarn/cache/@smithy-node-config-provider-npm-2.1.9-543e9eed43-32ef8d3150.zip/node_modules/@smithy/node-config-provider/",\
-        "packageDependencies": [\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/property-provider", "npm:2.0.17"],\
-          ["@smithy/shared-ini-file-loader", "npm:2.2.8"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/middleware-compression", "npm:4.6.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["fflate", "npm:0.8.3"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@smithy/node-http-handler", [\
-      ["npm:2.2.2", {\
-        "packageLocation": "./.yarn/cache/@smithy-node-http-handler-npm-2.2.2-6300b6bfa0-545e306c87.zip/node_modules/@smithy/node-http-handler/",\
+      ["npm:4.14.2", {\
+        "packageLocation": "./.yarn/cache/@smithy-node-http-handler-npm-4.14.2-807f60b234-2bb03b80a2.zip/node_modules/@smithy/node-http-handler/",\
         "packageDependencies": [\
-          ["@smithy/abort-controller", "npm:2.0.16"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/querystring-builder", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/property-provider", [\
-      ["npm:2.0.17", {\
-        "packageLocation": "./.yarn/cache/@smithy-property-provider-npm-2.0.17-0b61b6f988-f25ec4888b.zip/node_modules/@smithy/property-provider/",\
-        "packageDependencies": [\
-          ["@smithy/property-provider", "npm:2.0.17"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-property-provider-npm-2.0.5-971d235bbc-ea70920a84.zip/node_modules/@smithy/property-provider/",\
-        "packageDependencies": [\
-          ["@smithy/property-provider", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/protocol-http", [\
-      ["npm:3.0.12", {\
-        "packageLocation": "./.yarn/cache/@smithy-protocol-http-npm-3.0.12-577e208b87-4fd205f54c.zip/node_modules/@smithy/protocol-http/",\
-        "packageDependencies": [\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/querystring-builder", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-querystring-builder-npm-2.0.16-7fe2359661-8dc67e8e3e.zip/node_modules/@smithy/querystring-builder/",\
-        "packageDependencies": [\
-          ["@smithy/querystring-builder", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-uri-escape", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/querystring-parser", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-querystring-parser-npm-2.0.16-c0446361a8-0c0f34fcde.zip/node_modules/@smithy/querystring-parser/",\
-        "packageDependencies": [\
-          ["@smithy/querystring-parser", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-querystring-parser-npm-2.0.5-efcf9057f8-08ef7f610d.zip/node_modules/@smithy/querystring-parser/",\
-        "packageDependencies": [\
-          ["@smithy/querystring-parser", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/service-error-classification", [\
-      ["npm:2.0.9", {\
-        "packageLocation": "./.yarn/cache/@smithy-service-error-classification-npm-2.0.9-e261064d32-5eaa401dbb.zip/node_modules/@smithy/service-error-classification/",\
-        "packageDependencies": [\
-          ["@smithy/service-error-classification", "npm:2.0.9"],\
-          ["@smithy/types", "npm:2.8.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/shared-ini-file-loader", [\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-shared-ini-file-loader-npm-2.0.5-6f962c574d-75ce241bc5.zip/node_modules/@smithy/shared-ini-file-loader/",\
-        "packageDependencies": [\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.6", {\
-        "packageLocation": "./.yarn/cache/@smithy-shared-ini-file-loader-npm-2.0.6-ebbee54019-2f1be7e314.zip/node_modules/@smithy/shared-ini-file-loader/",\
-        "packageDependencies": [\
-          ["@smithy/shared-ini-file-loader", "npm:2.0.6"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.2.8", {\
-        "packageLocation": "./.yarn/cache/@smithy-shared-ini-file-loader-npm-2.2.8-c7c1d49ee9-a6d9ee4e59.zip/node_modules/@smithy/shared-ini-file-loader/",\
-        "packageDependencies": [\
-          ["@smithy/shared-ini-file-loader", "npm:2.2.8"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/node-http-handler", "npm:4.14.2"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@smithy/signature-v4", [\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-signature-v4-npm-2.0.5-49c909b8a9-fa019a8ba1.zip/node_modules/@smithy/signature-v4/",\
+      ["npm:5.7.6", {\
+        "packageLocation": "./.yarn/cache/@smithy-signature-v4-npm-5.7.6-8a4b58cc0b-47e07b8525.zip/node_modules/@smithy/signature-v4/",\
         "packageDependencies": [\
-          ["@smithy/eventstream-codec", "npm:2.0.5"],\
-          ["@smithy/is-array-buffer", "npm:2.0.0"],\
-          ["@smithy/signature-v4", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["@smithy/util-hex-encoding", "npm:2.0.0"],\
-          ["@smithy/util-middleware", "npm:2.0.0"],\
-          ["@smithy/util-uri-escape", "npm:2.0.0"],\
-          ["@smithy/util-utf8", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/smithy-client", [\
-      ["npm:2.2.1", {\
-        "packageLocation": "./.yarn/cache/@smithy-smithy-client-npm-2.2.1-b1c15f24cf-6e5d67d11e.zip/node_modules/@smithy/smithy-client/",\
-        "packageDependencies": [\
-          ["@smithy/middleware-endpoint", "npm:2.3.0"],\
-          ["@smithy/middleware-stack", "npm:2.0.10"],\
-          ["@smithy/protocol-http", "npm:3.0.12"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-stream", "npm:2.0.24"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/core", "npm:3.43.3"],\
+          ["@smithy/signature-v4", "npm:5.7.6"],\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@smithy/types", [\
-      ["npm:2.2.2", {\
-        "packageLocation": "./.yarn/cache/@smithy-types-npm-2.2.2-ca9d5a0e21-85250d16d8.zip/node_modules/@smithy/types/",\
+      ["npm:4.21.0", {\
+        "packageLocation": "./.yarn/cache/@smithy-types-npm-4.21.0-80d6151dab-0fb2a58da0.zip/node_modules/@smithy/types/",\
         "packageDependencies": [\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.8.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-types-npm-2.8.0-72a49d6022-802ab14632.zip/node_modules/@smithy/types/",\
-        "packageDependencies": [\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/url-parser", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-url-parser-npm-2.0.16-87a297b757-f9d6e65ee1.zip/node_modules/@smithy/url-parser/",\
-        "packageDependencies": [\
-          ["@smithy/querystring-parser", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/url-parser", "npm:2.0.16"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.5", {\
-        "packageLocation": "./.yarn/cache/@smithy-url-parser-npm-2.0.5-8a20a43e92-adc404d868.zip/node_modules/@smithy/url-parser/",\
-        "packageDependencies": [\
-          ["@smithy/querystring-parser", "npm:2.0.5"],\
-          ["@smithy/types", "npm:2.2.2"],\
-          ["@smithy/url-parser", "npm:2.0.5"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-base64", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-base64-npm-2.0.1-77a184b64c-6c71765396.zip/node_modules/@smithy/util-base64/",\
-        "packageDependencies": [\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-buffer-from", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-body-length-browser", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-body-length-browser-npm-2.0.1-08a5be4e15-fdeea18772.zip/node_modules/@smithy/util-body-length-browser/",\
-        "packageDependencies": [\
-          ["@smithy/util-body-length-browser", "npm:2.0.1"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-body-length-node", [\
-      ["npm:2.1.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-body-length-node-npm-2.1.0-a60ca675f9-1b2e3a9981.zip/node_modules/@smithy/util-body-length-node/",\
-        "packageDependencies": [\
-          ["@smithy/util-body-length-node", "npm:2.1.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-buffer-from", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-buffer-from-npm-2.0.0-f9e4f4f662-15326acdb8.zip/node_modules/@smithy/util-buffer-from/",\
-        "packageDependencies": [\
-          ["@smithy/is-array-buffer", "npm:2.0.0"],\
-          ["@smithy/util-buffer-from", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-config-provider", [\
-      ["npm:2.1.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-config-provider-npm-2.1.0-f389941760-42f02104e2.zip/node_modules/@smithy/util-config-provider/",\
-        "packageDependencies": [\
-          ["@smithy/util-config-provider", "npm:2.1.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-defaults-mode-browser", [\
-      ["npm:2.0.24", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-defaults-mode-browser-npm-2.0.24-ac9cf2ae87-b8cf6f1fec.zip/node_modules/@smithy/util-defaults-mode-browser/",\
-        "packageDependencies": [\
-          ["@smithy/property-provider", "npm:2.0.17"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-defaults-mode-browser", "npm:2.0.24"],\
-          ["bowser", "npm:2.11.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-defaults-mode-node", [\
-      ["npm:2.0.32", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-defaults-mode-node-npm-2.0.32-e528048eae-d25372e50f.zip/node_modules/@smithy/util-defaults-mode-node/",\
-        "packageDependencies": [\
-          ["@smithy/config-resolver", "npm:2.0.23"],\
-          ["@smithy/credential-provider-imds", "npm:2.1.5"],\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/property-provider", "npm:2.0.17"],\
-          ["@smithy/smithy-client", "npm:2.2.1"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-defaults-mode-node", "npm:2.0.32"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-endpoints", [\
-      ["npm:1.0.8", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-endpoints-npm-1.0.8-8cf481c7db-09cdf21781.zip/node_modules/@smithy/util-endpoints/",\
-        "packageDependencies": [\
-          ["@smithy/node-config-provider", "npm:2.1.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-endpoints", "npm:1.0.8"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-hex-encoding", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-hex-encoding-npm-2.0.0-c8ab536d98-196b594d5e.zip/node_modules/@smithy/util-hex-encoding/",\
-        "packageDependencies": [\
-          ["@smithy/util-hex-encoding", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-middleware", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-middleware-npm-2.0.0-1291df3e19-4dad0f427a.zip/node_modules/@smithy/util-middleware/",\
-        "packageDependencies": [\
-          ["@smithy/util-middleware", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.9", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-middleware-npm-2.0.9-2ffbdca38d-1d379da341.zip/node_modules/@smithy/util-middleware/",\
-        "packageDependencies": [\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-middleware", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-retry", [\
-      ["npm:2.0.9", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-retry-npm-2.0.9-0850699994-f28f1215cb.zip/node_modules/@smithy/util-retry/",\
-        "packageDependencies": [\
-          ["@smithy/service-error-classification", "npm:2.0.9"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-retry", "npm:2.0.9"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-stream", [\
-      ["npm:2.0.24", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-stream-npm-2.0.24-a0907548eb-fa22edcd38.zip/node_modules/@smithy/util-stream/",\
-        "packageDependencies": [\
-          ["@smithy/fetch-http-handler", "npm:2.3.2"],\
-          ["@smithy/node-http-handler", "npm:2.2.2"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-base64", "npm:2.0.1"],\
-          ["@smithy/util-buffer-from", "npm:2.0.0"],\
-          ["@smithy/util-hex-encoding", "npm:2.0.0"],\
-          ["@smithy/util-stream", "npm:2.0.24"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-uri-escape", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-uri-escape-npm-2.0.0-0a38e06daa-2f121d1fce.zip/node_modules/@smithy/util-uri-escape/",\
-        "packageDependencies": [\
-          ["@smithy/util-uri-escape", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-utf8", [\
-      ["npm:2.0.0", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-utf8-npm-2.0.0-392d380026-43c924be78.zip/node_modules/@smithy/util-utf8/",\
-        "packageDependencies": [\
-          ["@smithy/util-buffer-from", "npm:2.0.0"],\
-          ["@smithy/util-utf8", "npm:2.0.0"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:2.0.2", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-utf8-npm-2.0.2-8fdd94270f-9356200ac7.zip/node_modules/@smithy/util-utf8/",\
-        "packageDependencies": [\
-          ["@smithy/util-buffer-from", "npm:2.0.0"],\
-          ["@smithy/util-utf8", "npm:2.0.2"],\
-          ["tslib", "npm:2.5.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@smithy/util-waiter", [\
-      ["npm:2.0.16", {\
-        "packageLocation": "./.yarn/cache/@smithy-util-waiter-npm-2.0.16-661b8f681d-91cff83f14.zip/node_modules/@smithy/util-waiter/",\
-        "packageDependencies": [\
-          ["@smithy/abort-controller", "npm:2.0.16"],\
-          ["@smithy/types", "npm:2.8.0"],\
-          ["@smithy/util-waiter", "npm:2.0.16"],\
-          ["tslib", "npm:2.5.2"]\
+          ["@smithy/types", "npm:4.21.0"],\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5498,7 +3561,7 @@ const RAW_RUNTIME_STATE =
       ["workspace:packages/api-gateway", {\
         "packageLocation": "./packages/api-gateway/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-sns", "npm:3.490.0"],\
+          ["@aws-sdk/client-sns", "npm:3.1195.0"],\
           ["@standardnotes/api-gateway", "workspace:packages/api-gateway"],\
           ["@standardnotes/domain-core", "workspace:packages/domain-core"],\
           ["@standardnotes/domain-events", "workspace:packages/domain-events"],\
@@ -5539,9 +3602,9 @@ const RAW_RUNTIME_STATE =
       ["workspace:packages/auth", {\
         "packageLocation": "./packages/auth/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-s3", "npm:3.484.0"],\
-          ["@aws-sdk/client-sns", "npm:3.484.0"],\
-          ["@aws-sdk/client-sqs", "npm:3.484.0"],\
+          ["@aws-sdk/client-s3", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sns", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sqs", "npm:3.1195.0"],\
           ["@cbor-extract/cbor-extract-linux-arm64", "npm:2.1.1"],\
           ["@cbor-extract/cbor-extract-linux-x64", "npm:2.1.1"],\
           ["@simplewebauthn/server", "npm:8.1.1"],\
@@ -5648,8 +3711,8 @@ const RAW_RUNTIME_STATE =
       ["workspace:packages/domain-events-infra", {\
         "packageLocation": "./packages/domain-events-infra/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-sns", "npm:3.484.0"],\
-          ["@aws-sdk/client-sqs", "npm:3.484.0"],\
+          ["@aws-sdk/client-sns", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sqs", "npm:3.1195.0"],\
           ["@opentelemetry/api", "npm:1.7.0"],\
           ["@opentelemetry/exporter-metrics-otlp-proto", "virtual:685a6222c3349423674bb7f0684ba34e2ab20912010f352e04dcf707a156e13183fc382e2417cb37a60f3e7b52fd0178c53181674890e1773eb83e190dc13378#npm:0.46.0"],\
           ["@opentelemetry/exporter-trace-otlp-grpc", "virtual:685a6222c3349423674bb7f0684ba34e2ab20912010f352e04dcf707a156e13183fc382e2417cb37a60f3e7b52fd0178c53181674890e1773eb83e190dc13378#npm:0.46.0"],\
@@ -5768,9 +3831,9 @@ const RAW_RUNTIME_STATE =
       ["workspace:packages/revisions", {\
         "packageLocation": "./packages/revisions/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-s3", "npm:3.484.0"],\
-          ["@aws-sdk/client-sns", "npm:3.484.0"],\
-          ["@aws-sdk/client-sqs", "npm:3.484.0"],\
+          ["@aws-sdk/client-s3", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sns", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sqs", "npm:3.1195.0"],\
           ["@standardnotes/api", "npm:1.26.26"],\
           ["@standardnotes/common", "workspace:packages/common"],\
           ["@standardnotes/domain-core", "workspace:packages/domain-core"],\
@@ -5887,10 +3950,10 @@ const RAW_RUNTIME_STATE =
       ["workspace:packages/syncing-server", {\
         "packageLocation": "./packages/syncing-server/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-cloudwatch", "npm:3.485.0"],\
-          ["@aws-sdk/client-s3", "npm:3.484.0"],\
-          ["@aws-sdk/client-sns", "npm:3.484.0"],\
-          ["@aws-sdk/client-sqs", "npm:3.484.0"],\
+          ["@aws-sdk/client-cloudwatch", "npm:3.1195.0"],\
+          ["@aws-sdk/client-s3", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sns", "npm:3.1195.0"],\
+          ["@aws-sdk/client-sqs", "npm:3.1195.0"],\
           ["@standardnotes/api", "npm:1.26.26"],\
           ["@standardnotes/common", "workspace:packages/common"],\
           ["@standardnotes/domain-core", "workspace:packages/domain-core"],\
@@ -9364,16 +7427,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["fast-xml-parser", [\
-      ["npm:4.2.5", {\
-        "packageLocation": "./.yarn/cache/fast-xml-parser-npm-4.2.5-342a3689c5-4be7ebe24d.zip/node_modules/fast-xml-parser/",\
-        "packageDependencies": [\
-          ["fast-xml-parser", "npm:4.2.5"],\
-          ["strnum", "npm:1.0.5"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["fastq", [\
       ["npm:1.15.0", {\
         "packageLocation": "./.yarn/cache/fastq-npm-1.15.0-1013f6514e-67c01b1c97.zip/node_modules/fastq/",\
@@ -9399,6 +7452,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/fecha-npm-4.2.3-75248da3fd-534ce630c8.zip/node_modules/fecha/",\
         "packageDependencies": [\
           ["fecha", "npm:4.2.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["fflate", [\
+      ["npm:0.8.3", {\
+        "packageLocation": "./.yarn/cache/fflate-npm-0.8.3-35acaff861-6ebf528dc9.zip/node_modules/fflate/",\
+        "packageDependencies": [\
+          ["fflate", "npm:0.8.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -13762,7 +11824,7 @@ const RAW_RUNTIME_STATE =
       ["virtual:685a6222c3349423674bb7f0684ba34e2ab20912010f352e04dcf707a156e13183fc382e2417cb37a60f3e7b52fd0178c53181674890e1773eb83e190dc13378#npm:8.1.0", {\
         "packageLocation": "./.yarn/__virtual__/sqs-consumer-virtual-a292e446e4/0/cache/sqs-consumer-npm-8.1.0-acaed020b6-7fe1c17b9f.zip/node_modules/sqs-consumer/",\
         "packageDependencies": [\
-          ["@aws-sdk/client-sqs", "npm:3.484.0"],\
+          ["@aws-sdk/client-sqs", "npm:3.1195.0"],\
           ["@types/aws-sdk__client-sqs", null],\
           ["debug", "virtual:c3967fc0c3b8915e804906b0fd751cab4f92941ee382919f75adac5959276e7821cb41492a6c394fe86691b903d5d627b8120597a4534d6ffe06ba7285e4003a#npm:4.3.4"],\
           ["sqs-consumer", "virtual:685a6222c3349423674bb7f0684ba34e2ab20912010f352e04dcf707a156e13183fc382e2417cb37a60f3e7b52fd0178c53181674890e1773eb83e190dc13378#npm:8.1.0"]\
@@ -13937,15 +11999,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/strip-json-comments-npm-3.1.1-dcb2324823-492f73e272.zip/node_modules/strip-json-comments/",\
         "packageDependencies": [\
           ["strip-json-comments", "npm:3.1.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["strnum", [\
-      ["npm:1.0.5", {\
-        "packageLocation": "./.yarn/cache/strnum-npm-1.0.5-9ba11d2a0a-d3117975db.zip/node_modules/strnum/",\
-        "packageDependencies": [\
-          ["strnum", "npm:1.0.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -14426,13 +12479,6 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["tslib", [\
-      ["npm:1.14.1", {\
-        "packageLocation": "./.yarn/cache/tslib-npm-1.14.1-102499115e-7dbf34e6f5.zip/node_modules/tslib/",\
-        "packageDependencies": [\
-          ["tslib", "npm:1.14.1"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
       ["npm:2.5.2", {\
         "packageLocation": "./.yarn/cache/tslib-npm-2.5.2-3f1b58afbb-263607d3f0.zip/node_modules/tslib/",\
         "packageDependencies": [\
@@ -14451,6 +12497,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/tslib-npm-2.8.1-66590b21b8-3e2e043d5c.zip/node_modules/tslib/",\
         "packageDependencies": [\
           ["tslib", "npm:2.8.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:2.9.1", {\
+        "packageLocation": "./.yarn/cache/tslib-npm-2.9.1-1db60cfff0-20aa8c3282.zip/node_modules/tslib/",\
+        "packageDependencies": [\
+          ["tslib", "npm:2.9.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -14809,13 +12862,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/uuid-npm-11.1.1-311687c807-16411d3dc1.zip/node_modules/uuid/",\
         "packageDependencies": [\
           ["uuid", "npm:11.1.1"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:8.3.2", {\
-        "packageLocation": "./.yarn/cache/uuid-npm-8.3.2-eca0baba53-9a5f7aa1d6.zip/node_modules/uuid/",\
-        "packageDependencies": [\
-          ["uuid", "npm:8.3.2"]\
         ],\
         "linkType": "HARD"\
       }],\
