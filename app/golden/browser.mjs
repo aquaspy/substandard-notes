@@ -65,10 +65,24 @@ export async function startStaticServer() {
   }
 }
 
+function resolveChromePath() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    '/opt/google/chrome/chrome',
+  ].filter(Boolean)
+  const found = candidates.find((candidate) => fs.existsSync(candidate))
+  if (!found) {
+    throw new Error(`No Chromium/Chrome executable found. Tried: ${candidates.join(', ')}`)
+  }
+  return found
+}
+
 export async function launchBrowser() {
-  const executablePath = process.env.CHROME_PATH || '/usr/bin/chromium'
   const browser = await chromium.launch({
-    executablePath,
+    executablePath: resolveChromePath(),
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   })
