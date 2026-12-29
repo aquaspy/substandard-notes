@@ -1,5 +1,5 @@
 import { clearSensitiveDirectories } from '@standardnotes/electron-clear-data'
-import { BrowserWindow, Rectangle, screen, Shell } from 'electron'
+import { BrowserWindow, Rectangle, screen, Shell, WebContents } from 'electron'
 import fs from 'fs'
 import { debounce } from 'lodash'
 import path from 'path'
@@ -73,10 +73,15 @@ export async function createWindowState({
   )
   registerRemoteBridge(window, remoteBridge)
 
-  window.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => {
-    callback(false)
+  const canWriteClipboard = (webContents: WebContents | null, permission: string, isMainFrame: boolean) =>
+    webContents === window.webContents && permission === 'clipboard-sanitized-write' && isMainFrame
+
+  window.webContents.session.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    callback(canWriteClipboard(webContents, permission, details.isMainFrame))
   })
-  window.webContents.session.setPermissionCheckHandler(() => false)
+  window.webContents.session.setPermissionCheckHandler((webContents, permission, _requestingOrigin, details) => {
+    return canWriteClipboard(webContents, permission, details.isMainFrame)
+  })
 
   const openExternalUrl = (url: string) => {
     try {
