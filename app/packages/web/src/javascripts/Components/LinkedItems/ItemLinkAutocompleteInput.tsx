@@ -19,6 +19,7 @@ import { c } from 'ttag'
 import { Combobox, ComboboxItem, ComboboxPopover, useComboboxStore, VisuallyHidden } from '@ariakit/react'
 import LinkedItemMeta from './LinkedItemMeta'
 import { LinkedItemSearchResultsAddTagOption } from './LinkedItemSearchResultsAddTagOption'
+import { normalizeCreateTagQuery } from './normalizeCreateTagQuery'
 import { Slot } from '@radix-ui/react-slot'
 import Icon from '../Icon/Icon'
 import { PremiumFeatureIconName } from '../Icon/PremiumFeatureIcon'
@@ -67,7 +68,7 @@ const ItemLinkAutocompleteInput = forwardRef(
 
     const onFormSubmit: FormEventHandler = async (event) => {
       event.preventDefault()
-      const trimmedQuery = searchQuery.trim()
+      const trimmedQuery = normalizeCreateTagQuery(searchQuery)
       if (trimmedQuery !== '') {
         await createAndAddNewTag(trimmedQuery)
         combobox.setValue('')
@@ -145,8 +146,11 @@ const ItemLinkAutocompleteInput = forwardRef(
                 hideOnClick
                 render={<Slot />}
                 onClick={() => {
-                  void createAndAddNewTag(searchQuery)
-                  combobox.setValue('')
+                  const trimmedQuery = normalizeCreateTagQuery(searchQuery)
+                  if (trimmedQuery !== '') {
+                    void createAndAddNewTag(trimmedQuery)
+                    combobox.setValue('')
+                  }
                 }}
               >
                 <LinkedItemSearchResultsAddTagOption searchQuery={searchQuery} />
