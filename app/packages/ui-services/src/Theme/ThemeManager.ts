@@ -23,6 +23,8 @@ import { ActiveThemeList } from './ActiveThemeList'
 import { Color } from './Color'
 
 const CachedThemesKey = 'cachedThemes'
+/** Written for theme-boot.js, which runs before this bundle loads. Keep in sync. */
+const BootThemeKey = 'sn-theme-boot'
 const DefaultThemeIdentifier = 'Default'
 
 export class ThemeManager extends AbstractUIService {
@@ -83,6 +85,7 @@ export class ThemeManager extends AbstractUIService {
       case ApplicationEvent.SignedOut: {
         this.deactivateAllThemes()
         this.themesActiveInTheUI.clear()
+        this.removeBootTheme()
         this.application?.removeValue(CachedThemesKey, StorageValueModes.Nonwrapped).catch(console.error)
         break
       }
@@ -355,6 +358,9 @@ export class ThemeManager extends AbstractUIService {
       if (this.application.isNativeMobileWeb()) {
         this.application.mobileDevice.handleThemeSchemeChange(false, '#ffffff')
       }
+      this.removeBootTheme()
+      document.documentElement.style.removeProperty('background-color')
+      document.documentElement.style.colorScheme = 'light'
       this.toggleTranslucentUIColors()
     }
   }
@@ -399,11 +405,35 @@ export class ThemeManager extends AbstractUIService {
       return
     }
 
-    themeColorMetaElement.setAttribute('content', this.getBackgroundColor())
+    const backgroundColor = this.getBackgroundColor()
+    themeColorMetaElement.setAttribute('content', backgroundColor)
+
+    /* Hand off from theme-boot.js: it painted this background before first
+       paint; the loaded theme stylesheet is authoritative from here on. */
+    document.documentElement.style.removeProperty('background-color')
+    try {
+      const dark = new Color(backgroundColor).isDark()
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      localStorage.setItem(BootThemeKey, JSON.stringify({ backgroundColor, dark }))
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  private removeBootTheme() {
+    try {
+      localStorage.removeItem(BootThemeKey)
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   private async cacheThemeState() {
     const themes = this.themesActiveInTheUI.asThemes()
+
+    if (themes.length === 0) {
+      this.removeBootTheme()
+    }
 
     const mapped = themes.map((theme) => {
       if (theme.isComponent) {

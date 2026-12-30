@@ -4,6 +4,7 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import zlib from 'node:zlib'
 import { CONTENT_SECURITY_POLICY, createServer, selectEncoding } from './server.mjs'
 
@@ -220,6 +221,33 @@ test('content security policy has no double spaces or trailing semicolon', () =>
   )
   assert.ok(!CONTENT_SECURITY_POLICY.includes('  '))
   assert.ok(!CONTENT_SECURITY_POLICY.endsWith(';'))
+})
+
+test('serves theme-boot.js as a script under the site CSP', async () => {
+  const source = fs.readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '../../app/packages/web/src/theme-boot.js'),
+    'utf8',
+  )
+  fs.writeFileSync(path.join(root, 'theme-boot.js'), source)
+
+  const res = await request('/theme-boot.js')
+  assert.equal(res.status, 200)
+  assert.match(res.headers['content-type'], /text\/javascript/)
+  assert.equal(res.headers['content-security-policy'], CONTENT_SECURITY_POLICY)
+  assert.equal(res.body.toString(), source)
+})
+
+test('index.html loads theme-boot.js before the app bundle', () => {
+  const webSrc = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../app/packages/web/src')
+  const index = fs.readFileSync(path.join(webSrc, 'index.html'), 'utf8')
+  const bootSource = fs.readFileSync(path.join(webSrc, 'theme-boot.js'), 'utf8')
+
+  const bootTag = index.indexOf('<script src="./theme-boot.js"></script>')
+  const appTag = index.indexOf('<script src="./app.js"')
+  assert.ok(bootTag !== -1, 'theme-boot.js script tag missing from index.html')
+  assert.ok(appTag !== -1 && bootTag < appTag, 'theme-boot.js must load before app.js')
+  assert.ok(!bootSource.includes('require('), 'theme-boot.js must not use require()')
+  assert.ok(!bootSource.includes('node:'), 'theme-boot.js must not reference node: built-ins')
 })
 
 test('selectEncoding honors q-values and missing headers', () => {
