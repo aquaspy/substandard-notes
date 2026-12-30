@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
 import zlib from 'node:zlib'
 import { CONTENT_SECURITY_POLICY, createServer, selectEncoding } from './server.mjs'
 
@@ -248,6 +249,93 @@ test('index.html loads theme-boot.js before the app bundle', () => {
   assert.ok(appTag !== -1 && bootTag < appTag, 'theme-boot.js must load before app.js')
   assert.ok(!bootSource.includes('require('), 'theme-boot.js must not use require()')
   assert.ok(!bootSource.includes('node:'), 'theme-boot.js must not reference node: built-ins')
+})
+
+function runThemeBoot(entries) {
+  const webSrc = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../app/packages/web/src')
+  const source = fs.readFileSync(path.join(webSrc, 'theme-boot.js'), 'utf8')
+  const properties = {}
+  const style = {
+    backgroundColor: '',
+    colorScheme: '',
+    setProperty(name, value) {
+      properties[name] = value
+    },
+    removeProperty(name) {
+      delete properties[name]
+    },
+  }
+  const meta = {
+    attributes: {},
+    setAttribute(name, value) {
+      this.attributes[name] = value
+    },
+  }
+  const document = {
+    documentElement: { style },
+    querySelector: () => meta,
+  }
+  const localStorage = {
+    getItem: (key) => (key in entries ? entries[key] : null),
+  }
+  vm.runInNewContext(source, { document, localStorage, console })
+  return { properties, style, meta }
+}
+
+test('theme-boot.js paints the cached dark theme on the variables body uses', () => {
+  const { properties, style, meta } = runThemeBoot({
+    'sn-theme-boot': JSON.stringify({
+      backgroundColor: '#0f1011',
+      dark: true,
+      contrastBackgroundColor: '#000000',
+      contrastForegroundColor: '#ffffff',
+    }),
+  })
+
+  assert.equal(style.backgroundColor, '#0f1011')
+  assert.equal(style.colorScheme, 'dark')
+  /* body paints var(--sn-stylekit-background-color); the html background
+     alone is covered by the white body, which caused the white flash. */
+  assert.equal(properties['--sn-stylekit-background-color'], '#0f1011')
+  assert.equal(properties['--sn-boot-background'], '#0f1011')
+  assert.equal(properties['--sn-stylekit-contrast-background-color'], '#000000')
+  assert.equal(properties['--sn-stylekit-contrast-foreground-color'], '#ffffff')
+  assert.equal(meta.attributes.content, '#0f1011')
+})
+
+test('theme-boot.js respects a cached light theme', () => {
+  const { properties, style } = runThemeBoot({
+    'sn-theme-boot': JSON.stringify({ backgroundColor: '#ede4da', dark: false }),
+  })
+
+  assert.equal(style.colorScheme, 'light')
+  assert.equal(properties['--sn-stylekit-background-color'], '#ede4da')
+  assert.equal(properties['--sn-boot-background'], '#ede4da')
+})
+
+test('theme-boot.js falls back to cachedThemes when the boot cache is corrupt', () => {
+  const storage = JSON.stringify({
+    nonwrapped: { cachedThemes: [{ identifier: 'org.standardnotes.theme-focus' }] },
+  })
+  const { properties } = runThemeBoot({
+    'sn-theme-boot': '{not json',
+    'standardnotes-storage': storage,
+  })
+
+  assert.equal(properties['--sn-stylekit-background-color'], '#0f1011')
+})
+
+test('mobile shell paints the boot background instead of always black', () => {
+  const mobileSrc = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../app/packages/mobile/html/Web.bundle/src',
+  )
+  const index = fs.readFileSync(path.join(mobileSrc, 'index.html'), 'utf8')
+
+  assert.ok(index.includes('var(--sn-boot-background, black)'), 'mobile body must use the boot background')
+  const bootTag = index.indexOf('<script src="web-src/theme-boot.js"></script>')
+  const cssTag = index.indexOf('<link rel="stylesheet" href="web-src/app.css" />')
+  assert.ok(bootTag !== -1 && cssTag !== -1 && bootTag < cssTag, 'theme-boot.js must load before app.css')
 })
 
 test('selectEncoding honors q-values and missing headers', () => {

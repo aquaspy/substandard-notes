@@ -30,7 +30,9 @@
     <style>
         html,
         body {
-            background-color: black;
+            /* theme-boot.js sets --sn-boot-background from the cached theme;
+               ThemeManager keeps it synced. Black stays the first-run color. */
+            background-color: var(--sn-boot-background, black);
         }
     </style>
 </head>

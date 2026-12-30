@@ -1,5 +1,5 @@
 import { clearSensitiveDirectories } from '@standardnotes/electron-clear-data'
-import { BrowserWindow, nativeTheme, Rectangle, screen, Shell, WebContents } from 'electron'
+import { BrowserWindow, Rectangle, screen, Shell, WebContents } from 'electron'
 import fs from 'fs'
 import { debounce } from 'lodash'
 import path from 'path'
@@ -168,9 +168,10 @@ async function createWindow(store: Store): Promise<Electron.BrowserWindow> {
     minWidth: WINDOW_MIN_WIDTH,
     minHeight: WINDOW_MIN_HEIGHT,
     show: false,
-    /* Matches the dark theme background (#0f1011) for dark-OS users so the
-       window does not flash white before theme-boot.js paints. */
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1011' : '#ffffff',
+    /* No backgroundColor: the OS theme says nothing about the app theme, so
+       a fixed underlay color would flash the wrong color on reload for
+       users whose app theme differs from their OS theme. theme-boot.js
+       paints the cached app theme from first paint instead. */
     icon: path.join(__dirname, '/icon/Icon-512x512.png'),
     titleBarStyle: isMac() || useSystemMenuBar ? 'hiddenInset' : undefined,
     frame: isMac() ? false : useSystemMenuBar,

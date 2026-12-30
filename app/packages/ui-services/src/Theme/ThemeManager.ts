@@ -359,7 +359,7 @@ export class ThemeManager extends AbstractUIService {
         this.application.mobileDevice.handleThemeSchemeChange(false, '#ffffff')
       }
       this.removeBootTheme()
-      document.documentElement.style.removeProperty('background-color')
+      this.clearBootThemeStyles()
       document.documentElement.style.colorScheme = 'light'
       this.toggleTranslucentUIColors()
     }
@@ -400,24 +400,53 @@ export class ThemeManager extends AbstractUIService {
    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta/name/theme-color
    */
   private syncThemeColorMetadata() {
-    const themeColorMetaElement = document.querySelector('meta[name="theme-color"]')
-    if (!themeColorMetaElement) {
-      return
-    }
+    /* Hand off from theme-boot.js: it painted the previous theme's colors
+       as inline custom properties before first paint. Remove them first so
+       the values read below come from the loaded theme stylesheet, which
+       is authoritative from here on. */
+    this.clearBootThemeStyles()
 
     const backgroundColor = this.getBackgroundColor()
-    themeColorMetaElement.setAttribute('content', backgroundColor)
+    const computedStyle = getComputedStyle(document.documentElement)
+    const contrastBackgroundColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-background-color').trim()
+    const foregroundColor = computedStyle.getPropertyValue('--sn-stylekit-foreground-color').trim()
+    const contrastForegroundColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-foreground-color').trim()
 
-    /* Hand off from theme-boot.js: it painted this background before first
-       paint; the loaded theme stylesheet is authoritative from here on. */
-    document.documentElement.style.removeProperty('background-color')
+    const themeColorMetaElement = document.querySelector('meta[name="theme-color"]')
+    if (themeColorMetaElement) {
+      themeColorMetaElement.setAttribute('content', backgroundColor)
+    }
+
     try {
       const dark = new Color(backgroundColor).isDark()
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-      localStorage.setItem(BootThemeKey, JSON.stringify({ backgroundColor, dark }))
+      /* Mobile's shell paints this var on html/body; keep it synced to the
+         active theme so handing off does not repaint the body black. */
+      document.documentElement.style.setProperty('--sn-boot-background', backgroundColor)
+      const bootTheme: Record<string, string | boolean> = { backgroundColor, dark }
+      if (contrastBackgroundColor) {
+        bootTheme.contrastBackgroundColor = contrastBackgroundColor
+      }
+      if (foregroundColor) {
+        bootTheme.foregroundColor = foregroundColor
+      }
+      if (contrastForegroundColor) {
+        bootTheme.contrastForegroundColor = contrastForegroundColor
+      }
+      localStorage.setItem(BootThemeKey, JSON.stringify(bootTheme))
     } catch (error) {
       console.error(error)
     }
+  }
+
+  private clearBootThemeStyles() {
+    const style = document.documentElement.style
+    style.removeProperty('background-color')
+    style.removeProperty('--sn-stylekit-background-color')
+    style.removeProperty('--sn-stylekit-contrast-background-color')
+    style.removeProperty('--sn-stylekit-foreground-color')
+    style.removeProperty('--sn-stylekit-contrast-foreground-color')
+    style.removeProperty('--sn-boot-background')
   }
 
   private removeBootTheme() {
