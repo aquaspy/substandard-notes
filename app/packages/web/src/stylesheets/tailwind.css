@@ -11,22 +11,66 @@
 @custom-variant md-only (@media (min-width: 768px) and (max-width: 1023px));
 @custom-variant lg-only (@media (min-width: 1024px) and (max-width: 1279px));
 
-@theme inline {
-  --z-index-editor-content: var(--z-index-editor-content);
-  --z-index-editor-title-bar: var(--z-index-editor-title-bar);
-  --z-index-resizer-overlay: var(--z-index-resizer-overlay);
-  --z-index-component-view: var(--z-index-component-view);
-  --z-index-panel-resizer: var(--z-index-panel-resizer);
-  --z-index-dropdown-menu: var(--z-index-dropdown-menu);
-  --z-index-footer-bar: var(--z-index-footer-bar);
-  --z-index-footer-bar-item: var(--z-index-footer-bar-item);
-  --z-index-footer-bar-item-panel: var(--z-index-footer-bar-item-panel);
-  --z-index-preferences: var(--z-index-preferences);
-  --z-index-purchase-flow: var(--z-index-purchase-flow);
-  --z-index-lock-screen: var(--z-index-lock-screen);
-  --z-index-modal: 10000;
-  --z-index-toast: var(--z-index-toast);
-  --z-index-tooltip: var(--z-index-tooltip);
+/* z-index utilities reference the --z-index-* vars defined in _main.scss. A @theme key with the
+   same name would emit a self-referential :root var that shadows _main.scss, so use @utility. */
+@utility z-editor-content {
+  z-index: var(--z-index-editor-content);
+}
+
+@utility z-editor-title-bar {
+  z-index: var(--z-index-editor-title-bar);
+}
+
+@utility z-resizer-overlay {
+  z-index: var(--z-index-resizer-overlay);
+}
+
+@utility z-component-view {
+  z-index: var(--z-index-component-view);
+}
+
+@utility z-panel-resizer {
+  z-index: var(--z-index-panel-resizer);
+}
+
+@utility z-dropdown-menu {
+  z-index: var(--z-index-dropdown-menu);
+}
+
+@utility z-footer-bar {
+  z-index: var(--z-index-footer-bar);
+}
+
+@utility z-footer-bar-item {
+  z-index: var(--z-index-footer-bar-item);
+}
+
+@utility z-footer-bar-item-panel {
+  z-index: var(--z-index-footer-bar-item-panel);
+}
+
+@utility z-preferences {
+  z-index: var(--z-index-preferences);
+}
+
+@utility z-purchase-flow {
+  z-index: var(--z-index-purchase-flow);
+}
+
+@utility z-lock-screen {
+  z-index: var(--z-index-lock-screen);
+}
+
+@utility z-modal {
+  z-index: var(--z-index-modal);
+}
+
+@utility z-toast {
+  z-index: var(--z-index-toast);
+}
+
+@utility z-tooltip {
+  z-index: var(--z-index-tooltip);
 }
 
 @theme {
