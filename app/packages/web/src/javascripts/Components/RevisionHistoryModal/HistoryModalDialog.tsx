@@ -33,7 +33,7 @@ const HistoryModalDialog = forwardRef(({ children, onDismiss }: Props, ref: Forw
       className="fixed left-0 top-0 z-modal h-full w-full"
     >
       <div
-        className="absolute z-0 h-full w-full bg-passive-5 opacity-0 md:opacity-75"
+        className="absolute z-0 h-full w-full bg-[rgba(0,0,0,0.5)] opacity-0 md:opacity-100"
         role="presentation"
         onClick={onDismiss}
       />

@@ -60,7 +60,7 @@ const PremiumModalProvider: FunctionComponent<Props> = observer(({ application, 
         isOpen={application.featuresController.premiumAlertType != undefined}
         close={close}
         className={classNames('w-full', '!h-auto max-w-[90vw] md:max-w-89')}
-        backdropClassName="!opacity-50"
+        backdropClassName="!opacity-100"
       >
         <PremiumFeaturesModal
           application={application}

@@ -24,7 +24,7 @@
   --z-index-preferences: var(--z-index-preferences);
   --z-index-purchase-flow: var(--z-index-purchase-flow);
   --z-index-lock-screen: var(--z-index-lock-screen);
-  --z-index-modal: var(--z-index-modal);
+  --z-index-modal: 10000;
   --z-index-toast: var(--z-index-toast);
   --z-index-tooltip: var(--z-index-tooltip);
 }

@@ -239,7 +239,7 @@ const ChallengeModal: FunctionComponent<Props> = ({ application, mainApplication
       ref={setModalElement}
       close={cancelChallenge}
       hideOnInteractOutside={false}
-      backdropClassName={isFullScreenBlocker ? 'bg-passive-5' : ''}
+      backdropClassName={isFullScreenBlocker ? 'bg-[rgba(0,0,0,0.5)]' : ''}
       className={classNames(
         'sn-component challenge-modal relative m-0 flex h-full w-full flex-col items-center rounded border-solid border-border bg-default p-0 md:h-auto md:!w-max',
         !isMobileScreen && 'shadow-overlay-light',

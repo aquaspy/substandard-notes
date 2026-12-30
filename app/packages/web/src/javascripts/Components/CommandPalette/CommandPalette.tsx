@@ -358,7 +358,9 @@ function CommandPalette() {
     <Dialog
       store={dialog}
       className="fixed inset-3 bottom-[10vh] top-[10vh] z-modal m-auto mt-0 flex h-fit max-h-[70vh] w-[min(45rem,90vw)] flex-col gap-3 overflow-auto rounded-xl border border-(--popover-border-color) bg-(--popover-background-color) px-3 py-3 shadow-main [backdrop-filter:var(--popover-backdrop-filter)]"
-      backdrop={<div className="bg-passive-5 opacity-50 transition-opacity duration-75 data-[enter]:opacity-85" />}
+      backdrop={
+        <div className="bg-[rgba(0,0,0,0.5)] opacity-50 transition-opacity duration-75 data-[enter]:opacity-100" />
+      }
     >
       <ComboboxProvider
         disclosure={dialog}

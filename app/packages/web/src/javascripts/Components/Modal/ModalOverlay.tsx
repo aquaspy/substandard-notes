@@ -85,8 +85,8 @@ const ModalOverlay = forwardRef(
         backdrop={
           <div
             className={classNames(
-              'pointer-events-auto absolute z-0 h-full w-full bg-passive-5 opacity-0',
-              'md:opacity-50 md:transition-opacity md:duration-75 [&[data-enter]]:md:opacity-75',
+              'pointer-events-auto absolute z-0 h-full w-full bg-[rgba(0,0,0,0.5)] opacity-0',
+              'md:opacity-50 md:transition-opacity md:duration-75 [&[data-enter]]:md:opacity-100',
               backdropClassName,
             )}
             onClick={close}
