@@ -228,6 +228,10 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs test
 
+      - name: Run desktop AVA tests
+        working-directory: app
+        run: node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop ava
+
       - name: Typecheck web, desktop and mobile
         working-directory: app
         run: |
