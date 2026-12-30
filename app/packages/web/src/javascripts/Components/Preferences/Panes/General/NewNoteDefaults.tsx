@@ -3,24 +3,12 @@ import { Subtitle, Title } from '../../PreferencesComponents/Content'
 import PreferencesGroup from '../../PreferencesComponents/PreferencesGroup'
 import PreferencesSegment from '../../PreferencesComponents/PreferencesSegment'
 import { ChangeEventHandler, useCallback, useEffect, useRef, useState } from 'react'
-import { DropdownItem } from '@/Components/Dropdown/DropdownItem'
 import { useApplication } from '@/Components/ApplicationProvider'
-import { EditorOption, getDropdownItemsForAllEditors } from '@/Utils/DropdownItemsForEditors'
-import {
-  FeatureStatus,
-  NativeFeatureIdentifier,
-  NewNoteTitleFormat,
-  PrefDefaults,
-  PrefKey,
-  Uuid,
-  classNames,
-} from '@standardnotes/snjs'
-import { usePremiumModal } from '@/Hooks/usePremiumModal'
+import { NewNoteTitleFormat, PrefDefaults, PrefKey, classNames } from '@standardnotes/snjs'
 import {
   NOTE_TITLE_FORMAT_PATTERN_EXAMPLE,
   getNoteTitleFormatOptions,
 } from '@/Components/ContentListView/Header/NoteTitleFormatOptions'
-import HorizontalSeparator from '@/Components/Shared/HorizontalSeparator'
 import { ErrorBoundary } from '@/Utils/ErrorBoundary'
 import { getDayjsFormattedString } from '@/Utils/GetDayjsFormattedString'
 import { jtString } from '@standardnotes/features'
@@ -31,25 +19,13 @@ const HelpPageUrl = 'https://day.js.org/docs/en/display/format#list-of-all-avail
 
 const NewNoteDefaults = () => {
   const application = useApplication()
-  const premiumModal = usePremiumModal()
 
-  const [editorItems, setEditorItems] = useState<DropdownItem[]>([])
-  useEffect(() => {
-    setEditorItems(getDropdownItemsForAllEditors(application))
-  }, [application])
-
-  const [defaultEditorIdentifier, setDefaultEditorIdentifier] = useState<string>(
-    NativeFeatureIdentifier.TYPES.PlainEditor,
-  )
   const [newNoteTitleFormat, setNewNoteTitleFormat] = useState<NewNoteTitleFormat>(
     NewNoteTitleFormat.CurrentDateAndTime,
   )
   const [customNoteTitleFormat, setCustomNoteTitleFormat] = useState('')
 
   const reloadPreferences = useCallback(() => {
-    const globalDefault = application.componentManager.getDefaultEditorIdentifier()
-    setDefaultEditorIdentifier(globalDefault)
-
     setNewNoteTitleFormat(
       application.getPreference(PrefKey.NewNoteTitleFormat, PrefDefaults[PrefKey.NewNoteTitleFormat]),
     )
@@ -62,38 +38,6 @@ const NewNoteDefaults = () => {
   useEffect(() => {
     void reloadPreferences()
   }, [reloadPreferences])
-
-  const selectEditorForNewNoteDefault = useCallback(
-    (value: EditorOption['value']) => {
-      let identifier: NativeFeatureIdentifier | Uuid | undefined = undefined
-
-      const feature = NativeFeatureIdentifier.create(value)
-      if (!feature.isFailed()) {
-        identifier = feature.getValue()
-      } else {
-        const thirdPartyEditor = application.componentManager.findComponentWithPackageIdentifier(value)
-        if (thirdPartyEditor) {
-          identifier = Uuid.create(thirdPartyEditor.uuid).getValue()
-        }
-      }
-
-      if (!identifier) {
-        return
-      }
-
-      if (application.features.getFeatureStatus(identifier) !== FeatureStatus.Entitled) {
-        const editorItem = editorItems.find((item) => item.value === value)
-        if (editorItem) {
-          premiumModal.activate(editorItem.label)
-        }
-        return
-      }
-      setDefaultEditorIdentifier(value)
-
-      void application.setPreference(PrefKey.DefaultEditorIdentifier, value)
-    },
-    [application, editorItems, premiumModal],
-  )
 
   const setNewNoteTitleFormatChange = useCallback(
     (value: string) => {
@@ -123,18 +67,6 @@ const NewNoteDefaults = () => {
       <PreferencesSegment>
         <Title>{c('B6.Preferences.General.Title').t`New Note Defaults`}</Title>
         <div className="mt-2">
-          <div>
-            <Subtitle>{c('B6.Preferences.General.Subtitle').t`Note Type`}</Subtitle>
-            <div className="mt-2">
-              <Dropdown
-                label={c('B6.Preferences.General.Label').t`Select the default note type`}
-                items={editorItems}
-                value={defaultEditorIdentifier}
-                onChange={(value) => selectEditorForNewNoteDefault(value as EditorOption['value'])}
-              />
-            </div>
-          </div>
-          <HorizontalSeparator classes="my-4" />
           <div>
             <Subtitle>{c('B6.Preferences.General.Subtitle').t`Title Format`}</Subtitle>
             <div className="mt-2">

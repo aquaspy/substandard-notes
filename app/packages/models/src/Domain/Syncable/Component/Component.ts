@@ -111,7 +111,7 @@ export class ComponentItem extends DecryptedItem<ComponentContent> implements Co
     return this.content_type === ContentType.TYPES.Theme || this.area === ComponentArea.Themes
   }
 
-  /** @deprecated Use global application PrefKey.DefaultEditorIdentifier */
+  /** @deprecated Legacy default-editor marker on components. */
   public legacyIsDefaultEditor(): boolean {
     return this.getAppDomainValue(AppDataField.DefaultEditor) === true
   }

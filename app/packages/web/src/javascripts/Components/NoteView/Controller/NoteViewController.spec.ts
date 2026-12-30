@@ -2,7 +2,6 @@ import { WebApplication } from '@/Application/WebApplication'
 import { ContentType } from '@standardnotes/domain-core'
 import {
   ComponentManager,
-  ComponentItem,
   SNTag,
   SNNote,
   Deferred,
@@ -15,7 +14,7 @@ import {
   PayloadEmitSource,
   PrefKey,
 } from '@standardnotes/snjs'
-import { NativeFeatureIdentifier, NoteType } from '@standardnotes/features'
+import { NoteType } from '@standardnotes/features'
 import { NoteViewController } from './NoteViewController'
 
 type FakeMutator = Pick<NoteMutator, 'setLastCaret'> & { text?: string; lastCaretOffset?: number }
@@ -55,10 +54,6 @@ describe('note view controller', () => {
   })
 
   it('should create notes with plaintext note type', async () => {
-    application.componentManager.getDefaultEditorIdentifier = jest
-      .fn()
-      .mockReturnValue(NativeFeatureIdentifier.TYPES.PlainEditor)
-
     const controller = new NoteViewController(
       undefined,
       application.items,
@@ -80,16 +75,6 @@ describe('note view controller', () => {
   })
 
   it('should create notes with plain text note type', async () => {
-    application.items.getDisplayableComponents = jest.fn().mockReturnValue([
-      {
-        identifier: NativeFeatureIdentifier.TYPES.DeprecatedMarkdownProEditor,
-      } as ComponentItem,
-    ])
-
-    application.componentManager.getDefaultEditorIdentifier = jest
-      .fn()
-      .mockReturnValue(NativeFeatureIdentifier.TYPES.DeprecatedMarkdownProEditor)
-
     const controller = new NoteViewController(
       undefined,
       application.items,
@@ -111,10 +96,6 @@ describe('note view controller', () => {
   })
 
   it('should add tag to note if default tag is set', async () => {
-    application.componentManager.getDefaultEditorIdentifier = jest
-      .fn()
-      .mockReturnValue(NativeFeatureIdentifier.TYPES.PlainEditor)
-
     const tag = {
       uuid: 'tag-uuid',
     } as jest.Mocked<SNTag>

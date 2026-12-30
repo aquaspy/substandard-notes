@@ -13,7 +13,6 @@ import {
   ComponentPreferencesEntry,
   AllComponentPreferences,
   SNNote,
-  SNTag,
   DeletedItemInterface,
   EncryptedItemInterface,
 } from '@standardnotes/models'
@@ -55,7 +54,6 @@ import { ComponentManagerEventData } from './ComponentManagerEventData'
 import { ComponentManagerEvent } from './ComponentManagerEvent'
 import { RunWithPermissionsUseCase } from './UseCase/RunWithPermissionsUseCase'
 import { EditorForNoteUseCase } from './UseCase/EditorForNote'
-import { GetDefaultEditorIdentifier } from './UseCase/GetDefaultEditorIdentifier'
 import { DoesEditorChangeRequireAlertUseCase } from './UseCase/DoesEditorChangeRequireAlert'
 import { c } from 'ttag'
 
@@ -533,11 +531,6 @@ export class ComponentManager
   editorForNote(note: SNNote): UIFeature<EditorFeatureDescription | IframeComponentFeatureDescription> {
     const usecase = new EditorForNoteUseCase(this.items)
     return usecase.execute(note)
-  }
-
-  getDefaultEditorIdentifier(currentTag?: SNTag): string {
-    const usecase = new GetDefaultEditorIdentifier(this.preferences, this.items)
-    return usecase.execute(currentTag).getValue()
   }
 
   doesEditorChangeRequireAlert(

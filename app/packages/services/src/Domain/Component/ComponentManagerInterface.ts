@@ -7,7 +7,7 @@ import {
   NativeFeatureIdentifier,
   ThemeFeatureDescription,
 } from '@standardnotes/features'
-import { ActionObserver, ComponentInterface, UIFeature, PermissionDialog, SNNote, SNTag } from '@standardnotes/models'
+import { ActionObserver, ComponentInterface, UIFeature, PermissionDialog, SNNote } from '@standardnotes/models'
 import { DesktopManagerInterface } from '../Device/DesktopManagerInterface'
 import { ComponentViewerInterface } from './ComponentViewerInterface'
 import { Uuid } from '@standardnotes/domain-core'
@@ -33,7 +33,6 @@ export interface ComponentManagerInterface {
 
   findComponentWithPackageIdentifier(identifier: string): ComponentInterface | undefined
   editorForNote(note: SNNote): UIFeature<EditorFeatureDescription | IframeComponentFeatureDescription>
-  getDefaultEditorIdentifier(currentTag?: SNTag): string
 
   isThemeActive(theme: UIFeature<ThemeFeatureDescription>): boolean
   toggleTheme(theme: UIFeature<ThemeFeatureDescription>, skipEntitlementCheck?: boolean): Promise<void>

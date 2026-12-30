@@ -1,5 +1,4 @@
 import {
-  NativeFeatureIdentifier,
   NewNoteTitleFormat,
   PrefKey,
   TagPreferences,
@@ -7,20 +6,15 @@ import {
   isSystemView,
   SystemViewId,
   PrefDefaults,
-  FeatureStatus,
-  Uuid,
 } from '@standardnotes/snjs'
 import { observer } from 'mobx-react-lite'
 import { ChangeEventHandler, FunctionComponent, useCallback, useEffect, useRef, useState } from 'react'
 import Dropdown from '@/Components/Dropdown/Dropdown'
-import { DropdownItem } from '@/Components/Dropdown/DropdownItem'
 import { WebApplication } from '@/Application/WebApplication'
 import { AnyTag } from '@/Controllers/Navigation/AnyTagType'
 import { PreferenceMode } from './PreferenceMode'
-import { EditorOption, getDropdownItemsForAllEditors } from '@/Utils/DropdownItemsForEditors'
 import { classNames } from '@standardnotes/utils'
 import { NOTE_TITLE_FORMAT_PATTERN_EXAMPLE, getNoteTitleFormatOptions } from './NoteTitleFormatOptions'
-import { usePremiumModal } from '@/Hooks/usePremiumModal'
 import { getDayjsFormattedString } from '@/Utils/GetDayjsFormattedString'
 import { ErrorBoundary } from '@/Utils/ErrorBoundary'
 import { jtString } from '@standardnotes/features'
@@ -49,34 +43,17 @@ const NewNotePreferences: FunctionComponent<Props> = ({
   changePreferencesCallback,
   disabled,
 }: Props) => {
-  const premiumModal = usePremiumModal()
-
   const isSystemTag = isSmartView(selectedTag) && isSystemView(selectedTag)
   const selectedTagPreferences = isSystemTag
     ? application.getPreference(PrefKey.SystemViewPreferences)?.[selectedTag.uuid as SystemViewId]
     : selectedTag.preferences
 
-  const [editorItems, setEditorItems] = useState<DropdownItem[]>([])
-  const [defaultEditorIdentifier, setDefaultEditorIdentifier] = useState<string>(
-    NativeFeatureIdentifier.TYPES.PlainEditor,
-  )
   const [newNoteTitleFormat, setNewNoteTitleFormat] = useState<NewNoteTitleFormat>(
     NewNoteTitleFormat.CurrentDateAndTime,
   )
   const [customNoteTitleFormat, setCustomNoteTitleFormat] = useState('')
 
-  const getGlobalEditorDefaultIdentifier = useCallback((): string => {
-    return application.componentManager.getDefaultEditorIdentifier()
-  }, [application])
-
   const reloadPreferences = useCallback(() => {
-    if (mode === 'tag' && selectedTagPreferences?.editorIdentifier) {
-      setDefaultEditorIdentifier(selectedTagPreferences?.editorIdentifier)
-    } else {
-      const globalDefault = getGlobalEditorDefaultIdentifier()
-      setDefaultEditorIdentifier(globalDefault)
-    }
-
     if (mode === 'tag' && selectedTagPreferences?.newNoteTitleFormat) {
       setNewNoteTitleFormat(selectedTagPreferences?.newNoteTitleFormat)
     } else {
@@ -84,13 +61,7 @@ const NewNotePreferences: FunctionComponent<Props> = ({
         application.getPreference(PrefKey.NewNoteTitleFormat, PrefDefaults[PrefKey.NewNoteTitleFormat]),
       )
     }
-  }, [
-    mode,
-    selectedTagPreferences?.editorIdentifier,
-    selectedTagPreferences?.newNoteTitleFormat,
-    getGlobalEditorDefaultIdentifier,
-    application,
-  ])
+  }, [mode, selectedTagPreferences?.newNoteTitleFormat, application])
 
   useEffect(() => {
     if (mode === 'tag' && selectedTagPreferences?.customNoteTitleFormat) {
@@ -114,46 +85,6 @@ const NewNotePreferences: FunctionComponent<Props> = ({
       void changePreferencesCallback({ newNoteTitleFormat: value as NewNoteTitleFormat })
     }
   }
-
-  useEffect(() => {
-    setEditorItems(getDropdownItemsForAllEditors(application))
-  }, [application])
-
-  const selectEditorForNewNoteDefault = useCallback(
-    (value: EditorOption['value']) => {
-      let identifier: NativeFeatureIdentifier | Uuid | undefined = undefined
-
-      const feature = NativeFeatureIdentifier.create(value)
-      if (!feature.isFailed()) {
-        identifier = feature.getValue()
-      } else {
-        const thirdPartyEditor = application.componentManager.findComponentWithPackageIdentifier(value)
-        if (thirdPartyEditor) {
-          identifier = Uuid.create(thirdPartyEditor.uuid).getValue()
-        }
-      }
-
-      if (!identifier) {
-        return
-      }
-
-      if (application.features.getFeatureStatus(identifier) !== FeatureStatus.Entitled) {
-        const editorItem = editorItems.find((item) => item.value === value)
-        if (editorItem) {
-          premiumModal.activate(editorItem.label)
-        }
-        return
-      }
-      setDefaultEditorIdentifier(value)
-
-      if (mode === 'global') {
-        void application.setPreference(PrefKey.DefaultEditorIdentifier, value)
-      } else {
-        void changePreferencesCallback({ editorIdentifier: value })
-      }
-    },
-    [application, mode, editorItems, premiumModal, changePreferencesCallback],
-  )
 
   const debounceTimeoutRef = useRef<number | undefined>(undefined)
 
@@ -201,19 +132,6 @@ const NewNotePreferences: FunctionComponent<Props> = ({
 
   return (
     <div className="px-3 py-3">
-      <div>
-        <div className="text-mobile-menu-item md:text-menu-item">{c('B3.Notes.NoteList.Label').t`Note Type`}</div>
-        <div className="mt-2">
-          <Dropdown
-            disabled={disabled}
-            fullWidth={true}
-            label={c('B3.Notes.NoteList.Label').t`Select the default note type`}
-            items={editorItems}
-            value={defaultEditorIdentifier}
-            onChange={(value) => selectEditorForNewNoteDefault(value as EditorOption['value'])}
-          />
-        </div>
-      </div>
       <div>
         <div className="mt-3 text-mobile-menu-item md:text-menu-item">{c('B3.Notes.NoteList.Label')
           .t`Title Format`}</div>
