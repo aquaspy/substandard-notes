@@ -84,13 +84,17 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
       .catch(console.error)
   }, [application, notes])
 
-  const closeMenuAndToggleNotesList = useCallback(() => {
+  const toggleNotesListOnMobile = useCallback(() => {
     const isMobileScreen = matchMedia(MutuallyExclusiveMediaQueryBreakpoints.sm).matches
     if (isMobileScreen) {
       toggleAppPane(AppPaneId.Items)
     }
+  }, [toggleAppPane])
+
+  const closeMenuAndToggleNotesList = useCallback(() => {
+    toggleNotesListOnMobile()
     closeMenu()
-  }, [closeMenu, toggleAppPane])
+  }, [closeMenu, toggleNotesListOnMobile])
 
   const duplicateSelectedNotes = useCallback(async () => {
     await notesController.duplicateSelectedNotes()
@@ -296,8 +300,9 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
             <MenuItem
               disabled={areSomeNotesInReadonlySharedVault}
               onClick={async () => {
+                closeMenu()
                 await notesController.deleteNotesPermanently()
-                closeMenuAndToggleNotesList()
+                toggleNotesListOnMobile()
               }}
             >
               <Icon type="close" className="mr-2 text-danger" />
@@ -306,8 +311,9 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
           ) : (
             <MenuItem
               onClick={async () => {
+                closeMenu()
                 await notesController.setTrashSelectedNotes(true)
-                closeMenuAndToggleNotesList()
+                toggleNotesListOnMobile()
               }}
               disabled={areSomeNotesInReadonlySharedVault}
             >
@@ -330,8 +336,9 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
             <MenuItem
               disabled={areSomeNotesInReadonlySharedVault}
               onClick={async () => {
+                closeMenu()
                 await notesController.deleteNotesPermanently()
-                closeMenuAndToggleNotesList()
+                toggleNotesListOnMobile()
               }}
             >
               <Icon type="close" className="mr-2 text-danger" />
@@ -339,8 +346,9 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
             </MenuItem>
             <MenuItem
               onClick={async () => {
+                closeMenu()
                 await notesController.emptyTrash()
-                closeMenuAndToggleNotesList()
+                toggleNotesListOnMobile()
               }}
               disabled={areSomeNotesInReadonlySharedVault}
             >
