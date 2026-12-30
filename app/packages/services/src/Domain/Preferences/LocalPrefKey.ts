@@ -40,7 +40,7 @@ export const LocalPrefDefaults = {
   [LocalPrefKey.AutoLightThemeIdentifier]: 'Default',
   [LocalPrefKey.AutoDarkThemeIdentifier]: NativeFeatureIdentifier.TYPES.DarkTheme,
 
-  [LocalPrefKey.EditorMonospaceEnabled]: false,
+  [LocalPrefKey.EditorMonospaceEnabled]: true,
   [LocalPrefKey.EditorLineHeight]: EditorLineHeight.Normal,
   [LocalPrefKey.EditorLineWidth]: EditorLineWidth.FullWidth,
   [LocalPrefKey.EditorFontSize]: EditorFontSize.Normal,
