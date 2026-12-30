@@ -102,8 +102,9 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
   }, [closeMenuAndToggleNotesList, notesController])
 
   const openRevisionHistoryModal = useCallback(() => {
+    closeMenu()
     application.historyModalController.openModal(notesController.firstSelectedNote)
-  }, [application.historyModalController, notesController.firstSelectedNote])
+  }, [application.historyModalController, closeMenu, notesController.firstSelectedNote])
 
   const historyShortcut = useMemo(
     () => application.keyboardService.keyboardShortcutForCommand(OPEN_NOTE_HISTORY_COMMAND),
@@ -121,8 +122,9 @@ const NotesOptions = ({ notes, closeMenu }: NotesOptionsProps) => {
   )
 
   const toggleLineWidthModal = useCallback(() => {
+    closeMenu()
     application.keyboardService.triggerCommand(CHANGE_EDITOR_WIDTH_COMMAND)
-  }, [application.keyboardService])
+  }, [application.keyboardService, closeMenu])
   const editorWidthShortcut = useMemo(
     () => application.keyboardService.keyboardShortcutForCommand(CHANGE_EDITOR_WIDTH_COMMAND),
     [application],
