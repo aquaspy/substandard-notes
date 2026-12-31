@@ -28,6 +28,62 @@ const MIN_COMPRESS_BYTES = 1024
 const MAX_COMPRESS_BYTES = 8 * 1024 * 1024
 const COMPRESSION_CACHE_BYTES = 32 * 1024 * 1024
 
+export const SHORT_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=86400'
+
+/**
+ * Cache policy keyed by the file actually served (never the request path,
+ * so an SPA fallback to index.html cannot inherit another route's policy):
+ *
+ * - config.js is generated at startup and carries deployment URLs: no-store.
+ * - HTML documents (index, error pages, and the SPA fallback) must stay
+ *   fresh so they always reference the current bundle: no-cache.
+ * - theme-boot.js runs synchronously before the bundle on every load and
+ *   its filenames are not versioned, so a long-lived cached copy could
+ *   paint with a stale boot format after an upgrade: no-cache. (A future
+ *   service worker would likewise need no-cache; none is shipped.)
+ * - Web manifests are discovery documents checked by browsers/PWAs:
+ *   no-cache.
+ * - Theme/component stylesheets, locales, and build assets get a short
+ *   fresh lifetime plus stale-while-revalidate. Build filenames are NOT
+ *   content-hashed (webpack emits ./app.js, ./app.css, and numeric chunk
+ *   names such as 393.app.js), so `immutable` would strand clients on a
+ *   previous build after a deploy; the short lifetime plus the ETag still
+ *   lets revalidation confirm or replace the cached copy quickly.
+ * - Everything else (favicons, robots.txt, .well-known, ...) revalidates.
+ *
+ * ETag/304 handling is unchanged: no-cache still permits a conditional
+ * request, and 304 responses carry this same Cache-Control value.
+ */
+export function cacheControlFor(root, filePath) {
+  const basename = path.basename(filePath)
+  if (basename === 'config.js') return 'no-store'
+
+  const extension = path.extname(basename).toLowerCase()
+  if (
+    basename === 'theme-boot.js' ||
+    basename === 'sw.js' ||
+    basename === 'service-worker.js' ||
+    basename === 'manifest.webmanifest' ||
+    basename === 'site.webmanifest' ||
+    extension === '.html'
+  ) {
+    return 'no-cache'
+  }
+
+  const relativePath = path.relative(root, filePath).split(path.sep).join('/')
+  if (
+    relativePath.startsWith('components/') ||
+    relativePath.startsWith('locales/') ||
+    extension === '.js' ||
+    extension === '.css' ||
+    extension === '.map'
+  ) {
+    return SHORT_CACHE_CONTROL
+  }
+
+  return 'no-cache'
+}
+
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -262,7 +318,7 @@ export function createServer(options = {}) {
       'content-type': contentType,
       etag,
       'last-modified': new Date(fileStat.mtimeMs).toUTCString(),
-      'cache-control': path.basename(filePath) === 'config.js' ? 'no-store' : 'no-cache',
+      'cache-control': cacheControlFor(root, filePath),
     }
     if (compressible) headers.vary = 'Accept-Encoding'
 

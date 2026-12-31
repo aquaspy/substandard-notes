@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import zlib from 'node:zlib'
-import { CONTENT_SECURITY_POLICY, createServer, selectEncoding } from './server.mjs'
+import { CONTENT_SECURITY_POLICY, SHORT_CACHE_CONTROL, cacheControlFor, createServer, selectEncoding } from './server.mjs'
 
 const APP_SOURCE = `window.substandardNotes = true\n${'console.log("substandard notes")\n'.repeat(4000)}`
 const INDEX_SOURCE = '<!doctype html><html><body><div id="app"></div><script src="/app.js"></script></body></html>'
@@ -43,6 +43,24 @@ before(async () => {
   fs.writeFileSync(path.join(root, 'index.html'), INDEX_SOURCE)
   fs.writeFileSync(path.join(root, 'app.js'), APP_SOURCE)
   fs.writeFileSync(path.join(root, 'config.js'), 'window.defaultSyncServer = "/api"\n')
+  fs.writeFileSync(path.join(root, 'app.css'), 'body { color: black; }\n')
+  fs.writeFileSync(path.join(root, '393.app.js'), '"use strict";\n')
+  fs.writeFileSync(path.join(root, '404.html'), '<!doctype html><title>Not found</title>\n')
+  fs.writeFileSync(path.join(root, 'theme-boot.js'), '/* theme boot fixture */\n')
+  fs.writeFileSync(path.join(root, 'manifest.webmanifest'), '{"name":"fixture"}\n')
+  fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nDisallow:\n')
+  fs.mkdirSync(path.join(root, 'components/assets/org.standardnotes.theme-focus'), { recursive: true })
+  fs.writeFileSync(
+    path.join(root, 'components/assets/org.standardnotes.theme-focus/index.css'),
+    ':root { --sn-stylekit-background-color: #0f1011; }\n',
+  )
+  fs.mkdirSync(path.join(root, 'favicon'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'favicon/site.webmanifest'), '{"name":"fixture"}\n')
+  fs.writeFileSync(path.join(root, 'favicon/favicon-32x32.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+  fs.mkdirSync(path.join(root, 'dist'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'dist/libsodium.bundle.js'), 'var libsodium = {};\n')
+  fs.mkdirSync(path.join(root, 'locales'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'locales/de_DE.json'), '{"hello":"Hallo"}\n')
 
   upstream = http.createServer((req, res) => {
     if (req.url === '/healthcheck') {
@@ -78,7 +96,7 @@ test('prefers brotli when both brotli and gzip are accepted', async () => {
   assert.equal(res.status, 200)
   assert.equal(res.headers['content-encoding'], 'br')
   assert.equal(res.headers.vary, 'Accept-Encoding')
-  assert.equal(res.headers['cache-control'], 'no-cache')
+  assert.equal(res.headers['cache-control'], SHORT_CACHE_CONTROL)
   assert.match(res.headers.etag, /-br"$/)
   assert.equal(Number(res.headers['content-length']), res.body.length)
   assert.equal(zlib.brotliDecompressSync(res.body).toString(), APP_SOURCE)
@@ -131,6 +149,96 @@ test('unknown routes fall back to index.html, missing assets do not', async () =
 
   const asset = await request('/does-not-exist.js')
   assert.equal(asset.status, 404)
+})
+
+test('theme and component assets get a short cache lifetime', async () => {
+  const res = await request('/components/assets/org.standardnotes.theme-focus/index.css')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['cache-control'], SHORT_CACHE_CONTROL)
+  assert.match(res.headers['content-type'], /text\/css/)
+  assert.match(res.headers.etag, /"[^"]+"$/)
+  assert.match(res.body.toString(), /#0f1011/)
+})
+
+test('unversioned build assets get the short lifetime, not immutable', async () => {
+  /* Webpack emits fixed names (app.js, app.css, numeric chunk ids) with no
+     content hash, so immutable would strand clients on a previous build. */
+  for (const pathname of ['/app.js', '/app.css', '/393.app.js', '/dist/libsodium.bundle.js', '/locales/de_DE.json']) {
+    const res = await request(pathname)
+    assert.equal(res.status, 200, pathname)
+    assert.equal(res.headers['cache-control'], SHORT_CACHE_CONTROL, pathname)
+  }
+})
+
+test('html documents stay no-cache', async () => {
+  for (const pathname of ['/', '/index.html', '/404.html']) {
+    const res = await request(pathname)
+    assert.equal(res.status, 200, pathname)
+    assert.equal(res.headers['cache-control'], 'no-cache', pathname)
+  }
+})
+
+test('theme-boot.js revalidates instead of being stale-cached', async () => {
+  const res = await request('/theme-boot.js')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['cache-control'], 'no-cache')
+})
+
+test('manifests, favicons, and plain text files revalidate', async () => {
+  for (const pathname of ['/manifest.webmanifest', '/favicon/site.webmanifest', '/favicon/favicon-32x32.png', '/robots.txt']) {
+    const res = await request(pathname)
+    assert.equal(res.status, 200, pathname)
+    assert.equal(res.headers['cache-control'], 'no-cache', pathname)
+  }
+})
+
+test('304 responses carry the cache policy of the served file', async () => {
+  const cases = [
+    ['/components/assets/org.standardnotes.theme-focus/index.css', SHORT_CACHE_CONTROL],
+    ['/app.js', SHORT_CACHE_CONTROL],
+    ['/index.html', 'no-cache'],
+    ['/theme-boot.js', 'no-cache'],
+  ]
+  for (const [pathname, expected] of cases) {
+    const first = await request(pathname)
+    assert.equal(first.status, 200, pathname)
+    const second = await request(pathname, { 'if-none-match': first.headers.etag })
+    assert.equal(second.status, 304, pathname)
+    assert.equal(second.body.length, 0, pathname)
+    assert.equal(second.headers['cache-control'], expected, pathname)
+    assert.equal(second.headers.etag, first.headers.etag, pathname)
+  }
+})
+
+test('an SPA fallback under an asset prefix does not inherit a long cache lifetime', async () => {
+  const fallback = await request('/components/assets/missing-theme')
+  assert.equal(fallback.status, 200)
+  assert.equal(fallback.body.toString(), INDEX_SOURCE)
+  assert.equal(fallback.headers['cache-control'], 'no-cache')
+
+  const missingAsset = await request('/components/assets/org.standardnotes.theme-missing/index.css')
+  assert.equal(missingAsset.status, 404)
+})
+
+test('cacheControlFor keys off the served file, including service workers', () => {
+  const at = (...segments) => path.join(root, ...segments)
+  assert.equal(cacheControlFor(root, at('config.js')), 'no-store')
+  assert.equal(cacheControlFor(root, at('index.html')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('500.html')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('theme-boot.js')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('sw.js')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('service-worker.js')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('manifest.webmanifest')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('favicon/site.webmanifest')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('components/assets/org.standardnotes.theme-focus/index.css')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('components/editors/plain-text/index.html')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('app.js')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('app.css')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('393.app.js')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('dist/libsodium.bundle.js')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('locales/de_DE.json')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('.well-known/assetlinks.json')), 'no-cache')
+  assert.equal(cacheControlFor(root, at('robots.txt')), 'no-cache')
 })
 
 test('rejects path traversal', async () => {
