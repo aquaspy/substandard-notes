@@ -214,6 +214,260 @@ describe('ThemeManager boot stylesheet handoff', () => {
     expect(document.getElementById('org.standardnotes.theme-focus')).toBeNull()
   })
 
+  it('holds the loaded outgoing color link until the incoming theme loads', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+
+    const darkLink = document.getElementById(dark.featureIdentifier) as HTMLLinkElement
+    expect(darkLink).not.toBeNull()
+    expect(darkLink.disabled).toBeFalsy()
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([dark.featureIdentifier])
+
+    ;(document.getElementById(midnight.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(document.getElementById(midnight.featureIdentifier)).not.toBeNull()
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([midnight.featureIdentifier])
+  })
+
+  it('removes the outgoing color link immediately when switching to Default', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const meta = document.createElement('meta')
+    meta.setAttribute('name', 'theme-color')
+    document.head.appendChild(meta)
+
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(meta.getAttribute('content')).toBe('#ffffff')
+  })
+
+  it('flushes a held link when a pending switch is abandoned for Default', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+    expect(document.getElementById(dark.featureIdentifier)).not.toBeNull()
+
+    internal.deactivateThemeInTheUI(midnight.uniqueIdentifier)
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(document.getElementById(midnight.featureIdentifier)).toBeNull()
+    expect(document.documentElement.style.colorScheme).toBe('light')
+  })
+
+  it('cancels a still-pending theme immediately during a rapid switch', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+
+    const solarized = nativeTheme(NativeFeatureIdentifier.TYPES.SolarizedDarkTheme)
+    internal.activateTheme(solarized as never)
+
+    const midnightLink = document.getElementById(midnight.featureIdentifier) as HTMLLinkElement
+    internal.deactivateThemeInTheUI(midnight.uniqueIdentifier)
+
+    expect(document.getElementById(midnight.featureIdentifier)).toBeNull()
+    expect(midnightLink.onload).toBeNull()
+    expect(document.getElementById(dark.featureIdentifier)).not.toBeNull()
+
+    ;(document.getElementById(solarized.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(document.getElementById(solarized.featureIdentifier)).not.toBeNull()
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([solarized.featureIdentifier])
+  })
+
+  it('rescues the held link when switching back to the original theme', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+    const darkLink = document.getElementById(dark.featureIdentifier) as HTMLLinkElement
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+
+    internal.activateTheme(dark as never)
+    internal.deactivateThemeInTheUI(midnight.uniqueIdentifier)
+
+    expect(document.querySelectorAll('#org\\.standardnotes\\.theme-focus')).toHaveLength(1)
+    expect(document.getElementById(dark.featureIdentifier)).toBe(darkLink)
+    expect(document.getElementById(midnight.featureIdentifier)).toBeNull()
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([dark.featureIdentifier])
+  })
+
+  it('does not defer a layerable theme while a color theme is pending', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    const dynamic = nativeTheme(NativeFeatureIdentifier.TYPES.DynamicTheme)
+    internal.activateTheme(dark as never)
+    internal.activateTheme(dynamic as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+    ;(document.getElementById(dynamic.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+    internal.deactivateThemeInTheUI(dynamic.uniqueIdentifier)
+
+    expect(document.getElementById(dynamic.featureIdentifier)).toBeNull()
+    expect(document.getElementById(dark.featureIdentifier)).not.toBeNull()
+
+    ;(document.getElementById(midnight.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([midnight.featureIdentifier])
+  })
+
+  it('falls back cleanly when the incoming theme fails to load and can be retried', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const meta = document.createElement('meta')
+    meta.setAttribute('name', 'theme-color')
+    document.head.appendChild(meta)
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+    ;(document.getElementById(midnight.featureIdentifier) as HTMLLinkElement).onerror?.(new Event('error'))
+
+    expect(document.getElementById(midnight.featureIdentifier)).toBeNull()
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(meta.getAttribute('content')).toBe('#ffffff')
+
+    internal.activateTheme(midnight as never)
+    expect(document.getElementById(midnight.featureIdentifier)).not.toBeNull()
+  })
+
+  it('activates the incoming theme before deactivating the outgoing one', () => {
+    const { manager, application } = createManager()
+    ;(application as unknown as { setValue: unknown }).setValue = jest.fn().mockResolvedValue(undefined)
+
+    const internal = manager as unknown as {
+      components: unknown
+      activateTheme: (theme: UIFeature<never>) => void
+      handleThemeStateChange: () => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const midnightIdentifier = NativeFeatureIdentifier.create(NativeFeatureIdentifier.TYPES.MidnightTheme).getValue()
+    internal.components = {
+      getActiveThemesIdentifiers: () => ({ features: [midnightIdentifier], uuids: [] }),
+    }
+
+    internal.handleThemeStateChange()
+
+    expect(document.getElementById(dark.featureIdentifier)).not.toBeNull()
+    expect(document.getElementById('org.standardnotes.theme-midnight')).not.toBeNull()
+
+    ;(document.getElementById('org.standardnotes.theme-midnight') as HTMLLinkElement).onload?.(new Event('load'))
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([
+      'org.standardnotes.theme-midnight',
+    ])
+  })
+
+  it('does not throw when a pending theme load fires after deinit', async () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    window.matchMedia = jest.fn().mockReturnValue({
+      matches: false,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+    }) as never
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    ;(document.getElementById(dark.featureIdentifier) as HTMLLinkElement).onload?.(new Event('load'))
+
+    const midnight = nativeTheme(NativeFeatureIdentifier.TYPES.MidnightTheme)
+    internal.activateTheme(midnight as never)
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+
+    const midnightLink = document.getElementById(midnight.featureIdentifier) as HTMLLinkElement
+
+    /* Let the constructor's deferred app-event observer registration run,
+       as it would long before a real teardown. */
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    manager.deinit()
+
+    expect(document.getElementById(dark.featureIdentifier)).toBeNull()
+    expect(() => midnightLink.onload?.call(midnightLink, new Event('load'))).not.toThrow()
+    expect(() => midnightLink.onerror?.call(midnightLink, new Event('error'))).not.toThrow()
+  })
+
   it('clears boot styles when a preloaded boot link already failed before activation', () => {
     const { manager } = createManager()
     const activate = manager as unknown as { activateTheme: (theme: UIFeature<never>) => void }

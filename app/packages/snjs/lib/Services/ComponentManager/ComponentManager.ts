@@ -29,7 +29,7 @@ import {
   NativeFeatureIdentifier,
   GetDeprecatedEditors,
 } from '@standardnotes/features'
-import { Copy, removeFromArray, sleep, isNotUndefined, LoggerInterface, blobToBase64 } from '@standardnotes/utils'
+import { Copy, removeFromArray, isNotUndefined, LoggerInterface, blobToBase64 } from '@standardnotes/utils'
 import { ComponentViewer } from '@Lib/Services/ComponentManager/ComponentViewer'
 import {
   AbstractService,
@@ -460,15 +460,31 @@ export class ComponentManager
       return
     }
 
-    /* Activate current before deactivating others, so as not to flicker */
-    this.addActiveTheme(uiFeature)
-
-    /* Deactive currently active theme(s) if new theme is not layerable */
-    if (!uiFeature.layerable) {
-      await sleep(10)
-
-      this.toggleOtherNonLayerableThemes(uiFeature)
+    if (uiFeature.layerable) {
+      this.addActiveTheme(uiFeature)
+      return
     }
+
+    /* Replace other color themes in one preference write. The previous
+       add -> sleep(10) -> remove sequence let two rapid switches each
+       remove the other's theme and strand the UI on Default; ThemeManager
+       now holds the outgoing stylesheet until the incoming one loads, so
+       no delay is needed here. */
+    const otherNonLayerableIds = new Set(
+      this.getActiveThemes()
+        .filter((candidate) => !candidate.layerable && !candidate.uniqueIdentifier.equals(uiFeature.uniqueIdentifier))
+        .map((candidate) => candidate.uniqueIdentifier.value),
+    )
+
+    const activeThemes = this.preferences
+      .getLocalValue(LocalPrefKey.ActiveThemes, [])
+      .filter((id) => !otherNonLayerableIds.has(id))
+
+    if (!activeThemes.includes(uiFeature.uniqueIdentifier.value)) {
+      activeThemes.push(uiFeature.uniqueIdentifier.value)
+    }
+
+    this.preferences.setLocalValue(LocalPrefKey.ActiveThemes, activeThemes)
   }
 
   public getActiveThemes(): UIFeature<ThemeFeatureDescription>[] {

@@ -1,5 +1,6 @@
 import { PreferencesService } from '../Preferences/PreferencesService'
-import { GenericItem, Environment, Platform } from '@standardnotes/models'
+import { GenericItem, Environment, Platform, UIFeature } from '@standardnotes/models'
+import { FindNativeTheme, NativeFeatureIdentifier } from '@standardnotes/features'
 import {
   InternalEventBusInterface,
   AlertService,
@@ -8,6 +9,8 @@ import {
   ItemManagerInterface,
   SyncServiceInterface,
   PreferenceServiceInterface,
+  FeatureStatus,
+  LocalPrefKey,
 } from '@standardnotes/services'
 import { ItemManager } from '@Lib/Services/Items/ItemManager'
 import { FeaturesService } from '@Lib/Services/Features/FeaturesService'
@@ -25,6 +28,7 @@ describe('featuresService', () => {
   let eventBus: InternalEventBusInterface
   let device: DeviceInterface
   let logger: LoggerInterface
+  let localValues: Map<string, unknown>
 
   const createManager = (environment: Environment, platform: Platform) => {
     const manager = new ComponentManager(
@@ -67,9 +71,17 @@ describe('featuresService', () => {
     mutator.changeFeatureRepo = jest.fn()
 
     features = {} as jest.Mocked<FeaturesService>
+    features.getFeatureStatus = jest.fn().mockReturnValue(FeatureStatus.Entitled)
 
+    localValues = new Map()
     prefs = {} as jest.Mocked<PreferencesService>
     prefs.addEventObserver = jest.fn()
+    prefs.getLocalValue = jest.fn((key: string, fallback: unknown) =>
+      localValues.has(key) ? localValues.get(key) : fallback,
+    )
+    prefs.setLocalValue = jest.fn((key: string, value: unknown) => {
+      localValues.set(key, value)
+    })
 
     alerts = {} as jest.Mocked<AlertService>
     alerts.confirm = jest.fn()
@@ -85,5 +97,64 @@ describe('featuresService', () => {
     const manager = createManager(Environment.Web, Platform.MacWeb)
 
     expect(manager).toBeDefined()
+  })
+
+  const themeFeature = (identifier: string) => new UIFeature(FindNativeTheme(identifier)!)
+
+  const activeThemeIds = () => localValues.get(LocalPrefKey.ActiveThemes) as string[]
+
+  it('toggleTheme switches color themes atomically and keeps layerable themes', async () => {
+    const manager = createManager(Environment.Web, Platform.MacWeb)
+    localValues.set(LocalPrefKey.ActiveThemes, [
+      NativeFeatureIdentifier.TYPES.DynamicTheme,
+      NativeFeatureIdentifier.TYPES.DarkTheme,
+    ])
+
+    await manager.toggleTheme(themeFeature(NativeFeatureIdentifier.TYPES.MidnightTheme))
+
+    expect(activeThemeIds()).toEqual([
+      NativeFeatureIdentifier.TYPES.DynamicTheme,
+      NativeFeatureIdentifier.TYPES.MidnightTheme,
+    ])
+    expect(prefs.setLocalValue).toHaveBeenCalledTimes(1)
+    expect(prefs.setLocalValue).toHaveBeenCalledWith(LocalPrefKey.ActiveThemes, [
+      NativeFeatureIdentifier.TYPES.DynamicTheme,
+      NativeFeatureIdentifier.TYPES.MidnightTheme,
+    ])
+  })
+
+  it('two rapid toggleTheme calls leave the last theme active', async () => {
+    const manager = createManager(Environment.Web, Platform.MacWeb)
+    localValues.set(LocalPrefKey.ActiveThemes, [NativeFeatureIdentifier.TYPES.DarkTheme])
+
+    const first = manager.toggleTheme(themeFeature(NativeFeatureIdentifier.TYPES.MidnightTheme))
+    const second = manager.toggleTheme(themeFeature(NativeFeatureIdentifier.TYPES.SolarizedDarkTheme))
+    await Promise.all([first, second])
+
+    expect(activeThemeIds()).toEqual([NativeFeatureIdentifier.TYPES.SolarizedDarkTheme])
+  })
+
+  it('toggleTheme adds a layerable theme without removing the color theme', async () => {
+    const manager = createManager(Environment.Web, Platform.MacWeb)
+    localValues.set(LocalPrefKey.ActiveThemes, [NativeFeatureIdentifier.TYPES.DarkTheme])
+
+    await manager.toggleTheme(themeFeature(NativeFeatureIdentifier.TYPES.DynamicTheme))
+
+    expect(activeThemeIds()).toEqual([
+      NativeFeatureIdentifier.TYPES.DarkTheme,
+      NativeFeatureIdentifier.TYPES.DynamicTheme,
+    ])
+  })
+
+  it('toggleTheme deactivates only the toggled active theme', async () => {
+    const manager = createManager(Environment.Web, Platform.MacWeb)
+    localValues.set(LocalPrefKey.ActiveThemes, [
+      NativeFeatureIdentifier.TYPES.DarkTheme,
+      NativeFeatureIdentifier.TYPES.DynamicTheme,
+    ])
+
+    await manager.toggleTheme(themeFeature(NativeFeatureIdentifier.TYPES.DarkTheme))
+
+    expect(activeThemeIds()).toEqual([NativeFeatureIdentifier.TYPES.DynamicTheme])
   })
 })

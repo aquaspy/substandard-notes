@@ -30,6 +30,9 @@ const DefaultThemeIdentifier = 'Default'
 export class ThemeManager extends AbstractUIService {
   private themesActiveInTheUI: ActiveThemeList
   private pendingNonLayerableLoads = new Set<string>()
+  /* Loaded outgoing color-theme links held in <head> until the incoming
+     color theme has loaded, so a switch never paints with zero themes. */
+  private deferredRemovalLinks = new Map<string, HTMLLinkElement>()
   private lastUseDeviceThemeSettings: boolean | undefined
   private lastAutoLightTheme: string | undefined
   private lastAutoDarkTheme: string | undefined
@@ -46,6 +49,8 @@ export class ThemeManager extends AbstractUIService {
   }
 
   override deinit() {
+    this.flushDeferredRemovalLinks()
+    this.pendingNonLayerableLoads.clear()
     this.themesActiveInTheUI.clear()
     ;(this.themesActiveInTheUI as unknown) = undefined
     ;(this.preferences as unknown) = undefined
@@ -71,6 +76,9 @@ export class ThemeManager extends AbstractUIService {
             if (this.components.isThemeActive(uiFeature)) {
               this.deactivateThemeInTheUI(uiFeature.uniqueIdentifier)
               setTimeout(() => {
+                if (!this.themesActiveInTheUI) {
+                  return
+                }
                 this.activateTheme(uiFeature)
                 this.cacheThemeState().catch(console.error)
               }, 10)
@@ -133,12 +141,9 @@ export class ThemeManager extends AbstractUIService {
     const featuresList = new ActiveThemeList(this.application.items, features)
     const uuidsList = new ActiveThemeList(this.application.items, uuids)
 
-    for (const active of this.themesActiveInTheUI.getList()) {
-      if (!featuresList.has(active) && !uuidsList.has(active)) {
-        this.deactivateThemeInTheUI(active)
-        hasChange = true
-      }
-    }
+    const toDeactivate = this.themesActiveInTheUI
+      .getList()
+      .filter((active) => !featuresList.has(active) && !uuidsList.has(active))
 
     const themesToActivate: UIFeature<ThemeFeatureDescription>[] = []
 
@@ -160,8 +165,16 @@ export class ThemeManager extends AbstractUIService {
       }
     }
 
+    /* Activate incoming themes first so a pending color theme is registered
+       before the outgoing one is deactivated; deactivation can then hold the
+       loaded outgoing link until the incoming stylesheet has loaded. */
     if (themesToActivate.length > 0) {
       this.activateThemes(themesToActivate)
+      hasChange = true
+    }
+
+    for (const active of toDeactivate) {
+      this.deactivateThemeInTheUI(active)
       hasChange = true
     }
 
@@ -208,14 +221,8 @@ export class ThemeManager extends AbstractUIService {
   private async handleFeaturesAvailabilityChanged() {
     let hasChange = false
 
-    for (const theme of this.themesActiveInTheUI.asThemes()) {
-      const status = this.application.features.getFeatureStatus(theme.uniqueIdentifier)
-      if (status !== FeatureStatus.Entitled) {
-        this.deactivateThemeInTheUI(theme.uniqueIdentifier)
-        hasChange = true
-      }
-    }
-
+    /* Activate before deactivating, as in handleThemeStateChange, so a
+       replacement color theme is pending before the outgoing link is held. */
     const activeThemes = this.components
       .getActiveThemes()
       .filter((theme) => !this.themesActiveInTheUI.has(theme.uniqueIdentifier))
@@ -223,6 +230,14 @@ export class ThemeManager extends AbstractUIService {
     if (activeThemes.length > 0) {
       this.activateThemes(activeThemes)
       hasChange = true
+    }
+
+    for (const theme of this.themesActiveInTheUI.asThemes()) {
+      const status = this.application.features.getFeatureStatus(theme.uniqueIdentifier)
+      if (status !== FeatureStatus.Entitled) {
+        this.deactivateThemeInTheUI(theme.uniqueIdentifier)
+        hasChange = true
+      }
     }
 
     const shouldSetThemeAsPerColorScheme = this.preferences.getLocalValue(LocalPrefKey.UseSystemColorScheme, false)
@@ -324,6 +339,9 @@ export class ThemeManager extends AbstractUIService {
 
   private removeStaleBootThemeLinks() {
     const activeIds = new Set(this.themesActiveInTheUI.getList().map((entry) => entry.value))
+    for (const id of this.deferredRemovalLinks.keys()) {
+      activeIds.add(id)
+    }
     document.querySelectorAll('link[data-sn-theme-boot]').forEach((link) => {
       if (!activeIds.has(link.id)) {
         link.remove()
@@ -336,6 +354,33 @@ export class ThemeManager extends AbstractUIService {
     for (const uuid of activeThemes) {
       this.deactivateThemeInTheUI(uuid)
     }
+    this.flushDeferredRemovalLinks()
+    this.pendingNonLayerableLoads.clear()
+  }
+
+  private isLayerableThemeId(id: NativeFeatureIdentifier | Uuid): boolean {
+    if (id instanceof Uuid) {
+      const item = this.application.items.findItem<ComponentInterface>(id.value)
+      return item ? new UIFeature<ThemeFeatureDescription>(item).layerable : false
+    }
+    return FindNativeTheme(id.value)?.layerable ?? false
+  }
+
+  private removeLinkElement(element: HTMLLinkElement) {
+    element.onload = null
+    element.onerror = null
+    element.disabled = true
+    element.parentNode?.removeChild(element)
+  }
+
+  /* Removes held outgoing links in the same synchronous step as the
+     incoming theme's load (or a teardown/fallback path), so the browser
+     paints old theme -> new theme in one frame with no zero-theme gap. */
+  private flushDeferredRemovalLinks() {
+    for (const link of this.deferredRemovalLinks.values()) {
+      this.removeLinkElement(link)
+    }
+    this.deferredRemovalLinks.clear()
   }
 
   private activateTheme(theme: UIFeature<ThemeFeatureDescription>, skipEntitlementCheck = false) {
@@ -358,14 +403,22 @@ export class ThemeManager extends AbstractUIService {
     this.themesActiveInTheUI.add(theme.uniqueIdentifier)
 
     const handleLoad = () => {
+      if (!this.themesActiveInTheUI || !this.themesActiveInTheUI.has(theme.uniqueIdentifier)) {
+        return
+      }
+
       this.pendingNonLayerableLoads.delete(theme.uniqueIdentifier.value)
 
       if (this.pendingNonLayerableLoads.size === 0) {
+        this.flushDeferredRemovalLinks()
         this.syncThemeColorMetadata()
       }
 
       if (this.application.isNativeMobileWeb()) {
         setTimeout(() => {
+          if (!this.themesActiveInTheUI) {
+            return
+          }
           const backgroundColorString = this.getBackgroundColor()
           const backgroundColor = new Color(backgroundColorString)
           this.application.mobileDevice.handleThemeSchemeChange(backgroundColor.isDark(), backgroundColorString)
@@ -376,11 +429,32 @@ export class ThemeManager extends AbstractUIService {
     }
 
     const handleError = (link: HTMLLinkElement) => {
+      if (!this.themesActiveInTheUI || !this.themesActiveInTheUI.has(theme.uniqueIdentifier)) {
+        return
+      }
+
       this.pendingNonLayerableLoads.delete(theme.uniqueIdentifier.value)
-      link.remove()
+      this.themesActiveInTheUI.remove(theme.uniqueIdentifier)
+      this.removeLinkElement(link)
 
       if (this.pendingNonLayerableLoads.size === 0) {
+        /* Fall back to whatever stylesheet remains (usually Default): drop
+           the held outgoing link so <head> matches the UI state and the
+           failed theme can be activated again, and resync the painted
+           colors instead of leaving the outgoing theme's scheme stale. */
+        this.flushDeferredRemovalLinks()
         this.clearBootThemeStyles()
+        const backgroundColor = this.getBackgroundColor()
+        try {
+          document.documentElement.style.colorScheme = new Color(backgroundColor).isDark() ? 'dark' : 'light'
+          document.documentElement.style.setProperty('--sn-boot-background', backgroundColor)
+        } catch (error) {
+          console.error(error)
+        }
+        const themeColorMetaElement = document.querySelector('meta[name="theme-color"]')
+        if (themeColorMetaElement) {
+          themeColorMetaElement.setAttribute('content', backgroundColor)
+        }
         this.toggleTranslucentUIColors()
       }
     }
@@ -391,6 +465,9 @@ export class ThemeManager extends AbstractUIService {
 
     const existingLink = document.getElementById(theme.uniqueIdentifier.value) as HTMLLinkElement | null
     if (existingLink && existingLink.href === url) {
+      /* Rescue a held outgoing link when switching back to its theme with
+         no new request; it is no longer deferred once re-activated. */
+      this.deferredRemovalLinks.delete(theme.uniqueIdentifier.value)
       existingLink.removeAttribute('data-sn-theme-boot')
       if (existingLink.getAttribute('data-sn-theme-failed') === '1') {
         handleError(existingLink)
@@ -401,6 +478,11 @@ export class ThemeManager extends AbstractUIService {
         existingLink.onerror = () => handleError(existingLink)
       }
       return
+    }
+
+    if (existingLink) {
+      this.deferredRemovalLinks.delete(theme.uniqueIdentifier.value)
+      this.removeLinkElement(existingLink)
     }
 
     const link = document.createElement('link')
@@ -419,28 +501,39 @@ export class ThemeManager extends AbstractUIService {
       return
     }
 
-    const element = document.getElementById(id.value) as HTMLLinkElement
-    if (element) {
-      element.disabled = true
-      element.parentNode?.removeChild(element)
-    }
-
-    this.pendingNonLayerableLoads.delete(id.value)
+    /* A theme absent from the pending set has already loaded, so its link
+       can be held while a replacement color theme loads. A still-pending
+       (or layerable) theme is removed immediately. */
+    const wasPending = this.pendingNonLayerableLoads.delete(id.value)
     this.themesActiveInTheUI.remove(id)
+
+    const element = document.getElementById(id.value) as HTMLLinkElement | null
+    if (element) {
+      if (!wasPending && !this.isLayerableThemeId(id) && this.pendingNonLayerableLoads.size > 0) {
+        this.deferredRemovalLinks.set(id.value, element)
+      } else {
+        this.deferredRemovalLinks.delete(id.value)
+        this.removeLinkElement(element)
+      }
+    }
 
     if (this.themesActiveInTheUI.isEmpty()) {
       if (this.application.isNativeMobileWeb()) {
         this.application.mobileDevice.handleThemeSchemeChange(false, '#ffffff')
       }
+      this.flushDeferredRemovalLinks()
       this.removeBootTheme()
       this.clearBootThemeStyles()
       document.documentElement.style.colorScheme = 'light'
+      const themeColorMetaElement = document.querySelector('meta[name="theme-color"]')
+      if (themeColorMetaElement) {
+        themeColorMetaElement.setAttribute('content', this.getBackgroundColor())
+      }
       this.toggleTranslucentUIColors()
-    } else if (
-      this.pendingNonLayerableLoads.size === 0 &&
-      !this.themesActiveInTheUI.asThemes().some((theme) => !theme.layerable)
-    ) {
+    } else if (this.pendingNonLayerableLoads.size === 0) {
+      this.flushDeferredRemovalLinks()
       this.syncThemeColorMetadata()
+      this.toggleTranslucentUIColors()
     }
   }
 
