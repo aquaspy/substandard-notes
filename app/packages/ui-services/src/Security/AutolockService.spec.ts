@@ -15,6 +15,8 @@ describe('AutolockService', () => {
   let hasPasscode: jest.Mock
   let storedInterval: number | undefined
   let documentHidden: boolean
+  let documentHasFocus: boolean
+  let getValueMock: jest.Mock
   let deinitCalled = false
 
   const flush = async () => {
@@ -22,22 +24,33 @@ describe('AutolockService', () => {
   }
 
   const blurWindow = async () => {
+    documentHasFocus = false
     window.dispatchEvent(new window.Event('blur'))
     await flush()
   }
 
   const focusWindow = async () => {
+    documentHasFocus = true
     window.dispatchEvent(new window.Event('focus'))
     await flush()
   }
 
   const hideTab = async () => {
+    documentHasFocus = false
     documentHidden = true
     document.dispatchEvent(new window.Event('visibilitychange'))
     await flush()
   }
 
   const showTab = async () => {
+    documentHasFocus = true
+    documentHidden = false
+    document.dispatchEvent(new window.Event('visibilitychange'))
+    await flush()
+  }
+
+  const showTabWhileUnfocused = async () => {
+    documentHasFocus = false
     documentHidden = false
     document.dispatchEvent(new window.Event('visibilitychange'))
     await flush()
@@ -50,11 +63,12 @@ describe('AutolockService', () => {
 
     storedInterval = undefined
     documentHidden = false
+    documentHasFocus = true
     Object.defineProperty(document, 'hidden', {
       configurable: true,
       get: () => documentHidden,
     })
-    jest.spyOn(document, 'hasFocus').mockReturnValue(true)
+    jest.spyOn(document, 'hasFocus').mockImplementation(() => documentHasFocus)
 
     lock = jest.fn().mockResolvedValue(undefined)
     isLocked = jest.fn().mockResolvedValue(false)
@@ -66,7 +80,7 @@ describe('AutolockService', () => {
       hasPasscode,
       lock,
       protections: { isLocked },
-      getValue: jest.fn().mockImplementation(async () => storedInterval),
+      getValue: (getValueMock = jest.fn().mockImplementation(async () => storedInterval)),
       setValue: jest.fn().mockImplementation(async (_key: string, value: number) => {
         storedInterval = value
       }),
@@ -168,6 +182,53 @@ describe('AutolockService', () => {
     expect(lock).not.toHaveBeenCalled()
   })
 
+  it('keeps the original deadline when an unfocused window becomes visible', async () => {
+    storedInterval = ONE_MINUTE
+
+    await blurWindow()
+    await jest.advanceTimersByTimeAsync(10_000)
+    await hideTab()
+    await jest.advanceTimersByTimeAsync(20_000)
+
+    // The covering window goes away: the document becomes visible while
+    // another window still has focus. This must neither cancel nor
+    // postpone autolock, since no further blur will ever fire.
+    await showTabWhileUnfocused()
+    expect(jest.getTimerCount()).toBe(1)
+
+    await jest.advanceTimersByTimeAsync(ONE_MINUTE - 30_000 - 1)
+    expect(lock).not.toHaveBeenCalled()
+
+    await jest.advanceTimersByTimeAsync(1)
+    await flush()
+    expect(lock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not cancel autolock on a focus event while the document is still hidden', async () => {
+    storedInterval = ONE_MINUTE
+
+    await hideTab()
+    await jest.advanceTimersByTimeAsync(30_000)
+    await focusWindow()
+
+    await jest.advanceTimersByTimeAsync(30_000)
+    await flush()
+    expect(lock).toHaveBeenCalledTimes(1)
+  })
+
+  it('runs no timers after returning to the focused visible window', async () => {
+    storedInterval = ONE_MINUTE
+
+    await blurWindow()
+    expect(jest.getTimerCount()).toBe(1)
+
+    await focusWindow()
+    expect(jest.getTimerCount()).toBe(0)
+
+    await jest.advanceTimersByTimeAsync(2 * ONE_MINUTE)
+    expect(lock).not.toHaveBeenCalled()
+  })
+
   it('does not postpone the deadline on duplicate hidden signals', async () => {
     storedInterval = ONE_MINUTE
 
@@ -188,6 +249,22 @@ describe('AutolockService', () => {
     jest.runOnlyPendingTimers()
     await flush()
 
+    expect(lock).toHaveBeenCalledTimes(1)
+  })
+
+  it('locks within a second of resume after sleep although the monotonic timer did not advance', async () => {
+    storedInterval = ONE_MINUTE
+
+    await blurWindow()
+
+    // Simulate OS suspend/resume: the wall clock jumps past the deadline
+    // while the monotonic timer does not advance and no focus or
+    // visibility event arrives (the window stays unfocused).
+    jest.setSystemTime(new Date(Date.now() + 5 * ONE_MINUTE))
+    expect(lock).not.toHaveBeenCalled()
+
+    await jest.advanceTimersByTimeAsync(1_000)
+    await flush()
     expect(lock).toHaveBeenCalledTimes(1)
   })
 
@@ -274,6 +351,25 @@ describe('AutolockService', () => {
     await service.deleteAutolockPreference()
     await jest.advanceTimersByTimeAsync(5 * ONE_MINUTE)
 
+    expect(lock).not.toHaveBeenCalled()
+  })
+
+  it('does not arm a timer when focus returns while the interval is still being read', async () => {
+    let resolveInterval!: (value: number) => void
+    getValueMock.mockImplementationOnce(
+      () =>
+        new Promise<number>((resolve) => {
+          resolveInterval = resolve
+        }),
+    )
+
+    await blurWindow()
+    await focusWindow()
+    resolveInterval(ONE_MINUTE)
+    await flush()
+
+    expect(jest.getTimerCount()).toBe(0)
+    await jest.advanceTimersByTimeAsync(5 * ONE_MINUTE)
     expect(lock).not.toHaveBeenCalled()
   })
 

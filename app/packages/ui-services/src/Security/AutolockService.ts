@@ -20,15 +20,31 @@ const LockInterval = {
 const STORAGE_KEY_AUTOLOCK_INTERVAL = 'AutoLockIntervalKey'
 
 /**
+ * While (and only while) an autolock timer is pending, the deadline is
+ * re-checked against the wall clock at most this often. A single long
+ * `setTimeout` would pause during OS suspend (monotonic clock), leaving
+ * the app unlocked long after the wall-clock deadline on resume if no
+ * focus/visibility event arrives. Slicing bounds that delay to ~1s while
+ * preserving the exact deadline (the final slice is the remaining delay).
+ */
+const WALL_CLOCK_CHECK_INTERVAL_MS = MILLISECONDS_PER_SECOND
+
+/**
  * Event-driven autolock.
  *
  * Previously this ran a permanent 50 ms `setInterval` focus poll (20
  * wakeups/second, forever, even with autolock disabled). It now listens to
  * window `blur`/`focus` and document `visibilitychange` events and arms a
- * single one-shot timeout at the configured deadline (hidden-since +
- * interval). No timer runs while autolock is disabled or while visible.
+ * timeout at the configured deadline (hidden-since + interval), re-checking
+ * the wall-clock deadline in bounded slices while hidden (see
+ * WALL_CLOCK_CHECK_INTERVAL_MS). No timer runs while autolock is disabled
+ * or while visible.
  *
- * The deadline is absolute, not duration-based: if the timeout fires late
+ * The app counts as active only when the document is both visible and
+ * focused (matching startMonitoring): an unfocused window becoming visible
+ * must not disarm the timer, since no further `blur` would ever fire.
+ *
+ * The deadline is absolute, not duration-based: if a check fires late
  * (sleep/resume, background-tab throttling) it locks as soon as it runs,
  * and a focus/visible transition that arrives after the deadline locks
  * instead of disarming. Returning before the deadline cancels the timer.
@@ -41,6 +57,7 @@ export class AutolockService extends AbstractService {
   private hiddenSince?: number
   private isHidden = false
   private monitoringStarted = false
+  private autolockGeneration = 0
 
   constructor(
     protected application: ApplicationInterface,
@@ -123,11 +140,11 @@ export class AutolockService extends AbstractService {
   }
 
   private handleWindowFocus = () => {
-    void this.documentVisibilityChanged(true)
+    void this.documentVisibilityChanged(!document.hidden)
   }
 
   private handleVisibilityChange = () => {
-    void this.documentVisibilityChanged(!document.hidden)
+    void this.documentVisibilityChanged(!document.hidden && document.hasFocus())
   }
 
   private startMonitoring() {
@@ -159,7 +176,13 @@ export class AutolockService extends AbstractService {
   }
 
   private async lockIfDue() {
+    if (!(this.application as unknown)) {
+      return
+    }
     if (await this.application.protections.isLocked()) {
+      return
+    }
+    if (!(this.application as unknown)) {
       return
     }
     if (!this.application.hasPasscode()) {
@@ -175,10 +198,11 @@ export class AutolockService extends AbstractService {
 
     const deadline = this.lockAfterDate?.getTime() ?? Date.now()
     const delay = Math.max(0, deadline - Date.now())
+    const slice = Math.min(delay, WALL_CLOCK_CHECK_INTERVAL_MS)
     this.lockTimeout = setTimeout(() => {
       this.lockTimeout = undefined
       void this.handleLockDeadline()
-    }, delay)
+    }, slice)
   }
 
   private async handleLockDeadline() {
@@ -250,7 +274,11 @@ export class AutolockService extends AbstractService {
   }
 
   async beginAutoLockTimer() {
+    const generation = ++this.autolockGeneration
     const interval = await this.getAutoLockInterval()
+    if (generation !== this.autolockGeneration) {
+      return
+    }
     if (interval === LockInterval.None) {
       this.cancelAutoLockTimer()
       return
@@ -265,6 +293,7 @@ export class AutolockService extends AbstractService {
   }
 
   cancelAutoLockTimer() {
+    this.autolockGeneration++
     if (this.lockTimeout) {
       clearTimeout(this.lockTimeout)
       this.lockTimeout = undefined
