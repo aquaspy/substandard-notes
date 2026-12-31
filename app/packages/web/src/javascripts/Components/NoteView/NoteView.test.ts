@@ -53,6 +53,7 @@ describe('NoteView', () => {
       itemControllerGroup: { activeItemViewController: noteViewController },
       preferences: {
         getValue: jest.fn().mockReturnValue(true),
+        getLocalValue: jest.fn().mockImplementation((_key: unknown, defaultValue: unknown) => defaultValue),
       },
     } as unknown as jest.Mocked<WebApplication>
 
