@@ -8,13 +8,40 @@ import { Logger } from 'winston'
 import { Item } from '../../Domain/Item/Item'
 import { SQLItem } from './SQLItem'
 import { SQLItemRepository } from './SQLItemRepository'
-import { SQLItemPersistenceMapper } from '../../Mapping/Persistence/SQLItemPersistenceMapper'
 import { SharedVaultAssociation } from '../../Domain/SharedVault/SharedVaultAssociation'
 import { KeySystemAssociation } from '../../Domain/KeySystem/KeySystemAssociation'
 
 const mapper = {
   toDomain: jest.fn(),
-  toProjection: jest.fn(),
+  toProjection: jest.fn((item: Item) => {
+    const sqlItem = new SQLItem()
+    sqlItem.uuid = item.id.toString()
+    sqlItem.duplicateOf = item.props.duplicateOf ? item.props.duplicateOf.value : null
+    sqlItem.itemsKeyId = item.props.itemsKeyId
+    sqlItem.content = item.props.content
+    sqlItem.contentType = item.props.contentType.value
+    sqlItem.contentSize = item.props.contentSize ?? null
+    sqlItem.encItemKey = item.props.encItemKey
+    sqlItem.authHash = item.props.authHash
+    sqlItem.userUuid = item.props.userUuid.value
+    sqlItem.deleted = !!item.props.deleted
+    sqlItem.createdAt = item.props.dates.createdAt
+    sqlItem.updatedAt = item.props.dates.updatedAt
+    sqlItem.createdAtTimestamp = item.props.timestamps.createdAt
+    sqlItem.updatedAtTimestamp = item.props.timestamps.updatedAt
+    sqlItem.updatedWithSession = item.props.updatedWithSession ? item.props.updatedWithSession.value : null
+    sqlItem.lastEditedBy = item.props.sharedVaultAssociation
+      ? item.props.sharedVaultAssociation.props.lastEditedBy.value
+      : null
+    sqlItem.sharedVaultUuid = item.props.sharedVaultAssociation
+      ? item.props.sharedVaultAssociation.props.sharedVaultUuid.value
+      : null
+    sqlItem.keySystemIdentifier = item.props.keySystemAssociation
+      ? item.props.keySystemAssociation.props.keySystemIdentifier
+      : null
+
+    return sqlItem
+  }),
 } as unknown as MapperInterface<Item, SQLItem>
 
 const logger = {
@@ -149,7 +176,7 @@ describe('SQLItemRepository revision inserts', () => {
         ' "auth_hash" varchar(255), "creation_date" date, "created_at" datetime(6), "updated_at" datetime(6),' +
         ' "edited_by" varchar(36), "shared_vault_uuid" varchar(36), "key_system_identifier" varchar(36))',
     )
-    repository = new SQLItemRepository(dataSource.getRepository(SQLItem), new SQLItemPersistenceMapper(), logger)
+    repository = new SQLItemRepository(dataSource.getRepository(SQLItem), mapper, logger)
   })
 
   afterAll(async () => {
