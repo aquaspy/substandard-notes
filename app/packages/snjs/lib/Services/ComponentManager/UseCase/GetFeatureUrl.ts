@@ -59,9 +59,7 @@ export class GetFeatureUrl {
 
     if (uiFeature.isNativeFeature) {
       if (extServerHost) {
-        return `${extServerHost}/components/${uiFeature.featureIdentifier}/${
-          uiFeature.featureDescription.index_path
-        }`
+        return `${extServerHost}/components/${uiFeature.featureIdentifier}/${uiFeature.featureDescription.index_path}`
       }
 
       return new URL(

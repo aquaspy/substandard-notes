@@ -366,7 +366,9 @@ export class ThemeManager extends AbstractUIService {
     const existingLink = document.getElementById(theme.uniqueIdentifier.value) as HTMLLinkElement | null
     if (existingLink && existingLink.href === url) {
       existingLink.removeAttribute('data-sn-theme-boot')
-      if (existingLink.sheet) {
+      if (existingLink.getAttribute('data-sn-theme-failed') === '1') {
+        handleError(existingLink)
+      } else if (existingLink.sheet) {
         handleLoad()
       } else {
         existingLink.onload = handleLoad
@@ -462,9 +464,7 @@ export class ThemeManager extends AbstractUIService {
     const contrastBackgroundColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-background-color').trim()
     const foregroundColor = computedStyle.getPropertyValue('--sn-stylekit-foreground-color').trim()
     const contrastForegroundColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-foreground-color').trim()
-    const secondaryBackgroundColor = computedStyle
-      .getPropertyValue('--sn-stylekit-secondary-background-color')
-      .trim()
+    const secondaryBackgroundColor = computedStyle.getPropertyValue('--sn-stylekit-secondary-background-color').trim()
     const borderColor = computedStyle.getPropertyValue('--sn-stylekit-border-color').trim()
     const contrastBorderColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-border-color').trim()
     const secondaryBorderColor = computedStyle.getPropertyValue('--sn-stylekit-secondary-border-color').trim()

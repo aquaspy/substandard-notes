@@ -140,4 +140,24 @@ describe('ThemeManager boot stylesheet handoff', () => {
     expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
     expect(document.getElementById('org.standardnotes.theme-focus')).toBeNull()
   })
+
+  it('clears boot styles when a preloaded boot link already failed before activation', () => {
+    const { manager } = createManager()
+    const activate = manager as unknown as { activateTheme: (theme: UIFeature<never>) => void }
+
+    document.documentElement.style.setProperty('--sn-stylekit-background-color', '#0f1011')
+
+    const bootLink = document.createElement('link')
+    bootLink.id = 'org.standardnotes.theme-focus'
+    bootLink.rel = 'stylesheet'
+    bootLink.setAttribute('data-sn-theme-boot', '1')
+    bootLink.setAttribute('data-sn-theme-failed', '1')
+    bootLink.href = 'http://localhost/components/assets/org.standardnotes.theme-focus/index.css'
+    document.head.appendChild(bootLink)
+
+    activate.activateTheme(nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme) as never)
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
+    expect(document.getElementById('org.standardnotes.theme-focus')).toBeNull()
+  })
 })

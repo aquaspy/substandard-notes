@@ -299,6 +299,11 @@
       link.href = href
       link.setAttribute('blocking', 'render')
       link.setAttribute('data-sn-theme-boot', '1')
+      link.onerror = function () {
+        /* ThemeManager may activate this link later, after the error event
+           has already fired. Mark the failure so it can still clear boot styles. */
+        link.setAttribute('data-sn-theme-failed', '1')
+      }
       document.head.appendChild(link)
     })
   }
