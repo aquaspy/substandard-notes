@@ -152,6 +152,15 @@ class NoteView extends AbstractComponent<NoteViewProps, State> {
       conflictedNotes: [],
       showConflictResolutionModal: false,
       scrollToBottomAvailable: this.application.featuresController.hasScrollToBottom,
+      /**
+       * Seed from the preference (monospace by default) so the first
+       * reloadFont call during mount applies the correct font directly
+       * instead of flipping :root to sans-serif and back.
+       */
+      monospaceFont: this.application.preferences.getLocalValue(
+        LocalPrefKey.EditorMonospaceEnabled,
+        PrefDefaults[LocalPrefKey.EditorMonospaceEnabled],
+      ),
     }
 
     this.noteViewElementRef = createRef<HTMLDivElement>()
