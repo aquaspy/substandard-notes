@@ -589,6 +589,10 @@ export class SyncService
   }
 
   public async sync(options: Partial<SyncOptions> = {}): Promise<unknown> {
+    if (this.dealloced) {
+      return
+    }
+
     if (this.clientLocked) {
       this.logger.debug('Sync locked by client')
       return

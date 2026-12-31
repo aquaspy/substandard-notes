@@ -146,6 +146,12 @@ type LaunchCallback = {
   receiveChallenge: (challenge: Challenge) => void
 }
 
+type LaunchSyncOptions = {
+  mode: SyncMode
+  source: SyncSource
+  sourceDescription: string
+}
+
 type ApplicationObserver = {
   singleEvent?: ApplicationEvent
   callback: ApplicationEventCallback
@@ -179,6 +185,9 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
 
   private revokingSession = false
   private handledFullSyncStage = false
+
+  private launchSyncRetryTimer?: ReturnType<typeof setTimeout>
+  private launchSyncRetryResolve?: (elapsed: boolean) => void
 
   public readonly environment: Environment
   public readonly platform: Platform
@@ -478,17 +487,8 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
           sourceDescription: 'Application Launch',
         }
         await this.sync.sync(launchSyncOptions)
-        for (const retryDelayMs of [1500, 3000]) {
-          if (this.dealloced || this.sync.completedOnlineDownloadFirstSync) {
-            break
-          }
-          await sleep(retryDelayMs)
-          if (this.dealloced || this.sync.completedOnlineDownloadFirstSync) {
-            break
-          }
-          await this.sync.sync(launchSyncOptions).catch(console.error)
-        }
         this.vaultUsers.invalidateVaultUsersCache().catch(console.error)
+        this.scheduleLaunchSyncRetries(launchSyncOptions)
       })
       .catch((error) => {
         void this.notifyEvent(ApplicationEvent.LocalDatabaseReadError, error)
@@ -497,6 +497,60 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
     if (awaitDatabaseLoad) {
       await loadPromise
     }
+  }
+
+  /**
+   * Retries the launch sync in the background while the first online
+   * DownloadFirst sync has not completed. Fire-and-forget: retries must
+   * never delay launch resolution, including for callers awaiting the
+   * database load. Signed-out local accounts sync offline only, so there
+   * is nothing to retry for them.
+   */
+  private scheduleLaunchSyncRetries(options: LaunchSyncOptions): void {
+    if (this.dealloced || this.sync.completedOnlineDownloadFirstSync || !this.hasAccount()) {
+      return
+    }
+
+    void this.runLaunchSyncRetries(options).catch(console.error)
+  }
+
+  private async runLaunchSyncRetries(options: LaunchSyncOptions): Promise<void> {
+    for (const retryDelayMs of [1500, 3000]) {
+      if (this.dealloced || this.sync.completedOnlineDownloadFirstSync) {
+        return
+      }
+
+      const elapsed = await this.cancellableSleep(retryDelayMs)
+      if (!elapsed || this.dealloced || this.sync.completedOnlineDownloadFirstSync) {
+        return
+      }
+
+      await this.sync.sync(options).catch(console.error)
+    }
+  }
+
+  /** Delay that resolves false when cancelled (see cancelLaunchSyncRetries). */
+  private cancellableSleep(milliseconds: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      this.launchSyncRetryResolve = resolve
+      this.launchSyncRetryTimer = setTimeout(() => {
+        this.launchSyncRetryTimer = undefined
+        this.launchSyncRetryResolve = undefined
+        resolve(true)
+      }, milliseconds)
+    })
+  }
+
+  /** Clears any pending launch sync retry so it can never fire after deinit. */
+  private cancelLaunchSyncRetries(): void {
+    if (this.launchSyncRetryTimer) {
+      clearTimeout(this.launchSyncRetryTimer)
+      this.launchSyncRetryTimer = undefined
+    }
+
+    const resolve = this.launchSyncRetryResolve
+    this.launchSyncRetryResolve = undefined
+    resolve?.(false)
   }
 
   public onStart(): void {
@@ -769,6 +823,8 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
    */
   public deinit(mode: DeinitMode, source: DeinitSource): void {
     this.dealloced = true
+
+    this.cancelLaunchSyncRetries()
 
     for (const uninstallObserver of this.serviceObservers) {
       uninstallObserver()
