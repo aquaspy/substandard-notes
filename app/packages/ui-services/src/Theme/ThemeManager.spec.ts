@@ -103,6 +103,30 @@ describe('ThemeManager boot stylesheet handoff', () => {
     expect(document.getElementById('org.standardnotes.theme-focus')).toBeNull()
   })
 
+  it('resyncs boot metadata when the color theme is deactivated leaving only a layerable theme', () => {
+    const { manager } = createManager()
+    const internal = manager as unknown as {
+      activateTheme: (theme: UIFeature<never>) => void
+      deactivateThemeInTheUI: (id: UIFeature<never>['uniqueIdentifier']) => void
+    }
+
+    const dark = nativeTheme(NativeFeatureIdentifier.TYPES.DarkTheme)
+    internal.activateTheme(dark as never)
+    internal.activateTheme(nativeTheme(NativeFeatureIdentifier.TYPES.DynamicTheme) as never)
+    ;(document.getElementById('org.standardnotes.theme-dynamic') as HTMLLinkElement).onload?.(new Event('load'))
+    ;(document.getElementById('org.standardnotes.theme-focus') as HTMLLinkElement).onload?.(new Event('load'))
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual(
+      expect.arrayContaining(['org.standardnotes.theme-focus', 'org.standardnotes.theme-dynamic']),
+    )
+
+    internal.deactivateThemeInTheUI(dark.uniqueIdentifier)
+
+    const bootCache = JSON.parse(localStorage.getItem('sn-theme-boot')!)
+    expect(bootCache.dark).toBe(false)
+    expect(bootCache.identifiers).toEqual(['org.standardnotes.theme-dynamic'])
+    expect(document.documentElement.style.colorScheme).toBe('light')
+  })
+
   it('clears boot styles when a theme stylesheet fails to load', () => {
     const { manager } = createManager()
     const activate = manager as unknown as { activateTheme: (theme: UIFeature<never>) => void }

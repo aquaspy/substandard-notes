@@ -408,6 +408,11 @@ export class ThemeManager extends AbstractUIService {
       this.clearBootThemeStyles()
       document.documentElement.style.colorScheme = 'light'
       this.toggleTranslucentUIColors()
+    } else if (
+      this.pendingNonLayerableLoads.size === 0 &&
+      !this.themesActiveInTheUI.asThemes().some((theme) => !theme.layerable)
+    ) {
+      this.syncThemeColorMetadata()
     }
   }
 
