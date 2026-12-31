@@ -13,8 +13,6 @@ import { log, LoggingDomain } from '@/Logging'
 import { classNames } from '@standardnotes/utils'
 import ListItemVaultInfo from './ListItemVaultInfo'
 import { NoteDragDataFormat } from '../Tags/DragNDrop'
-import { MutuallyExclusiveMediaQueryBreakpoints, useMediaQuery } from '@/Hooks/useMediaQuery'
-import useItem from '@/Hooks/useItem'
 import CheckIndicator from '../Checkbox/CheckIndicator'
 
 const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
@@ -30,44 +28,48 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
   tags,
   isPreviousItemTiled,
   isNextItemTiled,
+  isMobileScreen = false,
 }) => {
   const listItemRef = useRef<HTMLDivElement>(null)
-  useItem<SNNote>(item.uuid)
 
   const hasFiles = application.items.itemsReferencingItem(item).filter(isFile).length > 0
 
-  const openNoteContextMenu = (posX: number, posY: number) => {
-    notesController.setContextMenuClickLocation({
-      x: posX,
-      y: posY,
-    })
-    notesController.setContextMenuOpen(true)
-  }
+  const openNoteContextMenu = useCallback(
+    (posX: number, posY: number) => {
+      notesController.setContextMenuClickLocation({
+        x: posX,
+        y: posY,
+      })
+      notesController.setContextMenuOpen(true)
+    },
+    [notesController],
+  )
 
-  const isMobileScreen = useMediaQuery(MutuallyExclusiveMediaQueryBreakpoints.sm)
-
-  const handleContextMenuEvent = async (posX: number, posY: number) => {
-    if (isMobileScreen) {
-      if (!application.itemListController.isMultipleSelectionMode) {
-        application.itemListController.replaceSelection(item)
+  const handleContextMenuEvent = useCallback(
+    async (posX: number, posY: number) => {
+      if (isMobileScreen) {
+        if (!application.itemListController.isMultipleSelectionMode) {
+          application.itemListController.replaceSelection(item)
+        }
+        application.itemListController.enableMultipleSelectionMode()
+        return
       }
-      application.itemListController.enableMultipleSelectionMode()
-      return
-    }
 
-    let shouldOpenContextMenu = selected
+      let shouldOpenContextMenu = selected
 
-    if (!selected) {
-      const { didSelect } = await onSelect(item)
-      if (didSelect) {
-        shouldOpenContextMenu = true
+      if (!selected) {
+        const { didSelect } = await onSelect(item)
+        if (didSelect) {
+          shouldOpenContextMenu = true
+        }
       }
-    }
 
-    if (shouldOpenContextMenu) {
-      openNoteContextMenu(posX, posY)
-    }
-  }
+      if (shouldOpenContextMenu) {
+        openNoteContextMenu(posX, posY)
+      }
+    },
+    [application, isMobileScreen, item, onSelect, openNoteContextMenu, selected],
+  )
 
   const onClick = useCallback(
     (event: MouseEvent) => {

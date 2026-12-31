@@ -20,6 +20,8 @@ export type AbstractListItemProps<I extends ListableContentItem> = {
   tags: SNTag[]
   isPreviousItemTiled?: boolean
   isNextItemTiled?: boolean
+  /** Shared breakpoint state from the list; avoids one matchMedia listener per row. */
+  isMobileScreen?: boolean
 }
 
 export function doListItemPropsMeritRerender(
@@ -35,6 +37,7 @@ export function doListItemPropsMeritRerender(
     'sortBy',
     'isPreviousItemTiled',
     'isNextItemTiled',
+    'isMobileScreen',
   ]
 
   for (const key of simpleComparison) {

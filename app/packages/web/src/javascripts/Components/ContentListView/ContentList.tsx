@@ -109,6 +109,7 @@ const ContentList: FunctionComponent<Props> = ({ application, items, selectedUui
             onSelect={selectItem}
             tags={getTagsForItem(item)}
             notesController={notesController}
+            isMobileScreen={isMobileScreen}
           />
         )
       })}
