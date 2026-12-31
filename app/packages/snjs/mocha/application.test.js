@@ -182,3 +182,59 @@ describe('application instances', () => {
     })
   })
 })
+
+describe('launch sync retries', () => {
+  beforeEach(async () => {
+    localStorage.clear()
+  })
+
+  afterEach(async () => {
+    localStorage.clear()
+    sinon.restore()
+  })
+
+  function wait(milliseconds) {
+    return new Promise((resolve) => setTimeout(resolve, milliseconds))
+  }
+
+  it('launching a signed-out application should be fast and schedule no sync retries', async () => {
+    const context = await Factory.createAppContext({ identifier: 'retry-signed-out' })
+    const syncSpy = sinon.spy(context.application.sync, 'sync')
+
+    const startedAt = Date.now()
+    await context.launch()
+    expect(Date.now() - startedAt).to.be.lessThan(3000)
+
+    const syncCallsAfterLaunch = syncSpy.callCount
+    /** Past the first retry delay (1500ms): a scheduled retry would fire here. */
+    await wait(1600)
+    expect(syncSpy.callCount).to.equal(syncCallsAfterLaunch)
+
+    await context.deinit()
+  })
+
+  it('deinit should cancel pending launch sync retries for a signed-in application', async () => {
+    const firstContext = await Factory.createAppContext({ identifier: 'retry-deinit' })
+    await firstContext.launch()
+    await firstContext.register()
+    await firstContext.deinit()
+
+    const context = await Factory.createAppContext({ identifier: 'retry-deinit' })
+
+    /** Resolves immediately without completing an online DownloadFirst sync,
+     * so launch would schedule background retries if not cancelled. */
+    const syncStub = sinon.stub(context.application.sync, 'sync').callsFake(async () => {})
+
+    const startedAt = Date.now()
+    await context.launch()
+    expect(Date.now() - startedAt).to.be.lessThan(3000)
+    /** Account keys are loaded during launch, so retries were scheduled. */
+    expect(context.application.hasAccount()).to.equal(true)
+
+    const syncCallsAfterLaunch = syncStub.callCount
+    await Factory.safeDeinit(context.application)
+    /** Past the first retry delay (1500ms): a non-cancelled retry would fire here. */
+    await wait(1600)
+    expect(syncStub.callCount).to.equal(syncCallsAfterLaunch)
+  })
+})
