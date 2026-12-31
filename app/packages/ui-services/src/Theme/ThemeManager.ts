@@ -140,13 +140,13 @@ export class ThemeManager extends AbstractUIService {
       }
     }
 
+    const themesToActivate: UIFeature<ThemeFeatureDescription>[] = []
+
     for (const feature of features) {
       if (!this.themesActiveInTheUI.has(feature)) {
         const theme = FindNativeTheme(feature.value)
         if (theme) {
-          const uiFeature = new UIFeature<ThemeFeatureDescription>(theme)
-          this.activateTheme(uiFeature)
-          hasChange = true
+          themesToActivate.push(new UIFeature<ThemeFeatureDescription>(theme))
         }
       }
     }
@@ -155,11 +155,14 @@ export class ThemeManager extends AbstractUIService {
       if (!this.themesActiveInTheUI.has(uuid)) {
         const theme = this.application.items.findItem<ComponentInterface>(uuid.value)
         if (theme) {
-          const uiFeature = new UIFeature<ThemeFeatureDescription>(theme)
-          this.activateTheme(uiFeature)
-          hasChange = true
+          themesToActivate.push(new UIFeature<ThemeFeatureDescription>(theme))
         }
       }
+    }
+
+    if (themesToActivate.length > 0) {
+      this.activateThemes(themesToActivate)
+      hasChange = true
     }
 
     if (hasChange) {
@@ -213,13 +216,13 @@ export class ThemeManager extends AbstractUIService {
       }
     }
 
-    const activeThemes = this.components.getActiveThemes()
+    const activeThemes = this.components
+      .getActiveThemes()
+      .filter((theme) => !this.themesActiveInTheUI.has(theme.uniqueIdentifier))
 
-    for (const theme of activeThemes) {
-      if (!this.themesActiveInTheUI.has(theme.uniqueIdentifier)) {
-        this.activateTheme(theme)
-        hasChange = true
-      }
+    if (activeThemes.length > 0) {
+      this.activateThemes(activeThemes)
+      hasChange = true
     }
 
     const shouldSetThemeAsPerColorScheme = this.preferences.getLocalValue(LocalPrefKey.UseSystemColorScheme, false)
@@ -289,11 +292,34 @@ export class ThemeManager extends AbstractUIService {
   }
 
   private async activateCachedThemes() {
-    const cachedThemes = this.getCachedThemes()
-    for (const theme of cachedThemes) {
-      this.activateTheme(theme, true)
-    }
+    this.activateThemes(this.getCachedThemes(), true)
     this.removeStaleBootThemeLinks()
+    if (this.themesActiveInTheUI.isEmpty()) {
+      this.clearBootThemeStyles()
+      document.documentElement.style.colorScheme = 'light'
+      const themeColorMetaElement = document.querySelector('meta[name="theme-color"]')
+      if (themeColorMetaElement) {
+        themeColorMetaElement.setAttribute('content', this.getBackgroundColor())
+      }
+      this.toggleTranslucentUIColors()
+    }
+  }
+
+  /**
+   * Activates themes with non-layerable (color) themes first. A layerable
+   * theme whose preloaded link already loaded calls its load handler
+   * synchronously during activation; if it ran before a pending color theme
+   * was registered, that handler would clear the boot styles and persist
+   * the default light background. Registering the color theme first keeps
+   * its load pending in `pendingNonLayerableLoads` until it actually loads.
+   * Skipped themes (not entitled, no URL, already active) are filtered by
+   * `activateTheme` before anything is registered as pending.
+   */
+  private activateThemes(themes: UIFeature<ThemeFeatureDescription>[], skipEntitlementCheck = false) {
+    const ordered = [...themes].sort((a, b) => Number(Boolean(a.layerable)) - Number(Boolean(b.layerable)))
+    for (const theme of ordered) {
+      this.activateTheme(theme, skipEntitlementCheck)
+    }
   }
 
   private removeStaleBootThemeLinks() {

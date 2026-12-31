@@ -89,7 +89,7 @@ describe('ThemeManager boot stylesheet handoff', () => {
     expect(bootLink.getAttribute('data-sn-theme-boot')).toBeNull()
   })
 
-  it('removes stale boot links when no themes are cached', async () => {
+  it('removes stale boot links and clears boot styles when no themes are cached', async () => {
     const { manager } = createManager()
 
     const bootLink = document.createElement('link')
@@ -98,9 +98,82 @@ describe('ThemeManager boot stylesheet handoff', () => {
     bootLink.setAttribute('data-sn-theme-boot', '1')
     document.head.appendChild(bootLink)
 
+    document.documentElement.style.setProperty('--sn-stylekit-background-color', '#0f1011')
+    document.documentElement.style.setProperty('background-color', '#0f1011')
+    document.documentElement.style.colorScheme = 'dark'
+
+    const meta = document.createElement('meta')
+    meta.setAttribute('name', 'theme-color')
+    meta.setAttribute('content', '#0f1011')
+    document.head.appendChild(meta)
+
     await (manager as unknown as { activateCachedThemes: () => Promise<void> }).activateCachedThemes()
 
     expect(document.getElementById('org.standardnotes.theme-focus')).toBeNull()
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
+    expect(document.documentElement.style.getPropertyValue('background-color')).toBe('')
+    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(meta.getAttribute('content')).toBe('#ffffff')
+  })
+
+  function addLoadedBootLink(id: string) {
+    const link = document.createElement('link')
+    link.id = id
+    link.rel = 'stylesheet'
+    link.setAttribute('data-sn-theme-boot', '1')
+    link.href = `http://localhost/components/assets/${id}/index.css`
+    Object.defineProperty(link, 'sheet', { value: {}, configurable: true })
+    document.head.appendChild(link)
+    return link
+  }
+
+  it('keeps boot styles when a cached layerable theme precedes a pending color theme', async () => {
+    const { manager, application } = createManager()
+    ;(application.getValue as jest.Mock).mockReturnValue([
+      { identifier: NativeFeatureIdentifier.TYPES.DynamicTheme },
+      { identifier: NativeFeatureIdentifier.TYPES.DarkTheme },
+    ])
+
+    document.documentElement.style.setProperty('--sn-stylekit-background-color', '#0f1011')
+    addLoadedBootLink('org.standardnotes.theme-dynamic')
+
+    await (manager as unknown as { activateCachedThemes: () => Promise<void> }).activateCachedThemes()
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('#0f1011')
+    expect(localStorage.getItem('sn-theme-boot')).toBeNull()
+
+    const darkLink = document.getElementById('org.standardnotes.theme-focus') as HTMLLinkElement
+    darkLink.onload?.(new Event('load'))
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
+    const bootCache = JSON.parse(localStorage.getItem('sn-theme-boot')!)
+    expect(bootCache.identifiers).toEqual(
+      expect.arrayContaining(['org.standardnotes.theme-focus', 'org.standardnotes.theme-dynamic']),
+    )
+  })
+
+  it('does not leave a skipped color theme pending when a layerable theme loads', async () => {
+    const { manager, application } = createManager()
+    ;(application.getValue as jest.Mock).mockReturnValue([
+      { identifier: NativeFeatureIdentifier.TYPES.DynamicTheme },
+      { identifier: NativeFeatureIdentifier.TYPES.DarkTheme },
+    ])
+    ;(application.componentManager.urlForFeature as jest.Mock).mockImplementation(
+      (theme: { featureIdentifier: string }) =>
+        theme.featureIdentifier === NativeFeatureIdentifier.TYPES.DarkTheme
+          ? undefined
+          : `http://localhost/components/assets/${theme.featureIdentifier}/index.css`,
+    )
+
+    document.documentElement.style.setProperty('--sn-stylekit-background-color', '#0f1011')
+    addLoadedBootLink('org.standardnotes.theme-dynamic')
+
+    await (manager as unknown as { activateCachedThemes: () => Promise<void> }).activateCachedThemes()
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
+    expect(JSON.parse(localStorage.getItem('sn-theme-boot')!).identifiers).toEqual([
+      'org.standardnotes.theme-dynamic',
+    ])
   })
 
   it('resyncs boot metadata when the color theme is deactivated leaving only a layerable theme', () => {
