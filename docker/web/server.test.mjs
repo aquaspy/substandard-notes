@@ -335,7 +335,10 @@ test('mobile shell paints the boot background instead of always black', () => {
   assert.ok(index.includes('var(--sn-boot-background, black)'), 'mobile body must use the boot background')
   const bootTag = index.indexOf('<script src="web-src/theme-boot.js"></script>')
   const cssTag = index.indexOf('<link rel="stylesheet" href="web-src/app.css" />')
-  assert.ok(bootTag !== -1 && cssTag !== -1 && bootTag < cssTag, 'theme-boot.js must load before app.css')
+  assert.ok(
+    bootTag !== -1 && cssTag !== -1 && cssTag < bootTag,
+    'app.css must load before theme-boot.js so boot theme links cascade after it',
+  )
 })
 
 test('selectEncoding honors q-values and missing headers', () => {
