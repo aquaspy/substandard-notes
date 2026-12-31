@@ -29,6 +29,7 @@ const DefaultThemeIdentifier = 'Default'
 
 export class ThemeManager extends AbstractUIService {
   private themesActiveInTheUI: ActiveThemeList
+  private pendingNonLayerableLoads = new Set<string>()
   private lastUseDeviceThemeSettings: boolean | undefined
   private lastAutoLightTheme: string | undefined
   private lastAutoDarkTheme: string | undefined
@@ -162,6 +163,7 @@ export class ThemeManager extends AbstractUIService {
     }
 
     if (hasChange) {
+      this.removeStaleBootThemeLinks()
       this.cacheThemeState().catch(console.error)
     }
   }
@@ -291,6 +293,16 @@ export class ThemeManager extends AbstractUIService {
     for (const theme of cachedThemes) {
       this.activateTheme(theme, true)
     }
+    this.removeStaleBootThemeLinks()
+  }
+
+  private removeStaleBootThemeLinks() {
+    const activeIds = new Set(this.themesActiveInTheUI.getList().map((entry) => entry.value))
+    document.querySelectorAll('link[data-sn-theme-boot]').forEach((link) => {
+      if (!activeIds.has(link.id)) {
+        link.remove()
+      }
+    })
   }
 
   private deactivateAllThemes() {
@@ -319,14 +331,12 @@ export class ThemeManager extends AbstractUIService {
 
     this.themesActiveInTheUI.add(theme.uniqueIdentifier)
 
-    const link = document.createElement('link')
-    link.href = url
-    link.type = 'text/css'
-    link.rel = 'stylesheet'
-    link.media = 'screen,print'
-    link.id = theme.uniqueIdentifier.value
-    link.onload = () => {
-      this.syncThemeColorMetadata()
+    const handleLoad = () => {
+      this.pendingNonLayerableLoads.delete(theme.uniqueIdentifier.value)
+
+      if (this.pendingNonLayerableLoads.size === 0) {
+        this.syncThemeColorMetadata()
+      }
 
       if (this.application.isNativeMobileWeb()) {
         setTimeout(() => {
@@ -338,6 +348,41 @@ export class ThemeManager extends AbstractUIService {
 
       this.toggleTranslucentUIColors()
     }
+
+    const handleError = (link: HTMLLinkElement) => {
+      this.pendingNonLayerableLoads.delete(theme.uniqueIdentifier.value)
+      link.remove()
+
+      if (this.pendingNonLayerableLoads.size === 0) {
+        this.clearBootThemeStyles()
+        this.toggleTranslucentUIColors()
+      }
+    }
+
+    if (!theme.layerable) {
+      this.pendingNonLayerableLoads.add(theme.uniqueIdentifier.value)
+    }
+
+    const existingLink = document.getElementById(theme.uniqueIdentifier.value) as HTMLLinkElement | null
+    if (existingLink && existingLink.href === url) {
+      existingLink.removeAttribute('data-sn-theme-boot')
+      if (existingLink.sheet) {
+        handleLoad()
+      } else {
+        existingLink.onload = handleLoad
+        existingLink.onerror = () => handleError(existingLink)
+      }
+      return
+    }
+
+    const link = document.createElement('link')
+    link.href = url
+    link.type = 'text/css'
+    link.rel = 'stylesheet'
+    link.media = 'screen,print'
+    link.id = theme.uniqueIdentifier.value
+    link.onload = handleLoad
+    link.onerror = () => handleError(link)
     document.getElementsByTagName('head')[0].appendChild(link)
   }
 
@@ -352,6 +397,7 @@ export class ThemeManager extends AbstractUIService {
       element.parentNode?.removeChild(element)
     }
 
+    this.pendingNonLayerableLoads.delete(id.value)
     this.themesActiveInTheUI.remove(id)
 
     if (this.themesActiveInTheUI.isEmpty()) {
@@ -411,6 +457,17 @@ export class ThemeManager extends AbstractUIService {
     const contrastBackgroundColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-background-color').trim()
     const foregroundColor = computedStyle.getPropertyValue('--sn-stylekit-foreground-color').trim()
     const contrastForegroundColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-foreground-color').trim()
+    const secondaryBackgroundColor = computedStyle
+      .getPropertyValue('--sn-stylekit-secondary-background-color')
+      .trim()
+    const borderColor = computedStyle.getPropertyValue('--sn-stylekit-border-color').trim()
+    const contrastBorderColor = computedStyle.getPropertyValue('--sn-stylekit-contrast-border-color').trim()
+    const secondaryBorderColor = computedStyle.getPropertyValue('--sn-stylekit-secondary-border-color').trim()
+    const secondaryForegroundColor = computedStyle.getPropertyValue('--sn-stylekit-secondary-foreground-color').trim()
+    const paragraphTextColor = computedStyle.getPropertyValue('--sn-stylekit-paragraph-text-color').trim()
+    const navigationItemSelectedBackgroundColor = computedStyle
+      .getPropertyValue('--navigation-item-selected-background-color')
+      .trim()
 
     const themeColorMetaElement = document.querySelector('meta[name="theme-color"]')
     if (themeColorMetaElement) {
@@ -423,7 +480,7 @@ export class ThemeManager extends AbstractUIService {
       /* Mobile's shell paints this var on html/body; keep it synced to the
          active theme so handing off does not repaint the body black. */
       document.documentElement.style.setProperty('--sn-boot-background', backgroundColor)
-      const bootTheme: Record<string, string | boolean> = { backgroundColor, dark }
+      const bootTheme: Record<string, string | boolean | string[]> = { backgroundColor, dark }
       if (contrastBackgroundColor) {
         bootTheme.contrastBackgroundColor = contrastBackgroundColor
       }
@@ -433,6 +490,37 @@ export class ThemeManager extends AbstractUIService {
       if (contrastForegroundColor) {
         bootTheme.contrastForegroundColor = contrastForegroundColor
       }
+      if (secondaryBackgroundColor) {
+        bootTheme.secondaryBackgroundColor = secondaryBackgroundColor
+      }
+      if (borderColor) {
+        bootTheme.borderColor = borderColor
+      }
+      if (contrastBorderColor) {
+        bootTheme.contrastBorderColor = contrastBorderColor
+      }
+      if (secondaryBorderColor) {
+        bootTheme.secondaryBorderColor = secondaryBorderColor
+      }
+      if (secondaryForegroundColor) {
+        bootTheme.secondaryForegroundColor = secondaryForegroundColor
+      }
+      if (paragraphTextColor) {
+        bootTheme.paragraphTextColor = paragraphTextColor
+      }
+      if (navigationItemSelectedBackgroundColor) {
+        bootTheme.navigationItemSelectedBackgroundColor = navigationItemSelectedBackgroundColor
+      }
+      bootTheme.identifiers = this.themesActiveInTheUI.getList().map((entry) => entry.value)
+      bootTheme.useSystemColorScheme = this.preferences.getLocalValue(LocalPrefKey.UseSystemColorScheme, false)
+      bootTheme.autoLightTheme = this.preferences.getLocalValue(
+        LocalPrefKey.AutoLightThemeIdentifier,
+        DefaultThemeIdentifier,
+      )
+      bootTheme.autoDarkTheme = this.preferences.getLocalValue(
+        LocalPrefKey.AutoDarkThemeIdentifier,
+        NativeFeatureIdentifier.TYPES.DarkTheme,
+      )
       localStorage.setItem(BootThemeKey, JSON.stringify(bootTheme))
     } catch (error) {
       console.error(error)
@@ -446,6 +534,13 @@ export class ThemeManager extends AbstractUIService {
     style.removeProperty('--sn-stylekit-contrast-background-color')
     style.removeProperty('--sn-stylekit-foreground-color')
     style.removeProperty('--sn-stylekit-contrast-foreground-color')
+    style.removeProperty('--sn-stylekit-secondary-background-color')
+    style.removeProperty('--sn-stylekit-border-color')
+    style.removeProperty('--sn-stylekit-contrast-border-color')
+    style.removeProperty('--sn-stylekit-secondary-border-color')
+    style.removeProperty('--sn-stylekit-secondary-foreground-color')
+    style.removeProperty('--sn-stylekit-paragraph-text-color')
+    style.removeProperty('--navigation-item-selected-background-color')
     style.removeProperty('--sn-boot-background')
   }
 
