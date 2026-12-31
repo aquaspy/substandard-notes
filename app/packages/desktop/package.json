@@ -1,7 +1,7 @@
 {
   "name": "@standardnotes/desktop",
   "main": "./app/dist/index.js",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "AGPL-3.0",
   "author": {
     "name": "Substandard Notes contributors",

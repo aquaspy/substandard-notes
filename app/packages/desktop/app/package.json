@@ -2,7 +2,7 @@
   "name": "@standardnotes/inner-desktop",
   "productName": "Substandard Notes",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Encrypted plain-text notes on your own server.",
   "author": {
     "name": "Substandard Notes contributors",
