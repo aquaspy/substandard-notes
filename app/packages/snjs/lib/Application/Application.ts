@@ -472,11 +472,22 @@ export class SNApplication implements ApplicationInterface, AppGroupManagedAppli
         }
         await this.handleStage(ApplicationStage.LoadedDatabase_12)
         this.sync.beginAutoSyncTimer()
-        await this.sync.sync({
+        const launchSyncOptions = {
           mode: SyncMode.DownloadFirst,
           source: SyncSource.External,
           sourceDescription: 'Application Launch',
-        })
+        }
+        await this.sync.sync(launchSyncOptions)
+        for (const retryDelayMs of [1500, 3000]) {
+          if (this.dealloced || this.sync.completedOnlineDownloadFirstSync) {
+            break
+          }
+          await sleep(retryDelayMs)
+          if (this.dealloced || this.sync.completedOnlineDownloadFirstSync) {
+            break
+          }
+          await this.sync.sync(launchSyncOptions).catch(console.error)
+        }
         this.vaultUsers.invalidateVaultUsersCache().catch(console.error)
       })
       .catch((error) => {

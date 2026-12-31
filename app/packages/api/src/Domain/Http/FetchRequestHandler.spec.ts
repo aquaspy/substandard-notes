@@ -28,11 +28,31 @@ describe('FetchRequestHandler', () => {
     const request = requestHandler['createRequest'](httpRequest)
 
     expect(request).toBeInstanceOf(Request)
-    expect(request.url).toBe(httpRequest.url)
+    expect(request.url).toBe('http://localhost:3000/test?key=value')
+    expect(httpRequest.url).toBe('http://localhost:3000/test')
     expect(request.method).toBe(httpRequest.verb)
     expect(request.headers.get('X-SNJS-Version')).toBe(snjsVersion)
     expect(request.headers.get('X-Application-Version')).toBe(`${Environment[environment]}-${appVersion}`)
     expect(request.headers.get('Content-Type')).toBe('application/json')
+  })
+
+  it('should not duplicate params when the same GET request is created twice', () => {
+    const httpRequest: HttpRequest = {
+      url: 'http://localhost:3000/test',
+      verb: HttpVerb.Get,
+      external: false,
+      authentication: 'authentication',
+      customHeaders: [],
+      params: {
+        key: 'value',
+      },
+    }
+
+    const first = requestHandler['createRequest'](httpRequest)
+    const second = requestHandler['createRequest'](httpRequest)
+
+    expect(first.url).toBe('http://localhost:3000/test?key=value')
+    expect(second.url).toBe('http://localhost:3000/test?key=value')
   })
 
   it('should get url for url and params', () => {

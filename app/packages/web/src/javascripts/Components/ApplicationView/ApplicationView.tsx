@@ -196,6 +196,22 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
     }
   }, [application])
 
+  useEffect(() => {
+    const onOnline = () => {
+      void (async () => {
+        if (!(await application.protections.isLocked())) {
+          application.sync.sync().catch(console.error)
+        }
+      })()
+    }
+
+    window.addEventListener('online', onOnline)
+
+    return () => {
+      window.removeEventListener('online', onOnline)
+    }
+  }, [application])
+
   const renderAppContents = useMemo(() => {
     return !needsUnlock && launched
   }, [needsUnlock, launched])

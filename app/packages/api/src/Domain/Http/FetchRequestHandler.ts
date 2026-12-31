@@ -30,8 +30,9 @@ export class FetchRequestHandler implements RequestHandlerInterface {
   }
 
   private createRequest(httpRequest: HttpRequest): Request {
+    let url = httpRequest.url
     if (httpRequest.params && httpRequest.verb === HttpVerb.Get && Object.keys(httpRequest.params).length > 0) {
-      httpRequest.url = this.urlForUrlAndParams(httpRequest.url, httpRequest.params)
+      url = this.urlForUrlAndParams(httpRequest.url, httpRequest.params)
     }
 
     const headers: Record<string, string> = {}
@@ -60,7 +61,7 @@ export class FetchRequestHandler implements RequestHandlerInterface {
       headers['Content-Type'] = 'application/json'
     }
 
-    return new Request(httpRequest.url, {
+    return new Request(url, {
       method: httpRequest.verb,
       headers,
       credentials: 'include',

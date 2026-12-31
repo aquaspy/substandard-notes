@@ -113,21 +113,21 @@ async function configureWindow(remoteBridge: CrossProcessBridge) {
 }
 
 window.electronMainEvents.setUpdateAvailableHandler(() => {
-  window.webClient.updateAvailable()
+  window.webClient?.updateAvailable()
 })
 
 window.electronMainEvents.setWindowBlurredHandler(() => {
-  window.webClient.windowLostFocus()
+  window.webClient?.windowLostFocus()
 })
 
 window.electronMainEvents.setWindowFocusedHandler(() => {
-  window.webClient.windowGainedFocus()
+  window.webClient?.windowGainedFocus()
 })
 
 window.electronMainEvents.setConsoleLogHandler((_: IpcRendererEvent, message: unknown) => {
-  window.webClient.consoleLog(message as string)
+  window.webClient?.consoleLog(message as string)
 })
 
 window.electronMainEvents.setWatchedDirectoriesChangeHandler((_: IpcRendererEvent, changes: unknown) => {
-  void window.webClient.handleWatchedDirectoriesChanges(changes as DesktopWatchedDirectoriesChanges)
+  void window.webClient?.handleWatchedDirectoriesChanges(changes as DesktopWatchedDirectoriesChanges)
 })
