@@ -3,6 +3,7 @@ import {
   NativeFeatureIdentifier,
   FindNativeFeature,
   IframeComponentFeatureDescription,
+  ComponentFeatureDescription,
   UIFeatureDescriptionTypes,
 } from '@standardnotes/features'
 import {
@@ -136,7 +137,7 @@ describe('GetFeatureUrl', () => {
     })
 
     it('resolves a native theme against the bundled assets', () => {
-      const feature = nativeFeatureAsUIFeature(NativeFeatureIdentifier.TYPES.DarkTheme)
+      const feature = nativeFeatureAsUIFeature<ComponentFeatureDescription>(NativeFeatureIdentifier.TYPES.DarkTheme)
       const url = usecase.execute(feature)
       expect(url).toEqual(
         'file:///opt/Substandard%20Notes/resources/app.asar/dist/web/components/assets/org.standardnotes.theme-focus/index.css',
@@ -146,7 +147,7 @@ describe('GetFeatureUrl', () => {
     it('resolves a native theme on a Windows path', () => {
       ;(global.window.location as unknown as { href: string }).href =
         'file:///C:/Program%20Files/Substandard%20Notes/resources/app.asar/dist/index.html'
-      const feature = nativeFeatureAsUIFeature(NativeFeatureIdentifier.TYPES.DarkTheme)
+      const feature = nativeFeatureAsUIFeature<ComponentFeatureDescription>(NativeFeatureIdentifier.TYPES.DarkTheme)
       const url = usecase.execute(feature)
       expect(url).toEqual(
         'file:///C:/Program%20Files/Substandard%20Notes/resources/app.asar/dist/web/components/assets/org.standardnotes.theme-focus/index.css',
