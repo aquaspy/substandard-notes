@@ -23,6 +23,7 @@ import { HomeServerInterface } from './HomeServerInterface'
 import { HomeServerConfiguration } from './HomeServerConfiguration'
 import { createSqliteRequestSerializer } from './SqliteRequestSerializer'
 import { createHomeServerErrorHandler } from './HomeServerErrorHandler'
+import { createResponseCompressionMiddleware } from './ResponseCompressionMiddleware'
 
 export class HomeServer implements HomeServerInterface {
   private serverInstance: http.Server | undefined
@@ -182,6 +183,16 @@ export class HomeServer implements HomeServerInterface {
             Disallow: '/',
           }),
         )
+
+        /**
+         * Compresses allowlisted sync/item responses (brotli, then gzip).
+         * Auth/session/token routes and every other route are excluded by
+         * construction; see ResponseCompressionMiddleware for the rationale.
+         * Responses already carrying Content-Encoding (e.g. from an upstream
+         * or proxy) are passed through, so an encoding proxy in front does
+         * not double-compress.
+         */
+        app.use(createResponseCompressionMiddleware())
 
         /**
          * SQLite allows one writer at a time and TypeORM's SQLite driver
