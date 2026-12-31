@@ -71,6 +71,35 @@ describe('ResponseCompressionMiddleware', () => {
     app.post('/v1/items/check-integrity', (_request, response) => {
       response.json(largePayload)
     })
+    app.get('/v1/items/writehead', (_request, response) => {
+      response.writeHead(200, { 'Content-Type': 'application/json' })
+      response.end(largeBody)
+    })
+    app.get('/v1/items/chunked', (_request, response) => {
+      response.write(largeBody.slice(0, 100))
+      response.write(new TextEncoder().encode(largeBody.slice(100, 200)))
+      response.end(largeBody.slice(200), () => undefined)
+    })
+    app.get('/v1/items/vary-origin', (_request, response) => {
+      response.setHeader('Vary', ['Origin', 'Accept-Language'])
+      response.json(largePayload)
+    })
+    app.get('/v1/items/vary-star', (_request, response) => {
+      response.setHeader('Vary', '*')
+      response.json(largePayload)
+    })
+    app.get('/v1/items/no-transform', (_request, response) => {
+      response.setHeader('Cache-Control', 'no-transform')
+      response.json(largePayload)
+    })
+    app.get('/v1/items/cache-control', (_request, response) => {
+      response.setHeader('Cache-Control', ['max-age=60'])
+      response.json(largePayload)
+    })
+    app.get('/v1/items/weak-etag', (_request, response) => {
+      response.setHeader('ETag', 'W/"weak-etag"')
+      response.json(largePayload)
+    })
     app.get('/v1/items/small', (_request, response) => {
       response.send(smallBody)
     })
@@ -192,6 +221,63 @@ describe('ResponseCompressionMiddleware', () => {
     expect(zlib.gunzipSync(result.body).toString()).toBe(largeBody)
   })
 
+  it('passes through responses whose headers were forced with writeHead', async () => {
+    const result = await rawRequest(port, { path: '/v1/items/writehead', acceptEncoding: 'br' })
+
+    expect(result.status).toBe(200)
+    expect(result.headers['content-encoding']).toBeUndefined()
+    expect(result.body.toString()).toBe(largeBody)
+  })
+
+  it('compresses chunked writes of mixed string and byte chunks', async () => {
+    const result = await rawRequest(port, { path: '/v1/items/chunked', acceptEncoding: 'br' })
+
+    expect(result.headers['content-encoding']).toBe('br')
+    expect(decodeBody(result)).toBe(largeBody)
+  })
+
+  it('merges with existing Vary headers and respects Vary star', async () => {
+    const merged = await rawRequest(port, { path: '/v1/items/vary-origin', acceptEncoding: 'br' })
+    expect(merged.headers['content-encoding']).toBe('br')
+    expect(merged.headers['vary']).toContain('Origin')
+    expect(merged.headers['vary']).toContain('Accept-Language')
+    expect(merged.headers['vary']).toContain('Accept-Encoding')
+
+    const star = await rawRequest(port, { path: '/v1/items/vary-star', acceptEncoding: 'br' })
+    expect(star.headers['content-encoding']).toBe('br')
+    expect(star.headers['vary']).toBe('*')
+  })
+
+  it('respects Cache-Control no-transform', async () => {
+    const result = await rawRequest(port, { path: '/v1/items/no-transform', acceptEncoding: 'br' })
+
+    expect(result.headers['content-encoding']).toBeUndefined()
+    expect(decodeBody(result)).toBe(largeBody)
+  })
+
+  it('compresses with other Cache-Control values and keeps weak ETags unchanged', async () => {
+    const cached = await rawRequest(port, { path: '/v1/items/cache-control', acceptEncoding: 'gzip' })
+    expect(cached.headers['content-encoding']).toBe('gzip')
+    expect(decodeBody(cached)).toBe(largeBody)
+
+    const weak = await rawRequest(port, { path: '/v1/items/weak-etag', acceptEncoding: 'br' })
+    expect(weak.headers['content-encoding']).toBe('br')
+    expect(weak.headers['etag']).toBe('W/"weak-etag"')
+  })
+
+  it('falls back to identity when compression fails', async () => {
+    const spy = jest.spyOn(zlib, 'brotliCompressSync').mockImplementation(() => {
+      throw new Error('compressor boom')
+    })
+    try {
+      const result = await rawRequest(port, { method: 'POST', path: '/v1/items', acceptEncoding: 'br' })
+      expect(result.headers['content-encoding']).toBeUndefined()
+      expect(decodeBody(result)).toBe(largeBody)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   it('negotiates encodings from q-values', () => {
     expect(negotiateEncoding(undefined)).toBeNull()
     expect(negotiateEncoding('')).toBeNull()
@@ -203,6 +289,8 @@ describe('ResponseCompressionMiddleware', () => {
     expect(negotiateEncoding('*;q=0.5')).toBe('br')
     expect(negotiateEncoding('br;q=0, *;q=0.5')).toBe('gzip')
     expect(negotiateEncoding('x-gzip')).toBe('gzip')
+    expect(negotiateEncoding('br,,gzip;q=abc,')).toBe('br')
+    expect(negotiateEncoding(',gzip')).toBe('gzip')
   })
 
   it('only allowlists sync item routes', () => {
