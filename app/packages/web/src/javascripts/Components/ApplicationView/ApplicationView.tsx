@@ -183,23 +183,44 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
   }, [application])
 
   useEffect(() => {
+    let cancelled = false
     const removeObserver = application.addWebEventObserver(async (eventName) => {
       if (eventName === WebAppEvent.WindowDidFocus || eventName === WebAppEvent.WindowDidBlur) {
-        if (!(await application.protections.isLocked())) {
+        if (cancelled || application.dealloced) {
+          return
+        }
+        let locked = true
+        try {
+          locked = await application.protections.isLocked()
+        } catch {
+          return
+        }
+        if (!cancelled && !application.dealloced && !locked) {
           application.sync.sync().catch(console.error)
         }
       }
     })
 
     return () => {
+      cancelled = true
       removeObserver()
     }
   }, [application])
 
   useEffect(() => {
+    let cancelled = false
     const onOnline = () => {
       void (async () => {
-        if (!(await application.protections.isLocked())) {
+        if (cancelled || application.dealloced) {
+          return
+        }
+        let locked = true
+        try {
+          locked = await application.protections.isLocked()
+        } catch {
+          return
+        }
+        if (!cancelled && !application.dealloced && !locked) {
           application.sync.sync().catch(console.error)
         }
       })()
@@ -208,6 +229,7 @@ const ApplicationView: FunctionComponent<Props> = ({ application, mainApplicatio
     window.addEventListener('online', onOnline)
 
     return () => {
+      cancelled = true
       window.removeEventListener('online', onOnline)
     }
   }, [application])
