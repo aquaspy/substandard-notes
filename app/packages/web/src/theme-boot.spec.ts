@@ -112,4 +112,72 @@ describe('theme-boot', () => {
     expect(document.getElementById('org.standardnotes.theme-focus')).not.toBeNull()
     expect(document.getElementById('org.standardnotes.theme-dynamic')).not.toBeNull()
   })
+
+  it('does not reuse stale dark boot colors when the system scheme picks Default on a light OS', () => {
+    localStorage.setItem(
+      'sn-theme-boot',
+      JSON.stringify({
+        backgroundColor: '#0f1011',
+        dark: true,
+        contrastBackgroundColor: '#000000',
+        secondaryBackgroundColor: '#1c1d1e',
+        borderColor: '#181a1b',
+        identifiers: ['org.standardnotes.theme-focus'],
+        useSystemColorScheme: true,
+        autoLightTheme: 'Default',
+        autoDarkTheme: 'org.standardnotes.theme-focus',
+      }),
+    )
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia
+
+    runThemeBoot()
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
+    expect(document.documentElement.style.backgroundColor).toBe('')
+    expect(document.documentElement.style.colorScheme).toBe('')
+    expect(document.getElementById('org.standardnotes.theme-focus')).toBeNull()
+  })
+
+  it('reuses cached colors for a third-party system pick already in the boot cache', () => {
+    localStorage.setItem(
+      'sn-theme-boot',
+      JSON.stringify({
+        backgroundColor: '#abcabc',
+        dark: false,
+        secondaryBackgroundColor: '#defdef',
+        identifiers: ['com.example.theme-light'],
+        useSystemColorScheme: true,
+        autoLightTheme: 'com.example.theme-light',
+        autoDarkTheme: 'org.standardnotes.theme-focus',
+      }),
+    )
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia
+
+    runThemeBoot()
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('#abcabc')
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-secondary-background-color')).toBe(
+      '#defdef',
+    )
+  })
+
+  it('does not reuse cached colors for a third-party system pick absent from the boot cache', () => {
+    localStorage.setItem(
+      'sn-theme-boot',
+      JSON.stringify({
+        backgroundColor: '#0f1011',
+        dark: true,
+        identifiers: ['org.standardnotes.theme-focus'],
+        useSystemColorScheme: true,
+        autoLightTheme: 'com.example.theme-light',
+        autoDarkTheme: 'org.standardnotes.theme-focus',
+      }),
+    )
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia
+
+    runThemeBoot()
+
+    expect(document.documentElement.style.getPropertyValue('--sn-stylekit-background-color')).toBe('')
+    expect(document.documentElement.style.colorScheme).toBe('')
+  })
 })

@@ -362,8 +362,26 @@
     var theme
     if (bootCache && bootCache.useSystemColorScheme === true) {
       theme = themeForIdentifiers(identifiers)
+      if (!theme) {
+        /* The system pick is Default or a third-party theme with no known
+           colors. Reuse the cached colors only when they belong to the
+           picked theme; otherwise they are the previous scheme's stale
+           colors (e.g. dark paint on a light OS picking Default). */
+        var prefersDark = false
+        try {
+          prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        } catch (e) {
+          /* fall through with light */
+        }
+        var picked = prefersDark ? bootCache.autoDarkTheme : bootCache.autoLightTheme
+        var persistedIds = Array.isArray(bootCache.identifiers) ? bootCache.identifiers : []
+        if (picked && picked !== 'Default' && persistedIds.indexOf(picked) !== -1) {
+          theme = themeFromBootCache(bootCache)
+        }
+      }
+    } else {
+      theme = themeFromBootCache(bootCache) || themeForIdentifiers(identifiers)
     }
-    theme = theme || themeFromBootCache(bootCache) || themeForIdentifiers(identifiers)
     if (theme) {
       apply(theme)
     }
