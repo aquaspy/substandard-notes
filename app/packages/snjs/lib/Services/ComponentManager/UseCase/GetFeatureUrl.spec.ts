@@ -118,6 +118,48 @@ describe('GetFeatureUrl', () => {
     })
   })
 
+  describe('desktop without extensions server host', () => {
+    beforeEach(() => {
+      const emptyHostManager = {
+        syncComponentsInstallation() {},
+        registerUpdateObserver(_callback: (component: ComponentInterface) => void) {
+          return () => {}
+        },
+        getExtServerHost() {
+          return ''
+        },
+      } as unknown as jest.Mocked<DesktopManagerInterface | undefined>
+
+      usecase = new GetFeatureUrl(emptyHostManager, Environment.Desktop, Platform.MacDesktop)
+      ;(global.window.location as unknown as { href: string }).href =
+        'file:///opt/Substandard%20Notes/resources/app.asar/dist/index.html'
+    })
+
+    it('resolves a native theme against the bundled assets', () => {
+      const feature = nativeFeatureAsUIFeature(NativeFeatureIdentifier.TYPES.DarkTheme)
+      const url = usecase.execute(feature)
+      expect(url).toEqual(
+        'file:///opt/Substandard%20Notes/resources/app.asar/dist/web/components/assets/org.standardnotes.theme-focus/index.css',
+      )
+    })
+
+    it('resolves a native theme on a Windows path', () => {
+      ;(global.window.location as unknown as { href: string }).href =
+        'file:///C:/Program%20Files/Substandard%20Notes/resources/app.asar/dist/index.html'
+      const feature = nativeFeatureAsUIFeature(NativeFeatureIdentifier.TYPES.DarkTheme)
+      const url = usecase.execute(feature)
+      expect(url).toEqual(
+        'file:///C:/Program%20Files/Substandard%20Notes/resources/app.asar/dist/web/components/assets/org.standardnotes.theme-focus/index.css',
+      )
+    })
+
+    it('falls back to hosted_url for a component with local_url when the host is empty', () => {
+      const feature = thirdPartyFeature()
+      const url = usecase.execute(feature)
+      expect(url).toEqual('https://example.com/component')
+    })
+  })
+
   describe('web', () => {
     beforeEach(() => {
       usecase = new GetFeatureUrl(undefined, Environment.Web, Platform.MacWeb)

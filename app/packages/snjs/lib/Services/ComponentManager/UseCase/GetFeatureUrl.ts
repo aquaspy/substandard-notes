@@ -55,13 +55,22 @@ export class GetFeatureUrl {
       throw new Error('Desktop manager is not defined')
     }
 
+    const extServerHost = this.desktopManager.getExtServerHost()
+
     if (uiFeature.isNativeFeature) {
-      return `${this.desktopManager.getExtServerHost()}/components/${uiFeature.featureIdentifier}/${
-        uiFeature.featureDescription.index_path
-      }`
+      if (extServerHost) {
+        return `${extServerHost}/components/${uiFeature.featureIdentifier}/${
+          uiFeature.featureDescription.index_path
+        }`
+      }
+
+      return new URL(
+        `web/components/assets/${uiFeature.featureIdentifier}/${uiFeature.featureDescription.index_path}`,
+        window.location.href,
+      ).href
     } else {
-      if (uiFeature.asComponent.local_url) {
-        return uiFeature.asComponent.local_url.replace(DESKTOP_URL_PREFIX, this.desktopManager.getExtServerHost() + '/')
+      if (uiFeature.asComponent.local_url && extServerHost) {
+        return uiFeature.asComponent.local_url.replace(DESKTOP_URL_PREFIX, extServerHost + '/')
       }
 
       return uiFeature.asComponent.hosted_url || uiFeature.asComponent.legacy_url
