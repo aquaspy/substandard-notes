@@ -18,6 +18,13 @@ export interface ItemRepositoryInterface {
   findByUuids(uuids: string[]): Promise<Item[]>
   runInTransaction<T>(fn: (repository: ItemRepositoryInterface) => Promise<T>): Promise<T>
   withSavepoint<T>(name: string, fn: () => Promise<T>): Promise<T>
+  /**
+   * Inserts a revision snapshot of the (already saved) item into the
+   * `revisions_revisions` table. Implementations must run the insert on the
+   * same connection/transaction as the item save when called on a
+   * transactional repository, so item and revision commit atomically.
+   */
+  insertRevisionForItem(item: Item): Promise<void>
   remove(item: Item): Promise<void>
   removeByUuid(uuid: Uuid): Promise<void>
   insert(item: Item): Promise<void>

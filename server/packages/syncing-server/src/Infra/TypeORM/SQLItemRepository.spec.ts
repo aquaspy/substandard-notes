@@ -1,4 +1,4 @@
-import { MapperInterface, Uuid } from '@standardnotes/domain-core'
+import { ContentType, Dates, MapperInterface, Timestamps, UniqueEntityId, Uuid } from '@standardnotes/domain-core'
 import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
@@ -8,6 +8,9 @@ import { Logger } from 'winston'
 import { Item } from '../../Domain/Item/Item'
 import { SQLItem } from './SQLItem'
 import { SQLItemRepository } from './SQLItemRepository'
+import { SQLItemPersistenceMapper } from '../../Mapping/Persistence/SQLItemPersistenceMapper'
+import { SharedVaultAssociation } from '../../Domain/SharedVault/SharedVaultAssociation'
+import { KeySystemAssociation } from '../../Domain/KeySystem/KeySystemAssociation'
 
 const mapper = {
   toDomain: jest.fn(),
@@ -94,6 +97,152 @@ describe('SQLItemRepository transactions', () => {
     expect(results).toEqual([1, 2, 3])
     expect(order).toEqual([1, 2, 3])
     expect(maxActiveTransactions).toBe(1)
+  })
+})
+
+describe('SQLItemRepository revision inserts', () => {
+  let dataSource: DataSource
+  let repository: SQLItemRepository
+
+  const userUuid = '00000000-0000-4000-8000-0000000000aa'
+
+  const makeItem = (uuid: string, props: Record<string, unknown> = {}): Item =>
+    Item.create(
+      {
+        duplicateOf: null,
+        itemsKeyId: 'items-key-id',
+        content: '004:content',
+        contentType: ContentType.create(ContentType.TYPES.Note).getValue(),
+        encItemKey: 'enc-item-key',
+        authHash: 'auth-hash',
+        userUuid: Uuid.create(userUuid).getValue(),
+        deleted: false,
+        updatedWithSession: null,
+        dates: Dates.create(new Date(123), new Date(123)).getValue(),
+        timestamps: Timestamps.create(123, 123).getValue(),
+        ...props,
+      } as Parameters<typeof Item.create>[0],
+      new UniqueEntityId(uuid),
+    ).getValue()
+
+  const countRows = async (table: string): Promise<number> => {
+    const rows = await dataSource.query(`SELECT COUNT(*) AS c FROM ${table}`)
+
+    return Number(rows[0].c)
+  }
+
+  beforeAll(async () => {
+    dataSource = new DataSource({
+      type: 'better-sqlite3',
+      database: ':memory:',
+      entities: [SQLItem],
+      synchronize: true,
+      prepareDatabase: (database) => {
+        database.pragma('synchronous = FULL')
+      },
+    })
+    await dataSource.initialize()
+    await dataSource.query(
+      'CREATE TABLE revisions_revisions (' +
+        '"uuid" varchar PRIMARY KEY NOT NULL, "item_uuid" varchar(36) NOT NULL, "user_uuid" varchar(36),' +
+        ' "content" text, "content_type" varchar(255), "items_key_id" varchar(255), "enc_item_key" text,' +
+        ' "auth_hash" varchar(255), "creation_date" date, "created_at" datetime(6), "updated_at" datetime(6),' +
+        ' "edited_by" varchar(36), "shared_vault_uuid" varchar(36), "key_system_identifier" varchar(36))',
+    )
+    repository = new SQLItemRepository(dataSource.getRepository(SQLItem), new SQLItemPersistenceMapper(), logger)
+  })
+
+  afterAll(async () => {
+    await dataSource.destroy()
+  })
+
+  beforeEach(async () => {
+    await dataSource.query('DELETE FROM revisions_revisions')
+    await dataSource.query('DELETE FROM items')
+  })
+
+  it('inserts a revision snapshot in the same transaction as the item', async () => {
+    const item = makeItem('00000000-0000-4000-8000-000000000001')
+
+    await repository.runInTransaction(async (transactionalRepository) => {
+      await transactionalRepository.insert(item)
+      await transactionalRepository.withSavepoint('revision_insert_0', async () =>
+        transactionalRepository.insertRevisionForItem(item),
+      )
+    })
+
+    expect(await countRows('items')).toBe(1)
+    expect(await countRows('revisions_revisions')).toBe(1)
+
+    const rows = await dataSource.query('SELECT * FROM revisions_revisions')
+    const row = rows[0]
+    expect(row.uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(row.item_uuid).toBe(item.id.toString())
+    expect(row.user_uuid).toBe(userUuid)
+    expect(row.content).toBe('004:content')
+    expect(row.content_type).toBe('Note')
+    expect(row.items_key_id).toBe('items-key-id')
+    expect(row.enc_item_key).toBe('enc-item-key')
+    expect(row.auth_hash).toBe('auth-hash')
+    expect(row.edited_by).toBeNull()
+    expect(row.shared_vault_uuid).toBeNull()
+    expect(row.key_system_identifier).toBeNull()
+    expect(row.created_at).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/)
+    expect(row.updated_at).toBe(row.created_at)
+    expect(row.creation_date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('maps shared vault and key system associations onto the revision', async () => {
+    const sharedVaultUuid = '00000000-0000-4000-8000-0000000000bb'
+    const item = makeItem('00000000-0000-4000-8000-000000000002', {
+      sharedVaultAssociation: SharedVaultAssociation.create({
+        sharedVaultUuid: Uuid.create(sharedVaultUuid).getValue(),
+        lastEditedBy: Uuid.create(userUuid).getValue(),
+      }).getValue(),
+      keySystemAssociation: KeySystemAssociation.create('key-system-1').getValue(),
+    })
+
+    await repository.runInTransaction(async (transactionalRepository) => {
+      await transactionalRepository.insert(item)
+      await transactionalRepository.insertRevisionForItem(item)
+    })
+
+    const rows = await dataSource.query('SELECT * FROM revisions_revisions')
+    expect(rows[0].shared_vault_uuid).toBe(sharedVaultUuid)
+    expect(rows[0].edited_by).toBe(userUuid)
+    expect(rows[0].key_system_identifier).toBe('key-system-1')
+  })
+
+  it('rolls back only the revision when its savepoint fails, keeping the item', async () => {
+    const item = makeItem('00000000-0000-4000-8000-000000000003')
+
+    await repository.runInTransaction(async (transactionalRepository) => {
+      await transactionalRepository.insert(item)
+      await transactionalRepository
+        .withSavepoint('revision_insert_0', async () => {
+          await transactionalRepository.insertRevisionForItem(item)
+          throw new Error('boom')
+        })
+        .catch(() => undefined)
+    })
+
+    expect(await countRows('items')).toBe(1)
+    expect(await countRows('revisions_revisions')).toBe(0)
+  })
+
+  it('rolls back item and revision together when the outer transaction fails', async () => {
+    const item = makeItem('00000000-0000-4000-8000-000000000004')
+
+    await expect(
+      repository.runInTransaction(async (transactionalRepository) => {
+        await transactionalRepository.insert(item)
+        await transactionalRepository.insertRevisionForItem(item)
+        throw new Error('boom')
+      }),
+    ).rejects.toThrow('boom')
+
+    expect(await countRows('items')).toBe(0)
+    expect(await countRows('revisions_revisions')).toBe(0)
   })
 })
 

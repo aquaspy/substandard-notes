@@ -1,6 +1,7 @@
 import { QueryRunner, Repository, SelectQueryBuilder } from 'typeorm'
 import { MapperInterface, Uuid } from '@standardnotes/domain-core'
 import { Logger } from 'winston'
+import * as uuid from 'uuid'
 
 import { Item } from '../../Domain/Item/Item'
 import { ItemQuery } from '../../Domain/Item/ItemQuery'
@@ -17,6 +18,31 @@ import { SQLItem } from './SQLItem'
  * repositories (which use their own connections in the home-server).
  */
 const transactionQueues = new WeakMap<object, Promise<void>>()
+
+/**
+ * Formats a Date the way TypeORM's SQLite driver stores `datetime` columns
+ * (UTC `YYYY-MM-DD HH:mm:ss.SSS`), matching rows written through the
+ * revisions repository so both writers produce identical values.
+ */
+function formatUtcDatetime(date: Date): string {
+  return date.toISOString().replace('T', ' ').slice(0, 23)
+}
+
+/**
+ * Formats the revision `creation_date` (a `date` column) exactly as the old
+ * dump-based path stored it: the revisions mapper kept the UTC calendar day
+ * (`YYYY-MM-DD`) as a UTC-midnight Date, and TypeORM then stored that Date's
+ * local calendar day. Reproducing both steps keeps stored values identical
+ * to revisions written before this change.
+ */
+function formatRevisionCreationDate(date: Date): string {
+  const utcMidnight = new Date(date.toISOString().slice(0, 10))
+  const year = String(utcMidnight.getFullYear()).padStart(4, '0')
+  const month = String(utcMidnight.getMonth() + 1).padStart(2, '0')
+  const day = String(utcMidnight.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
 
 export class SQLItemRepository implements ItemRepositoryInterface {
   constructor(
@@ -373,6 +399,58 @@ export class SQLItemRepository implements ItemRepositoryInterface {
         // Preserve the failure that triggered the savepoint rollback.
       }
       throw error
+    }
+  }
+
+  /**
+   * Inserts the revision snapshot for a just-saved item.
+   *
+   * The home-server runs three TypeORM DataSources (auth, syncing,
+   * revisions) against the same SQLite file on separate connections. The
+   * revisions DataSource cannot join this repository's transaction, so the
+   * insert deliberately runs through this repository's own connection: on
+   * the transactional repository created by `runInTransaction` that is the
+   * query runner holding the item save transaction, which makes item +
+   * revision commit (or roll back) atomically with a single fsync under
+   * `synchronous=FULL`. The `revisions_revisions` table lives in the same
+   * database file, so the revisions service reads the row normally after
+   * commit. Table/column names are fixed literals; every value is a bound
+   * parameter.
+   *
+   * Field mapping mirrors the old dump path (ItemBackupMapper ->
+   * RevisionItemStringMapper -> SQLRevisionPersistenceMapper): snapshot of
+   * the saved item, shared-vault association only when present on the item,
+   * fresh revision uuid, and creation timestamps of now.
+   */
+  async insertRevisionForItem(item: Item): Promise<void> {
+    const now = new Date()
+    const sharedVaultAssociation = item.props.sharedVaultAssociation
+    const params = [
+      uuid.v4(),
+      item.id.toString(),
+      item.props.userUuid.value,
+      item.props.content,
+      item.props.contentType.value,
+      item.props.itemsKeyId,
+      item.props.encItemKey,
+      item.props.authHash,
+      formatRevisionCreationDate(now),
+      formatUtcDatetime(now),
+      formatUtcDatetime(now),
+      sharedVaultAssociation ? sharedVaultAssociation.props.lastEditedBy.value : null,
+      sharedVaultAssociation ? sharedVaultAssociation.props.sharedVaultUuid.value : null,
+      item.props.keySystemAssociation ? item.props.keySystemAssociation.props.keySystemIdentifier : null,
+    ]
+    const sql =
+      'INSERT INTO revisions_revisions' +
+      ' (uuid, item_uuid, user_uuid, content, content_type, items_key_id, enc_item_key, auth_hash,' +
+      ' creation_date, created_at, updated_at, edited_by, shared_vault_uuid, key_system_identifier)' +
+      ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+
+    if (this.queryRunner) {
+      await this.queryRunner.query(sql, params)
+    } else {
+      await this.ormRepository.query(sql, params)
     }
   }
 

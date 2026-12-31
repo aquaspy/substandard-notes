@@ -80,6 +80,7 @@ describe('SaveItems', () => {
     itemRepository.withSavepoint = jest
       .fn()
       .mockImplementation(async (_name: string, fn: () => Promise<unknown>) => fn())
+    itemRepository.insertRevisionForItem = jest.fn().mockResolvedValue(undefined)
 
     timer = {} as jest.Mocked<TimerInterface>
     timer.getTimestampInMicroseconds = jest.fn().mockReturnValue(123)
@@ -204,6 +205,141 @@ describe('SaveItems', () => {
       'event-published',
       'event-published',
     ])
+  })
+
+  it('should create the revision inside the transaction for a new item and not publish the revision event', async () => {
+    const order: string[] = []
+    const revisionEvent = {
+      type: 'ITEM_REVISION_CREATION_REQUESTED',
+      payload: { itemUuid: savedItem.id.toString() },
+    } as unknown as DomainEventInterface
+
+    itemRepository.runInTransaction = jest
+      .fn()
+      .mockImplementation(async (fn: (repository: ItemRepositoryInterface) => Promise<unknown>) => {
+        order.push('transaction-started')
+        const result = await fn(itemRepository)
+        order.push('transaction-committed')
+
+        return result
+      })
+    itemRepository.insertRevisionForItem = jest.fn().mockImplementation(async () => {
+      order.push('revision-inserted')
+    })
+    saveNewItem.execute = jest.fn().mockImplementation(async (dto: SaveNewItemDTO) => {
+      await dto.eventPublisher?.publish(revisionEvent)
+
+      return Result.ok(savedItem)
+    })
+
+    const useCase = createUseCase()
+    const result = await useCase.execute({
+      itemHashes: [itemHash1],
+      userUuid: 'user-uuid',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(itemRepository.insertRevisionForItem).toHaveBeenCalledWith(savedItem)
+    expect(domainEventPublisher.publish).not.toHaveBeenCalled()
+    expect(order).toEqual(['transaction-started', 'revision-inserted', 'transaction-committed'])
+  })
+
+  it('should keep the saved item when creating its revision fails', async () => {
+    const revisionEvent = {
+      type: 'ITEM_REVISION_CREATION_REQUESTED',
+      payload: { itemUuid: savedItem.id.toString() },
+    } as unknown as DomainEventInterface
+
+    itemRepository.insertRevisionForItem = jest.fn().mockRejectedValue(new Error('revision insert failed'))
+    saveNewItem.execute = jest.fn().mockImplementation(async (dto: SaveNewItemDTO) => {
+      await dto.eventPublisher?.publish(revisionEvent)
+
+      return Result.ok(savedItem)
+    })
+
+    const useCase = createUseCase()
+    const result = await useCase.execute({
+      itemHashes: [itemHash1],
+      userUuid: 'user-uuid',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(result.getValue().savedItems).toEqual([savedItem])
+    expect(result.getValue().conflicts).toEqual([])
+    expect(logger.error).toHaveBeenCalled()
+    expect(domainEventPublisher.publish).not.toHaveBeenCalled()
+  })
+
+  it('should create the revision inside the transaction for an updated item', async () => {
+    const revisionEvent = {
+      type: 'ITEM_REVISION_CREATION_REQUESTED',
+      payload: { itemUuid: savedItem.id.toString() },
+    } as unknown as DomainEventInterface
+
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
+    updateExistingItem.execute = jest.fn().mockImplementation(async (dto) => {
+      await dto.eventPublisher?.publish(revisionEvent)
+
+      return Result.ok(savedItem)
+    })
+
+    const useCase = createUseCase()
+    const result = await useCase.execute({
+      itemHashes: [itemHash1],
+      userUuid: '00000000-0000-0000-0000-000000000000',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(itemRepository.insertRevisionForItem).toHaveBeenCalledWith(savedItem)
+    expect(domainEventPublisher.publish).not.toHaveBeenCalled()
+  })
+
+  it('should publish the revision event after commit when updating fails', async () => {
+    const revisionEvent = {
+      type: 'ITEM_REVISION_CREATION_REQUESTED',
+      payload: { itemUuid: savedItem.id.toString() },
+    } as unknown as DomainEventInterface
+
+    itemRepository.findByUuids = jest.fn().mockResolvedValue([savedItem])
+    updateExistingItem.execute = jest.fn().mockImplementation(async (dto) => {
+      await dto.eventPublisher?.publish(revisionEvent)
+
+      return Result.fail('error')
+    })
+
+    const useCase = createUseCase()
+    const result = await useCase.execute({
+      itemHashes: [itemHash1],
+      userUuid: 'user-uuid',
+      apiVersion: '1',
+      readOnlyAccess: false,
+      sessionUuid: 'session-uuid',
+      snjsVersion: '2.200.0',
+      isFreeUser: false,
+      hasContentLimit: false,
+    })
+
+    expect(result.isFailed()).toBeFalsy()
+    expect(itemRepository.insertRevisionForItem).not.toHaveBeenCalled()
+    expect(domainEventPublisher.publish).toHaveBeenCalledWith(revisionEvent)
   })
 
   it('should mark items as conflicts if saving new item fails', async () => {

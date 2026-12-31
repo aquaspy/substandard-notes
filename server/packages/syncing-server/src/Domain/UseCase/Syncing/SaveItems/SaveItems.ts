@@ -98,8 +98,11 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
 
     /**
      * Domain events must only be published after the SQLite transaction has
-     * committed. Revision handlers run on the revisions connection and would
-     * not see an item that is still uncommitted.
+     * committed. Revision creation requests are the exception: they are
+     * consumed inside the transaction below (see createRevisionIfRequested)
+     * so the revision row commits atomically with the item on this
+     * connection, instead of round-tripping through a temporary dump file
+     * and a second connection/transaction after commit.
      */
     const eventsToPublish: DomainEventInterface[] = []
 
@@ -184,7 +187,11 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
             /**
              * The update use case only publishes events after writing the
              * item, so events buffered before a later failure still belong
-             * to an item that was persisted.
+             * to an item that was persisted. On this failure path the
+             * revision event is intentionally left in the publish list: the
+             * post-commit dump handler snapshots the persisted row, which
+             * keeps the previous behavior for saves that failed after the
+             * item write. Successful saves consume the event inline below.
              */
             eventsToPublish.push(...bufferedEventPublisher.drain())
 
@@ -195,7 +202,15 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
 
           savedItems.push(updatedItem)
           existingItemsByUuid.set(itemUuid.value, updatedItem)
-          eventsToPublish.push(...bufferedEventPublisher.drain())
+          eventsToPublish.push(
+            ...(await this.createRevisionIfRequested(
+              dto,
+              transactionalItemRepository,
+              index,
+              updatedItem,
+              bufferedEventPublisher,
+            )),
+          )
         } else {
           try {
             const newItemOrError = await transactionalItemRepository.withSavepoint(
@@ -225,7 +240,15 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
 
             savedItems.push(newItem)
             existingItemsByUuid.set(itemUuid.value, newItem)
-            eventsToPublish.push(...bufferedEventPublisher.drain())
+            eventsToPublish.push(
+              ...(await this.createRevisionIfRequested(
+                dto,
+                transactionalItemRepository,
+                index,
+                newItem,
+                bufferedEventPublisher,
+              )),
+            )
           } catch (error) {
             this.logger.error(
               `[${dto.userUuid}] Saving item ${itemHash.props.uuid} failed. Error: ${(error as Error).message}`,
@@ -259,6 +282,48 @@ export class SaveItems implements UseCaseInterface<SaveItemsResult> {
       conflicts,
       syncToken,
     })
+  }
+
+  /**
+   * Consumes buffered `ITEM_REVISION_CREATION_REQUESTED` events by inserting
+   * the revision inside the item transaction, and returns the remaining
+   * events for post-commit publication.
+   *
+   * Eligibility (new notes/files, and edits at least the revision frequency
+   * old) is decided by SaveNewItem/UpdateExistingItem exactly as before;
+   * this only changes where the revision row is written. The insert runs
+   * under its own savepoint: if it fails, only the revision insert is
+   * rolled back, the item save stands, and the failure is logged. The
+   * consumed event is not republished, so the temporary-file dump path is
+   * not taken for successful saves.
+   */
+  private async createRevisionIfRequested(
+    dto: SaveItemsDTO,
+    transactionalItemRepository: ItemRepositoryInterface,
+    index: number,
+    item: Item,
+    bufferedEventPublisher: BufferedDomainEventPublisher,
+  ): Promise<DomainEventInterface[]> {
+    const remainingEvents: DomainEventInterface[] = []
+
+    for (const event of bufferedEventPublisher.drain()) {
+      if (event.type !== 'ITEM_REVISION_CREATION_REQUESTED') {
+        remainingEvents.push(event)
+        continue
+      }
+
+      try {
+        await transactionalItemRepository.withSavepoint(`revision_insert_${index}`, async () =>
+          transactionalItemRepository.insertRevisionForItem(item),
+        )
+      } catch (error) {
+        this.logger.error(
+          `[${dto.userUuid}] Creating revision for item ${item.id.toString()} failed. Error: ${(error as Error).message}`,
+        )
+      }
+    }
+
+    return remainingEvents
   }
 
   private async notifyOtherClientsOfTheUserThatItemsChanged(
