@@ -7,7 +7,6 @@ import {
 import { c } from 'ttag'
 
 const MILLISECONDS_PER_SECOND = 1000
-const POLL_INTERVAL = 50
 
 const LockInterval = {
   None: 0,
@@ -20,12 +19,28 @@ const LockInterval = {
 
 const STORAGE_KEY_AUTOLOCK_INTERVAL = 'AutoLockIntervalKey'
 
+/**
+ * Event-driven autolock.
+ *
+ * Previously this ran a permanent 50 ms `setInterval` focus poll (20
+ * wakeups/second, forever, even with autolock disabled). It now listens to
+ * window `blur`/`focus` and document `visibilitychange` events and arms a
+ * single one-shot timeout at the configured deadline (hidden-since +
+ * interval). No timer runs while autolock is disabled or while visible.
+ *
+ * The deadline is absolute, not duration-based: if the timeout fires late
+ * (sleep/resume, background-tab throttling) it locks as soon as it runs,
+ * and a focus/visible transition that arrives after the deadline locks
+ * instead of disarming. Returning before the deadline cancels the timer.
+ */
 export class AutolockService extends AbstractService {
   private unsubApp!: () => void
 
-  private pollInterval: ReturnType<typeof setInterval> | undefined
-  private lastFocusState?: 'hidden' | 'visible'
+  private lockTimeout: ReturnType<typeof setTimeout> | undefined
   private lockAfterDate?: Date
+  private hiddenSince?: number
+  private isHidden = false
+  private monitoringStarted = false
 
   constructor(
     protected application: ApplicationInterface,
@@ -36,14 +51,12 @@ export class AutolockService extends AbstractService {
   }
 
   onAppLaunch() {
-    this.beginPolling()
+    this.startMonitoring()
   }
 
   override deinit() {
+    this.stopMonitoring()
     this.cancelAutoLockTimer()
-    if (this.pollInterval) {
-      clearInterval(this.pollInterval)
-    }
 
     ;(this.application as unknown) = undefined
 
@@ -79,7 +92,16 @@ export class AutolockService extends AbstractService {
   }
 
   async setAutoLockInterval(interval: number) {
-    return this.application.setValue(STORAGE_KEY_AUTOLOCK_INTERVAL, interval)
+    await this.application.setValue(STORAGE_KEY_AUTOLOCK_INTERVAL, interval)
+
+    if (interval === LockInterval.None) {
+      this.cancelAutoLockTimer()
+      return
+    }
+
+    if (this.isHidden) {
+      await this.beginAutoLockTimer()
+    }
   }
 
   async getAutoLockInterval() {
@@ -96,25 +118,80 @@ export class AutolockService extends AbstractService {
     this.cancelAutoLockTimer()
   }
 
-  /**
-   *  Verify document is in focus every so often as visibilitychange event is
-   *  not triggered on a typical window blur event but rather on tab changes.
-   */
-  beginPolling() {
-    this.pollInterval = setInterval(async () => {
-      const locked = await this.application.protections.isLocked()
-      if (!locked && this.lockAfterDate && new Date() > this.lockAfterDate) {
-        this.lockApplication()
-      }
-      const hasFocus = document.hasFocus()
-      if (hasFocus && this.lastFocusState === 'hidden') {
-        this.documentVisibilityChanged(true).catch(console.error)
-      } else if (!hasFocus && this.lastFocusState === 'visible') {
-        this.documentVisibilityChanged(false).catch(console.error)
-      }
-      /* Save this to compare against next time around */
-      this.lastFocusState = hasFocus ? 'visible' : 'hidden'
-    }, POLL_INTERVAL)
+  private handleWindowBlur = () => {
+    void this.documentVisibilityChanged(false)
+  }
+
+  private handleWindowFocus = () => {
+    void this.documentVisibilityChanged(true)
+  }
+
+  private handleVisibilityChange = () => {
+    void this.documentVisibilityChanged(!document.hidden)
+  }
+
+  private startMonitoring() {
+    if (this.monitoringStarted || typeof window === 'undefined' || typeof document === 'undefined') {
+      return
+    }
+    this.monitoringStarted = true
+
+    window.addEventListener('blur', this.handleWindowBlur)
+    window.addEventListener('focus', this.handleWindowFocus)
+    document.addEventListener('visibilitychange', this.handleVisibilityChange)
+
+    this.isHidden = document.hidden || !document.hasFocus()
+    if (this.isHidden) {
+      this.hiddenSince = Date.now()
+      void this.beginAutoLockTimer()
+    }
+  }
+
+  private stopMonitoring() {
+    if (!this.monitoringStarted) {
+      return
+    }
+    this.monitoringStarted = false
+
+    window.removeEventListener('blur', this.handleWindowBlur)
+    window.removeEventListener('focus', this.handleWindowFocus)
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange)
+  }
+
+  private async lockIfDue() {
+    if (await this.application.protections.isLocked()) {
+      return
+    }
+    if (!this.application.hasPasscode()) {
+      return
+    }
+    this.lockApplication()
+  }
+
+  private scheduleLockTimeout() {
+    if (this.lockTimeout) {
+      clearTimeout(this.lockTimeout)
+    }
+
+    const deadline = this.lockAfterDate?.getTime() ?? Date.now()
+    const delay = Math.max(0, deadline - Date.now())
+    this.lockTimeout = setTimeout(() => {
+      this.lockTimeout = undefined
+      void this.handleLockDeadline()
+    }, delay)
+  }
+
+  private async handleLockDeadline() {
+    if (!this.isHidden || !this.lockAfterDate) {
+      return
+    }
+
+    if (Date.now() < this.lockAfterDate.getTime()) {
+      this.scheduleLockTimeout()
+      return
+    }
+
+    await this.lockIfDue()
   }
 
   getAutoLockIntervalOptions() {
@@ -148,26 +225,50 @@ export class AutolockService extends AbstractService {
 
   async documentVisibilityChanged(visible: boolean) {
     if (visible) {
+      const wasHidden = this.isHidden
+      this.isHidden = false
+      this.hiddenSince = undefined
+
+      const deadlinePassed = wasHidden && this.lockAfterDate !== undefined && Date.now() >= this.lockAfterDate.getTime()
       this.cancelAutoLockTimer()
-    } else {
-      this.beginAutoLockTimer().catch(console.error)
+
+      if (deadlinePassed) {
+        await this.lockIfDue()
+      }
+
+      return
     }
+
+    if (this.isHidden) {
+      return
+    }
+
+    this.isHidden = true
+    this.hiddenSince = Date.now()
+
+    await this.beginAutoLockTimer()
   }
 
   async beginAutoLockTimer() {
     const interval = await this.getAutoLockInterval()
     if (interval === LockInterval.None) {
+      this.cancelAutoLockTimer()
       return
     }
-    const addToNow = (seconds: number) => {
-      const date = new Date()
-      date.setSeconds(date.getSeconds() + seconds)
-      return date
+
+    if (this.hiddenSince === undefined) {
+      this.hiddenSince = Date.now()
     }
-    this.lockAfterDate = addToNow(interval / MILLISECONDS_PER_SECOND)
+
+    this.lockAfterDate = new Date(this.hiddenSince + interval)
+    this.scheduleLockTimeout()
   }
 
   cancelAutoLockTimer() {
+    if (this.lockTimeout) {
+      clearTimeout(this.lockTimeout)
+      this.lockTimeout = undefined
+    }
     this.lockAfterDate = undefined
   }
 }
