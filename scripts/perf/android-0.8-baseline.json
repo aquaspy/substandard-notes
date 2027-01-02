@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "label": "android-0.8-baseline",
+  "description": "Baseline of the current React Native Android client (app/packages/mobile) measured BEFORE the Kotlin + WebView rewrite. Phase 0 of the 0.8 Android plan, on branch v0.8-android-kotlin at commit 9a5bfffe5b404e15106853f3a36612607c8a6b7d. Cold start = 'am start -W' TotalTime after 'am force-stop' + 3s; memory = 'dumpsys meminfo' TOTAL PSS after 10s idle. 5 rounds on a headless emulator.",
+  "generatedAt": "2027-01-02T14:14:46.385Z",
+  "environment": {
+    "hostOs": "linux 7.3.11-2-omarchy x86_64",
+    "hostCpu": "Intel(R) Core(TM) i5-14600KF",
+    "hostCores": 20,
+    "target": "emulator",
+    "adbSerial": "emulator-5554",
+    "avd": "medium_phone",
+    "emulatorFlags": "-no-window -no-audio -no-boot-anim -gpu swiftshader_indirect",
+    "deviceModel": "sdk_gphone64_x86_64",
+    "deviceProduct": "emu64xa",
+    "androidRelease": "16",
+    "androidSdk": 36,
+    "cpuAbi": "x86_64",
+    "gpu": "swiftshader_indirect (software rendering)"
+  },
+  "app": {
+    "package": "com.substandardnotes",
+    "activity": "com.standardnotes.MainActivity",
+    "versionName": "0.3.0-test",
+    "versionCode": 1,
+    "client": "React Native 0.89 + Hermes (app/packages/mobile)"
+  },
+  "apkSizes": {
+    "release": {
+      "path": "app/packages/mobile/android/app/build/outputs/apk/prod/release/app-prod-release.apk",
+      "bytes": 71552369,
+      "miB": 68.24
+    },
+    "debug": {
+      "path": "app/packages/mobile/android/app/build/outputs/apk/prod/debug/app-prod-debug.apk",
+      "bytes": 159940247,
+      "miB": 152.53
+    },
+    "measuredApk": "release",
+    "note": "The signed release APK installed and launched cleanly on the emulator, so it was measured. The debug APK size is recorded for reference only."
+  },
+  "measurement": {
+    "script": "scripts/perf/measure-android.sh",
+    "command": "scripts/perf/measure-android.sh --apk app/packages/mobile/android/app/build/outputs/apk/prod/release/app-prod-release.apk --runs 5 --package com.substandardnotes --activity com.standardnotes.MainActivity",
+    "runs": 5,
+    "coldStartMetric": "am start -W TotalTime (ms), after am force-stop + 3s sleep",
+    "memoryMetric": "dumpsys meminfo com.substandardnotes TOTAL PSS (KB), 10s after launch"
+  },
+  "samples": [
+    { "run": 1, "coldStartMs": 233, "waitMs": 235, "pssKb": 130729 },
+    { "run": 2, "coldStartMs": 129, "waitMs": 133, "pssKb": 125700 },
+    { "run": 3, "coldStartMs": 136, "waitMs": 138, "pssKb": 125528 },
+    { "run": 4, "coldStartMs": 128, "waitMs": 129, "pssKb": 124763 },
+    { "run": 5, "coldStartMs": 171, "waitMs": 173, "pssKb": 125131 }
+  ],
+  "summary": {
+    "coldStartMs": { "median": 136, "mean": 159.4, "min": 128, "max": 233 },
+    "pssKb": { "median": 125528, "mean": 126370.2, "min": 124763, "max": 130729 },
+    "pssMiB": { "median": 122.59, "mean": 123.41 }
+  },
+  "notes": [
+    "Run 1 is the first launch after install (cold zygote/app init): slowest start (233 ms) and highest PSS (130729 KB). Runs 2-5 are warm-cold restarts of a installed app.",
+    "Statistics in this file are computed over all 5 runs. The summary printed by measure-android.sh skips the first sample (its awk NR>1 filter assumes a header row in the temp file, but the header goes to stderr), so its median/min/max/mean cover runs 2-5 only; the per-run values above are the raw script output and are authoritative.",
+    "Emulator uses software rendering (swiftshader_indirect); absolute numbers are not directly comparable to a physical device (e.g. the moto g56 5G). Use this file as the before/after reference on the same emulator.",
+    "No notes were synced during measurement (fresh emulator, login screen); PSS reflects the React Native + Hermes + WebView shell at rest on the auth screen."
+  ]
+}
