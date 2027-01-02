@@ -58,7 +58,9 @@ before(async () => {
   fs.writeFileSync(path.join(root, 'favicon/site.webmanifest'), '{"name":"fixture"}\n')
   fs.writeFileSync(path.join(root, 'favicon/favicon-32x32.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]))
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true })
-  fs.writeFileSync(path.join(root, 'dist/libsodium.bundle.js'), 'var libsodium = {};\n')
+  // Nested static file fixture (the web build no longer ships a dist/ vendor
+  // copy; this only exercises nested-path serving and cache headers).
+  fs.writeFileSync(path.join(root, 'dist/legacy-vendor.bundle.js'), 'var legacyVendor = {};\n')
   fs.mkdirSync(path.join(root, 'locales'), { recursive: true })
   fs.writeFileSync(path.join(root, 'locales/de_DE.json'), '{"hello":"Hallo"}\n')
 
@@ -163,7 +165,7 @@ test('theme and component assets get a short cache lifetime', async () => {
 test('unversioned build assets get the short lifetime, not immutable', async () => {
   /* Webpack emits fixed names (app.js, app.css, numeric chunk ids) with no
      content hash, so immutable would strand clients on a previous build. */
-  for (const pathname of ['/app.js', '/app.css', '/393.app.js', '/dist/libsodium.bundle.js', '/locales/de_DE.json']) {
+  for (const pathname of ['/app.js', '/app.css', '/393.app.js', '/dist/legacy-vendor.bundle.js', '/locales/de_DE.json']) {
     const res = await request(pathname)
     assert.equal(res.status, 200, pathname)
     assert.equal(res.headers['cache-control'], SHORT_CACHE_CONTROL, pathname)
@@ -235,7 +237,7 @@ test('cacheControlFor keys off the served file, including service workers', () =
   assert.equal(cacheControlFor(root, at('app.js')), SHORT_CACHE_CONTROL)
   assert.equal(cacheControlFor(root, at('app.css')), SHORT_CACHE_CONTROL)
   assert.equal(cacheControlFor(root, at('393.app.js')), SHORT_CACHE_CONTROL)
-  assert.equal(cacheControlFor(root, at('dist/libsodium.bundle.js')), SHORT_CACHE_CONTROL)
+  assert.equal(cacheControlFor(root, at('dist/legacy-vendor.bundle.js')), SHORT_CACHE_CONTROL)
   assert.equal(cacheControlFor(root, at('locales/de_DE.json')), SHORT_CACHE_CONTROL)
   assert.equal(cacheControlFor(root, at('.well-known/assetlinks.json')), 'no-cache')
   assert.equal(cacheControlFor(root, at('robots.txt')), 'no-cache')

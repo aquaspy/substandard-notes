@@ -1,12 +1,11 @@
 import { dialog } from 'electron'
 import fs, { PathLike } from 'fs'
-import fse from 'fs-extra'
-import { debounce } from 'lodash'
 import path from 'path'
 import { Result } from '@standardnotes/domain-core'
 import { c } from 'ttag'
 
 import { removeFromArray } from '../Utils/Utils'
+import { debounce } from '../Utils/debounce'
 
 import { FileErrorCodes } from './FileErrorCodes'
 import { FilesManagerInterface } from './FilesManagerInterface'
@@ -104,7 +103,7 @@ export class FilesManager implements FilesManagerInterface {
 
   async deleteDir(dirPath: string): Promise<Result<string>> {
     try {
-      fse.removeSync(dirPath)
+      fs.rmSync(dirPath, { recursive: true, force: true })
 
       return Result.ok(c('B8.MobileDesktopShared.Desktop.Info').t`Directory deleted successfully`)
     } catch (error) {
@@ -151,7 +150,19 @@ export class FilesManager implements FilesManagerInterface {
 
   async moveDirectory(dir: string, destination: string): Promise<Result<string>> {
     try {
-      await fse.move(dir, destination, { overwrite: true })
+      // Equivalent of fs-extra's move with overwrite: true — remove the
+      // destination first, then rename, falling back to copy+remove across
+      // devices (EXDEV).
+      await fs.promises.rm(destination, { recursive: true, force: true })
+      try {
+        await fs.promises.rename(dir, destination)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EXDEV') {
+          throw error
+        }
+        await fs.promises.cp(dir, destination, { recursive: true })
+        await fs.promises.rm(dir, { recursive: true, force: true })
+      }
 
       return Result.ok(c('B8.MobileDesktopShared.Desktop.Info').t`Directory moved successfully`)
     } catch (error) {

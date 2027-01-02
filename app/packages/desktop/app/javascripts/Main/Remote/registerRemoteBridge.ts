@@ -3,7 +3,6 @@ import { RemoteBridge } from './RemoteBridge'
 import { CrossProcessBridge } from '../../Renderer/CrossProcessBridge'
 
 const callChannel = 'substandard-notes:bridge-call'
-const getChannel = 'substandard-notes:bridge-get'
 
 const callableMethods: Array<keyof CrossProcessBridge> = [
   'closeWindow',
@@ -34,16 +33,11 @@ const callableMethods: Array<keyof CrossProcessBridge> = [
   'readWebLocaleFile',
 ]
 
-const readableProperties: Array<keyof CrossProcessBridge> = [
-  'useNativeKeychain',
-  'isMacOS',
-  'appVersion',
-  'useSystemMenuBar',
-]
-
 /**
  * Exposes only the explicit bridge surface over IPC. There is no remote module
- * and no generic object access from the renderer.
+ * and no generic object access from the renderer. Static boot values reach the
+ * preload through webPreferences.additionalArguments instead of a synchronous
+ * IPC channel.
  */
 export function registerRemoteBridge(window: BrowserWindow, bridge: RemoteBridge): void {
   const isTrustedSender = (event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent): boolean =>
@@ -65,17 +59,7 @@ export function registerRemoteBridge(window: BrowserWindow, bridge: RemoteBridge
     return fn.apply(bridge, args)
   })
 
-  ipcMain.on(getChannel, (event, property: string) => {
-    if (!isTrustedSender(event) || !readableProperties.includes(property as keyof CrossProcessBridge)) {
-      event.returnValue = undefined
-      return
-    }
-
-    event.returnValue = (bridge as unknown as Record<string, unknown>)[property]
-  })
-
   window.on('closed', () => {
     ipcMain.removeHandler(callChannel)
-    ipcMain.removeAllListeners(getChannel)
   })
 }

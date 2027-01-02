@@ -1,5 +1,5 @@
-import { PlaintextBackupsMapping } from '@web/Application/Device/DesktopSnjsExports'
-import { NativeLocalizationState } from '@standardnotes/snjs'
+import type { PlaintextBackupsMapping } from '@web/Application/Device/DesktopSnjsExports'
+import type { NativeLocalizationState } from '@standardnotes/snjs'
 
 export interface CrossProcessBridge {
   get useNativeKeychain(): boolean

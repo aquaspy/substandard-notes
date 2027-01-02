@@ -1,4 +1,4 @@
-import {
+import type {
   DesktopDeviceInterface,
   Environment,
   RawKeychainValue,
@@ -7,11 +7,25 @@ import {
   FileBackupsMapping,
   PlaintextBackupsMapping,
 } from '@web/Application/Device/DesktopSnjsExports'
-import { WebOrDesktopDevice } from '@web/Application/Device/WebOrDesktopDevice'
-import { CrossProcessBridge } from './CrossProcessBridge'
+import type { DesktopExports } from '@web/Application/Device/DesktopExports'
+import type { CrossProcessBridge } from './CrossProcessBridge'
+
+/**
+ * The renderer bundle must not embed a second copy of snjs/libsodium (1.18 MB
+ * duplicated on every boot). The web bundle (web/app.js) already carries them
+ * and exposes the runtime values this class needs on window.__desktopExports
+ * (set by App.tsx at module evaluation time; index.html loads web/app.js
+ * before renderer.js). Only type-only imports are used here so webpack elides
+ * every @web/@standardnotes module from the renderer bundle.
+ */
+const desktopExports: DesktopExports | undefined = window.__desktopExports
+if (!desktopExports) {
+  throw new Error('window.__desktopExports is missing: web/app.js must evaluate before renderer.js on desktop')
+}
+const { WebOrDesktopDevice, Environment: EnvironmentValue } = desktopExports
 
 export class DesktopDevice extends WebOrDesktopDevice implements DesktopDeviceInterface {
-  public environment: Environment.Desktop = Environment.Desktop
+  public environment: Environment.Desktop = EnvironmentValue.Desktop
   public extensionsServerHost = ''
 
   constructor(

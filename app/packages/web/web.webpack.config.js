@@ -15,7 +15,9 @@ module.exports = (env) => {
   const copyPluginPatterns = [
     { from: 'locales', to: 'locales' },
     { from: 'src/favicon', to: 'favicon' },
-    { from: 'src/vendor', to: 'dist' },
+    // src/vendor (libsodium.bundle.js + vendors~libsodium.bundle.js, ~896 KB)
+    // was removed: no target references those files; libsodium is bundled
+    // through the snjs import chain instead.
     { from: 'src/404.html' },
     { from: 'src/422.html' },
     { from: 'src/500.html' },

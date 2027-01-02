@@ -1,15 +1,5 @@
 import { AppState } from '../../../AppState'
-import {
-  app,
-  BrowserWindow,
-  ContextMenuParams,
-  dialog,
-  Menu,
-  MenuItemConstructorOptions,
-  shell,
-  WebContents,
-} from 'electron'
-import { autorun } from 'mobx'
+import { app, BrowserWindow, ContextMenuParams, dialog, Menu, MenuItemConstructorOptions, shell, WebContents } from 'electron'
 import { Store } from '../Store/Store'
 import { StoreKeys } from '../Store/StoreKeys'
 import { appMenu as str, contextMenu } from '../Strings'
@@ -119,9 +109,11 @@ export function createMenuManager({
     ])
     Menu.setApplicationMenu(menu)
   }
-  autorun(() => {
-    reload()
-  })
+  reload()
+  // Rebuild the menu whenever the update state changes. This replaces the
+  // mobx autorun that tracked the observables read by updateMenu; mobx is
+  // gone from the main process bundle.
+  appState.updates.subscribe(() => reload())
 
   return {
     reload,

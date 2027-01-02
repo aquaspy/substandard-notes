@@ -90,7 +90,6 @@
   "dependencies": {
     "@ariakit/react": "^0.4.18",
     "@radix-ui/react-slot": "1.5.4",
-    "@react-pdf/renderer": "^4.4.1",
     "@simplewebauthn/browser": "^14.2.0",
     "@standardnotes/features": "workspace:*",
     "@standardnotes/i18n": "workspace:*",

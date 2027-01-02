@@ -1,4 +1,4 @@
-import { isFile, SNNote } from '@standardnotes/snjs'
+import { SNNote } from '@standardnotes/snjs'
 import { observer } from 'mobx-react-lite'
 import { FunctionComponent, MouseEvent, useCallback, useRef } from 'react'
 import ListItemConflictIndicator from './ListItemConflictIndicator'
@@ -11,7 +11,6 @@ import ListItemNotePreviewText from './ListItemNotePreviewText'
 import { ListItemTitle } from './ListItemTitle'
 import { log, LoggingDomain } from '@/Logging'
 import { classNames } from '@standardnotes/utils'
-import ListItemVaultInfo from './ListItemVaultInfo'
 import { NoteDragDataFormat } from '../Tags/DragNDrop'
 import CheckIndicator from '../Checkbox/CheckIndicator'
 
@@ -31,8 +30,6 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
   isMobileScreen = false,
 }) => {
   const listItemRef = useRef<HTMLDivElement>(null)
-
-  const hasFiles = application.items.itemsReferencingItem(item).filter(isFile).length > 0
 
   const openNoteContextMenu = useCallback(
     (posX: number, posY: number) => {
@@ -175,9 +172,8 @@ const NoteListItem: FunctionComponent<DisplayableListItemProps<SNNote>> = ({
         <ListItemMetadata item={item} hideDate={hideDate} sortBy={sortBy} />
         <ListItemTags hideTags={hideTags} tags={tags} />
         <ListItemConflictIndicator item={item} />
-        <ListItemVaultInfo item={item} className="mt-1.5" />
       </div>
-      <ListItemFlagIcons className="p-4" item={item} hasFiles={hasFiles} hasBorder={hasOffsetBorder} />
+      <ListItemFlagIcons className="p-4" item={item} hasBorder={hasOffsetBorder} />
     </div>
   )
 }

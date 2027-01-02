@@ -32,7 +32,11 @@ async function ensureKeychainAccess(store: Store): Promise<BrowserWindow | undef
     console.error('Secure keychain is unavailable; refusing to fall back to plaintext storage.', error)
   }
 
-  store.set(StoreKeys.UseNativeKeychain, true)
+  // Avoid a synchronous preferences write on every boot when the flag is
+  // already set (the common case).
+  if (store.get(StoreKeys.UseNativeKeychain) !== true) {
+    store.set(StoreKeys.UseNativeKeychain, true)
+  }
   return undefined
 }
 

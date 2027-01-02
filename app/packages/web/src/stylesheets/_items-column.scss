@@ -111,6 +111,14 @@
   }
 
   .content-list-item {
+    // Skip layout/paint of off-screen rows in long lists (300+ notes). The
+    // `auto` keyword in contain-intrinsic-size remembers each row's real size
+    // after its first render, so the scrollbar stays accurate; 100px is only
+    // the initial estimate for never-rendered rows. Rows stay in the DOM, so
+    // selection, clicks and find-in-page keep working.
+    content-visibility: auto;
+    contain-intrinsic-size: auto 100px;
+
     @media screen and (hover: hover) {
       &:hover {
         background-color: var(--item-cell-selected-background-color);

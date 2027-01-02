@@ -84,7 +84,21 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
     const isAdjustingMobileCursor = useRef(false)
     const note = useRef(controller.item)
 
-    const [isPendingLocalPropagation, setIsPendingLocalPropagation] = useState(false)
+    /**
+     * Refs mirroring editorText and the pending-propagation flag for reads
+     * inside observer callbacks and the imperative handle. Reading state from
+     * closures there forced both values into effect/handle dependency arrays,
+     * re-subscribing the note observer and rebuilding the handle on every
+     * keystroke. The refs let those deps stay stable; editorText remains
+     * state because the controlled textarea renders it.
+     */
+    const editorTextRef = useRef<string | undefined>(undefined)
+    const isPendingLocalPropagationRef = useRef(false)
+
+    const setEditorTextSync = useCallback((text: string | undefined) => {
+      editorTextRef.current = text
+      setEditorText(text)
+    }, [])
 
     const tabObserverDisposer = useRef<Disposer | undefined>(undefined)
     const mutationObserver = useRef<MutationObserver | null>(null)
@@ -98,8 +112,8 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
 
     const persistText = useCallback(
       (text: string, options?: { bypassDebouncer?: boolean }) => {
-        setEditorText(text)
-        setIsPendingLocalPropagation(true)
+        setEditorTextSync(text)
+        isPendingLocalPropagationRef.current = true
 
         return controller
           .saveAndAwaitLocalPropagation({
@@ -108,10 +122,10 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
             bypassDebouncer: options?.bypassDebouncer,
           })
           .then(() => {
-            setIsPendingLocalPropagation(false)
+            isPendingLocalPropagationRef.current = false
           })
       },
-      [controller],
+      [controller, setEditorTextSync],
     )
 
     const focusEditor = useCallback(() => {
@@ -129,7 +143,7 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
           focusEditor()
         },
         getText() {
-          return textareaRef.current?.value ?? editorText ?? ''
+          return textareaRef.current?.value ?? editorTextRef.current ?? ''
         },
         getTextarea() {
           return textareaRef.current
@@ -208,7 +222,7 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
           }
         },
       }),
-      [editorText, focusEditor, locked, notifyTextChange, persistText, search?.isOpen],
+      [focusEditor, locked, notifyTextChange, persistText, search?.isOpen],
     )
 
     useEffect(() => {
@@ -226,14 +240,14 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
           throw Error('Editor received changes for non-current note')
         }
 
-        if (!isPendingLocalPropagation) {
+        if (!isPendingLocalPropagationRef.current) {
           if (
             isPayloadSourceRetrieved(source) ||
-            editorText == undefined ||
+            editorTextRef.current == undefined ||
             updatedNote.editorIdentifier !== note.current.editorIdentifier ||
             updatedNote.noteType !== note.current.noteType
           ) {
-            setEditorText(updatedNote.text)
+            setEditorTextSync(updatedNote.text)
             notifyTextChange()
           }
         }
@@ -244,12 +258,11 @@ export const PlainEditor = forwardRef<PlainEditorInterface, Props>(
       return disposer
     }, [
       controller,
-      editorText,
       controller.item.uuid,
       controller.item.editorIdentifier,
       controller.item.noteType,
-      isPendingLocalPropagation,
       notifyTextChange,
+      setEditorTextSync,
     ])
 
     const onTextAreaChange: ChangeEventHandler<HTMLTextAreaElement> = ({ currentTarget }) => {

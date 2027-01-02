@@ -92,11 +92,19 @@
       }
     ],
     "afterSign": "scripts/notarizeMac.js",
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US",
+      "pt-BR",
+      "de",
+      "es-419",
+      "fr",
+      "ja",
+      "tr",
+      "zh-CN"
+    ],
     "files": [
-      "dist/**/*",
-      "stylesheets/**/*",
-      "assets/**/*",
-      "icon/**/*"
+      "dist/**/*"
     ],
     "asarUnpack": [
       "**/*.node"

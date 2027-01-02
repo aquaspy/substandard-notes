@@ -1,28 +1,52 @@
 import './BufferGlobal'
 import { MessageToWebApp } from '../Shared/IpcMessages'
-import { ElectronMainEvents, MainEventHandler } from '../Shared/ElectronMainEvents'
-import { CrossProcessBridge } from './CrossProcessBridge'
+import type { ElectronMainEvents, MainEventHandler } from '../Shared/ElectronMainEvents'
+import type { CrossProcessBridge } from './CrossProcessBridge'
 
 const { contextBridge, ipcRenderer } = require('electron')
 
 const callChannel = 'substandard-notes:bridge-call'
-const getChannel = 'substandard-notes:bridge-get'
 
 const call = (method: string, ...args: unknown[]) => ipcRenderer.invoke(callChannel, method, args)
-const get = (property: string) => ipcRenderer.sendSync(getChannel, property)
+
+/**
+ * Static boot values passed by the main process through
+ * webPreferences.additionalArguments (`--sn-boot=<json>`). Reading them here
+ * replaces four blocking ipcRenderer.sendSync round trips that used to run at
+ * renderer boot. Verified on Electron 45: process.argv is available in
+ * sandboxed preloads and carries additionalArguments.
+ */
+type BootArguments = {
+  useNativeKeychain: boolean
+  isMacOS: boolean
+  appVersion: string
+  useSystemMenuBar: boolean
+}
+
+const BOOT_ARG_PREFIX = '--sn-boot='
+
+function readBootArguments(): BootArguments {
+  const entry = process.argv.find((arg) => arg.startsWith(BOOT_ARG_PREFIX))
+  if (!entry) {
+    throw new Error(`missing ${BOOT_ARG_PREFIX} in process.argv`)
+  }
+  return JSON.parse(entry.slice(BOOT_ARG_PREFIX.length)) as BootArguments
+}
+
+const boot = readBootArguments()
 
 const bridge: CrossProcessBridge = {
   get useNativeKeychain() {
-    return get('useNativeKeychain') as boolean
+    return boot.useNativeKeychain
   },
   get isMacOS() {
-    return get('isMacOS') as boolean
+    return boot.isMacOS
   },
   get appVersion() {
-    return get('appVersion') as string
+    return boot.appVersion
   },
   get useSystemMenuBar() {
-    return get('useSystemMenuBar') as boolean
+    return boot.useSystemMenuBar
   },
   closeWindow: () => void call('closeWindow'),
   minimizeWindow: () => void call('minimizeWindow'),

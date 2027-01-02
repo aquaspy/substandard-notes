@@ -1,13 +1,13 @@
-import {
+import type {
   DesktopClientRequiresWebMethods,
   DesktopWatchedDirectoriesChanges,
 } from '@web/Application/Device/DesktopSnjsExports'
-import { StartApplication } from '@web/Application/Device/StartApplication'
+import type { StartApplication } from '@web/Application/Device/StartApplication'
 import type { IpcRendererEvent } from 'electron/renderer'
-import { CrossProcessBridge } from './CrossProcessBridge'
+import type { CrossProcessBridge } from './CrossProcessBridge'
 import { DesktopDevice } from './DesktopDevice'
 import { migrateKeychain } from './MigrateKeychain'
-import { ElectronMainEvents } from '../Shared/ElectronMainEvents'
+import type { ElectronMainEvents } from '../Shared/ElectronMainEvents'
 
 declare const DEFAULT_SYNC_SERVER: string
 declare const WEBSOCKET_URL: string
@@ -49,10 +49,22 @@ const loadAndStartApplication = async () => {
   return window.startApplication(DEFAULT_SYNC_SERVER, window.device, window.enableUnfinishedFeatures, WEBSOCKET_URL)
 }
 
-window.onload = () => {
+/**
+ * Start on DOMContentLoaded rather than window.onload: the latter waits for
+ * every subresource, delaying app start. The scripts in index.html are
+ * deferred, so window.startApplication and window.__desktopExports are already
+ * defined by web/app.js when this runs.
+ */
+const start = () => {
   loadWindowVarsRequiredByWebApp()
 
   void loadAndStartApplication()
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start, { once: true })
+} else {
+  start()
 }
 
 async function createDesktopDevice(remoteBridge: CrossProcessBridge): Promise<DesktopDevice> {

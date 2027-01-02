@@ -20,6 +20,7 @@ export function createSanitizedStoreData(data: any = {}): StoreData {
       data[StoreKeys.SelectedSpellCheckerLanguageCodes],
     ),
     [StoreKeys.LastRunVersion]: data[StoreKeys.LastRunVersion],
+    [StoreKeys.LastUpdateCheck]: typeof data[StoreKeys.LastUpdateCheck] === 'number' ? data[StoreKeys.LastUpdateCheck] : 0,
 
     [StoreKeys.LegacyTextBackupsLocation]: data[StoreKeys.LegacyTextBackupsLocation],
     [StoreKeys.LegacyTextBackupsDisabled]: data[StoreKeys.LegacyTextBackupsDisabled],

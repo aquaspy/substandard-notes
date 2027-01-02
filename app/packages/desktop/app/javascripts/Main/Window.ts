@@ -1,7 +1,6 @@
 import { clearSensitiveDirectories } from '@standardnotes/electron-clear-data'
-import { BrowserWindow, Rectangle, screen, Shell, WebContents } from 'electron'
+import { app, BrowserWindow, Rectangle, screen, Shell, WebContents } from 'electron'
 import fs from 'fs'
-import { debounce } from 'lodash'
 import path from 'path'
 import { AppMessageType, MessageType } from '../../../test/TestIpcMessage'
 import { AppState } from '../../AppState'
@@ -19,9 +18,9 @@ import { StoreKeys } from './Store/StoreKeys'
 import { createTrayManager, TrayManager } from './TrayManager'
 import { Paths } from './Types/Paths'
 import { isMac, isWindows } from './Types/Platforms'
-import { checkForUpdate, setupUpdates } from './UpdateManager'
 import { handleTestMessage, send } from './Utils/Testing'
 import { isTesting, lowercaseDriveLetter } from './Utils/Utils'
+import { debounce } from './Utils/debounce'
 import { initializeZoomManager } from './ZoomManager'
 import { FilesManager } from './File/FilesManager'
 import { DirectoryManager } from './Directory/DirectoryManager'
@@ -97,7 +96,9 @@ export async function createWindowState({
   window.on('closed', teardown)
 
   window.on('show', () => {
-    void checkForUpdate(appState, appState.updates, false)
+    // No update check here: the automatic check is scheduled once, 12s after
+    // the first page load (see application.ts), with a 12h cooldown. This
+    // handler used to fire a second, duplicate check on every show.
     hideWindowsTaskbarPreviewThumbnail(window)
   })
 
@@ -182,6 +183,20 @@ async function createWindow(store: Store): Promise<Electron.BrowserWindow> {
       sandbox: true,
       webSecurity: true,
       preload: Paths.preloadJs,
+      /**
+       * Static boot values for the preload, replacing four blocking
+       * ipcRenderer.sendSync round trips at renderer boot. useSystemMenuBar
+       * requires a restart to take effect (the menu says so), so capturing it
+       * at window creation matches its semantics.
+       */
+      additionalArguments: [
+        `--sn-boot=${JSON.stringify({
+          useNativeKeychain: store.get(StoreKeys.UseNativeKeychain) ?? true,
+          isMacOS: isMac(),
+          appVersion: app.getVersion(),
+          useSystemMenuBar: store.get(StoreKeys.UseSystemMenuBar),
+        })}`,
+      ],
     },
   })
   if (position.isFullScreen) {
@@ -212,7 +227,9 @@ async function createWindowServices(window: Electron.BrowserWindow, appState: Ap
   const searchManager = initializeSearchManager(window.webContents)
   initializeZoomManager(window, appState.store)
 
-  const updateManager = setupUpdates(window, appState)
+  // setupUpdates is deliberately NOT called here: loading electron-updater and
+  // checking for updates is deferred until 12s after the first page load (see
+  // application.ts) so neither costs anything on the boot path.
   const trayManager = createTrayManager(window, appState.store)
   const spellcheckerManager = createSpellcheckerManager(appState.store, window.webContents)
   const filesManager = new FilesManager()
@@ -243,7 +260,6 @@ async function createWindowServices(window: Electron.BrowserWindow, appState: Ap
   })
 
   return {
-    updateManager,
     trayManager,
     spellcheckerManager,
     menuManager,
@@ -311,7 +327,9 @@ async function getPreviousWindowPosition() {
       options.x = bounds.x
       options.y = bounds.y
     }
-    if (bounds.width <= area.width || bounds.height <= area.height) {
+    /* Both dimensions must fit; with || an oversized dimension was restored
+       whenever the other one fit, producing a window larger than the display. */
+    if (bounds.width <= area.width && bounds.height <= area.height) {
       options.width = bounds.width
       options.height = bounds.height
     }

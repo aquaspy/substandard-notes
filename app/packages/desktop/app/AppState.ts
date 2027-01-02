@@ -21,7 +21,11 @@ export class AppState {
     this.isPrimaryInstance = app.requestSingleInstanceLock()
 
     this.lastRunVersion = this.store.get(StoreKeys.LastRunVersion) || 'unknown'
-    this.store.set(StoreKeys.LastRunVersion, this.version)
+    // Only write when the version actually changed: an unconditional
+    // writeFileSync here put synchronous disk I/O on every boot.
+    if (this.lastRunVersion !== this.version) {
+      this.store.set(StoreKeys.LastRunVersion, this.version)
+    }
 
     this.updates = new UpdateState(this)
   }

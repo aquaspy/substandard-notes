@@ -1,4 +1,4 @@
-import { WebOrDesktopDevice } from './WebOrDesktopDevice'
+import type { WebOrDesktopDevice } from './WebOrDesktopDevice'
 
 export type StartApplication = (
   defaultSyncServerHost: string,

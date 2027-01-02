@@ -81,9 +81,10 @@ module.exports = function ({ onlyTranspileTypescript = false, experimentalFeatur
           {
             from: '../web/dist',
             to: 'web',
-            globOptions: {
-              ignore: ['**/*.map'],
-            },
+            // copy-webpack-plugin v14 does not honor globOptions.ignore here
+            // (9.1 MB of .map files leaked into app/dist/web and the app.asar),
+            // so filter the resource path directly.
+            filter: (resourcePath) => !resourcePath.endsWith('.map'),
           },
           {
             from: 'app/stylesheets/renderer.css',

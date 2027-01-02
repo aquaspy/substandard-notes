@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "label": "electron-0.8-baseline",
+  "description": "Baseline measured BEFORE the release 0.8 optimizations (Electron desktop client, commit 803230a + harness fixes 2b6af5f). 5 online + 5 offline rounds, 300 notes (5 x 50 KiB), 20 tags, idle 60s, 30 note switches, 200 typing chars on medium and long notes. Raw rounds preserved outside the repo; this file holds the aggregated medians/p95.",
+  "generatedAt": "2027-01-02T04:35:31.428Z",
+  "environment": {
+    "os": "linux 7.3.11-2-omarchy x64",
+    "cpu": "Intel(R) Core(TM) i5-14600KF",
+    "cores": 20,
+    "totalMemBytes": 67226693632,
+    "loadAverage": [
+      0.53,
+      0.27,
+      0.22
+    ],
+    "session": "wayland",
+    "display": "wayland-1",
+    "gdkBackend": "wayland,x11,*",
+    "electronOzonePlatformHint": "wayland",
+    "allowUnsandboxed": false
+  },
+  "notes": [
+    "appReadyWallMs is re-based to the CDP injection reload when injectionReload=true (warm boots finish loading before CDP attaches); appReadyInPageMs is always measured from the injected document time origin and is the primary APP_READY metric.",
+    "GPU process failed to launch on this host (NVIDIA + Wayland); Chromium fell back to software rendering in all rounds, consistently across before/after.",
+    "Package sizes are recorded separately in packageSizes (filled by the packaging step)."
+  ],
+  "groups": {
+    "online": {
+      "totalRuns": 5,
+      "validRuns": 5,
+      "allRunsPassed": true,
+      "injectionReloadCount": 4,
+      "cold": {
+        "readyMs": {
+          "count": 5,
+          "min": 389,
+          "median": 408,
+          "mean": 404.4,
+          "p95": 412,
+          "max": 412
+        },
+        "appReadyWallMs": {
+          "count": 5,
+          "min": 552,
+          "median": 563,
+          "mean": 596.2,
+          "p95": 741,
+          "max": 741
+        },
+        "appReadyInPageMs": {
+          "count": 5,
+          "min": 549.3999999985099,
+          "median": 557.5999999977648,
+          "mean": 555.8399999983609,
+          "p95": 560.2999999970198,
+          "max": 560.2999999970198
+        }
+      },
+      "switchesMs": {
+        "count": 150,
+        "min": -14.399999997767736,
+        "median": 16.400000002977322,
+        "mean": 15.498240001256441,
+        "p95": 19.400000000001455,
+        "max": 35.90000000297732
+      },
+      "typingMediumMs": {
+        "count": 1000,
+        "min": 12.900000001493027,
+        "median": 16.599999999998545,
+        "mean": 16.54210000114901,
+        "p95": 17.399999998509884,
+        "max": 20.600000002232264
+      },
+      "typingLongMs": {
+        "count": 1000,
+        "min": 13.500000000742148,
+        "median": 16.700000000368163,
+        "mean": 16.528400001126204,
+        "p95": 17.60000000074797,
+        "max": 19.19999999999709
+      },
+      "typingFrames": {
+        "mediumOver16_7": 454,
+        "mediumOver50": 0,
+        "longOver16_7": 436,
+        "longOver50": 0
+      },
+      "memory": {
+        "afterLoad": {
+          "rssBytes": {
+            "count": 5,
+            "min": 1277304832,
+            "median": 1284096000,
+            "mean": 1284147609.6,
+            "p95": 1288495104,
+            "max": 1288495104
+          },
+          "pssBytes": {
+            "count": 5,
+            "min": 481443840,
+            "median": 485705728,
+            "mean": 484672102.4,
+            "p95": 486812672,
+            "max": 486812672
+          }
+        },
+        "idle": {
+          "rssBytes": {
+            "count": 5,
+            "min": 1149820928,
+            "median": 1152856064,
+            "mean": 1152137625.6,
+            "p95": 1154105344,
+            "max": 1154105344
+          },
+          "pssBytes": {
+            "count": 5,
+            "min": 434825216,
+            "median": 435601408,
+            "mean": 435623936,
+            "p95": 436150272,
+            "max": 436150272
+          }
+        },
+        "afterWork": {
+          "rssBytes": {
+            "count": 5,
+            "min": 1356771328,
+            "median": 1377832960,
+            "mean": 1374005657.6,
+            "p95": 1380827136,
+            "max": 1380827136
+          },
+          "pssBytes": {
+            "count": 5,
+            "min": 629596160,
+            "median": 652526592,
+            "mean": 647801241.6,
+            "p95": 654736384,
+            "max": 654736384
+          }
+        }
+      },
+      "idleCpuPercent": {
+        "count": 5,
+        "min": 0.333,
+        "median": 0.367,
+        "mean": 0.3666,
+        "p95": 0.383,
+        "max": 0.383
+      }
+    },
+    "offline": {
+      "totalRuns": 5,
+      "validRuns": 5,
+      "allRunsPassed": true,
+      "injectionReloadCount": 5,
+      "cold": {
+        "readyMs": {
+          "count": 5,
+          "min": 393,
+          "median": 401,
+          "mean": 400.2,
+          "p95": 410,
+          "max": 410
+        },
+        "appReadyWallMs": {
+          "count": 5,
+          "min": 498,
+          "median": 502,
+          "mean": 503.4,
+          "p95": 511,
+          "max": 511
+        },
+        "appReadyInPageMs": {
+          "count": 5,
+          "min": 493.5,
+          "median": 497.30000000074506,
+          "mean": 498.46000000089407,
+          "p95": 506,
+          "max": 506
+        }
+      },
+      "switchesMs": {
+        "count": 150,
+        "min": -8.600000001490116,
+        "median": 16.5,
+        "mean": 15.79938666616028,
+        "p95": 18.99999999850843,
+        "max": 31.400000000001455
+      },
+      "typingMediumMs": {
+        "count": 1000,
+        "min": 9.000000001491571,
+        "median": 16.499999999257852,
+        "mean": 16.513399999576162,
+        "p95": 17.400000002235174,
+        "max": 23.800000001487206
+      },
+      "typingLongMs": {
+        "count": 1000,
+        "min": 7.300000001487206,
+        "median": 16.5,
+        "mean": 16.40899999946852,
+        "p95": 17.600000001490116,
+        "max": 18.399999998509884
+      },
+      "typingFrames": {
+        "mediumOver16_7": 390,
+        "mediumOver50": 0,
+        "longOver16_7": 364,
+        "longOver50": 0
+      },
+      "memory": {
+        "afterLoad": {
+          "rssBytes": {
+            "count": 5,
+            "min": 1266982912,
+            "median": 1270607872,
+            "mean": 1270231040,
+            "p95": 1273643008,
+            "max": 1273643008
+          },
+          "pssBytes": {
+            "count": 5,
+            "min": 476924928,
+            "median": 479270912,
+            "mean": 478906572.8,
+            "p95": 480382976,
+            "max": 480382976
+          }
+        },
+        "idle": {
+          "rssBytes": {
+            "count": 5,
+            "min": 1136205824,
+            "median": 1141633024,
+            "mean": 1141583872,
+            "p95": 1148239872,
+            "max": 1148239872
+          },
+          "pssBytes": {
+            "count": 5,
+            "min": 429324288,
+            "median": 432118784,
+            "mean": 432604160,
+            "p95": 436989952,
+            "max": 436989952
+          }
+        },
+        "afterWork": {
+          "rssBytes": {
+            "count": 5,
+            "min": 1254297600,
+            "median": 1364488192,
+            "mean": 1346129100.8,
+            "p95": 1379999744,
+            "max": 1379999744
+          },
+          "pssBytes": {
+            "count": 5,
+            "min": 532244480,
+            "median": 644345856,
+            "mean": 624577331.2,
+            "p95": 658254848,
+            "max": 658254848
+          }
+        }
+      },
+      "idleCpuPercent": {
+        "count": 5,
+        "min": 0.45,
+        "median": 0.467,
+        "mean": 0.4768,
+        "p95": 0.517,
+        "max": 0.517
+      }
+    }
+  },
+  "packageSizes": {
+    "note": "Measured with the pre-0.8 electron-builder config (no compression/electronLanguages, duplicate files entries) and the pre-0.8 app/dist. rpm not built: rpmbuild is not installed on this host.",
+    "appAsarBytes": 93932118,
+    "appImageBytes": 250443789,
+    "debBytes": 219335980,
+    "rpmBytes": null,
+    "localePakFiles": 55
+  }
+}

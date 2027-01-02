@@ -36,6 +36,7 @@ import { WebDevice } from './Application/Device/WebDevice'
 import { StartApplication } from './Application/Device/StartApplication'
 import { WebApplicationGroup } from './Application/WebApplicationGroup'
 import { WebOrDesktopDevice } from './Application/Device/WebOrDesktopDevice'
+import type { DesktopExports } from './Application/Device/DesktopExports'
 import { WebApplication } from './Application/WebApplication'
 import { createRoot, Root } from 'react-dom/client'
 import { ElementIds } from './Constants/ElementIDs'
@@ -128,4 +129,10 @@ if (IsWebPlatform) {
   }, ReactNativeWebViewInitializationTimeout)
 } else {
   window.startApplication = startApplication
+  // Expose the runtime values the desktop renderer needs so renderer.js can
+  // extend WebOrDesktopDevice without bundling a second copy of snjs/libsodium.
+  // Set at module evaluation time: renderer.js reads it when its own module
+  // evaluates, and index.html loads web/app.js first.
+  const desktopExports: DesktopExports = { WebOrDesktopDevice, Environment }
+  window.__desktopExports = desktopExports
 }

@@ -5,6 +5,7 @@ import { AppName, initializeStrings } from './javascripts/Main/Strings'
 import { isLinux, isMac, isWindows } from './javascripts/Main/Types/Platforms'
 import { isDev } from './javascripts/Main/Utils/Utils'
 import { createWindowState } from './javascripts/Main/Window'
+import { setupUpdates } from './javascripts/Main/UpdateManager'
 
 const deepLinkScheme = 'substandardnotes'
 
@@ -109,7 +110,15 @@ async function setupDeepLinking(app: Electron.App) {
 }
 
 async function finishApplicationInitialization({ app, shell, state }: { app: App; shell: Shell; state: AppState }) {
-  const keychainWindow = await Keychain.ensureKeychainAccess(state.store)
+  /**
+   * Probe the OS keyring in parallel with window creation instead of awaiting
+   * it here: on Linux this is a D-Bus/Secret Service round trip (50–300 ms).
+   * The renderer's first getKeychainValue/setKeychainValue awaits the same
+   * memoized probe (KeychainStore.checkAvailable), so the fail-closed
+   * semantics are preserved — secrets are never written before the probe
+   * succeeds.
+   */
+  void Keychain.ensureKeychainAccess(state.store)
 
   initializeStrings(app.getLocale())
 
@@ -125,12 +134,6 @@ async function finishApplicationInitialization({ app, shell, state }: { app: App
     await windowState.window.webContents.session.clearCache()
   }
 
-  /**
-   * Close the keychain window after the main window is created, otherwise the
-   * app will quit automatically
-   */
-  keychainWindow?.close()
-
   state.windowState = windowState
 
   if ((isWindows() || isLinux()) && state.windowState.trayManager.shouldMinimizeToTray()) {
@@ -144,4 +147,16 @@ async function finishApplicationInitialization({ app, shell, state }: { app: App
   }
 
   void windowState.window.loadURL(state.startUrl)
+
+  /**
+   * Keep electron-updater entirely out of the boot path: requiring the module
+   * and checking for updates happens 12s after the first page load (or on a
+   * manual menu check), and automatic checks respect a 12h cooldown persisted
+   * in the store. The duplicate check on window 'show' was removed.
+   */
+  windowState.window.webContents.once('did-finish-load', () => {
+    setTimeout(() => {
+      setupUpdates(windowState.window, state)
+    }, 12_000)
+  })
 }

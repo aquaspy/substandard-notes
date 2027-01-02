@@ -104,3 +104,84 @@ test('renderer bundles contain no free require calls', async (t) => {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
 })
+
+function listFilesRecursive(directory: string): string[] {
+  const entries: string[] = []
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name)
+    if (entry.isDirectory()) {
+      entries.push(...listFilesRecursive(fullPath))
+    } else {
+      entries.push(fullPath)
+    }
+  }
+  return entries
+}
+
+test('desktop build copies the web dist without source maps', async (t) => {
+  t.timeout(600_000)
+
+  const desktopRoot = findDesktopRoot(__dirname)
+  const webDist = path.join(desktopRoot, '..', 'web', 'dist')
+  if (!fs.existsSync(webDist)) {
+    t.pass('web dist is not built; nothing to copy')
+    return
+  }
+
+  // copy-webpack-plugin v14 ignored globOptions.ignore on the web dist copy,
+  // leaking 9.1 MB of .map files into app/dist/web (and the app.asar). The
+  // pattern now filters resource paths directly; this test builds the main
+  // config into a temp dir and asserts no .map file is copied.
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sn-desktop-main-bundle-'))
+  t.teardown(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  })
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const prodConfig = require(path.join(desktopRoot, 'desktop.webpack.prod.js')) as (
+      env: Record<string, never>,
+    ) => webpack.Configuration[]
+    const mainConfig = prodConfig({}).find((config) => {
+      const entry = config.entry as Record<string, string> | undefined
+      return entry !== undefined && 'index' in entry
+    })
+    t.truthy(mainConfig, 'prod config must include the main (index) config')
+    const config = {
+      ...mainConfig,
+      output: {
+        ...mainConfig.output,
+        path: tmpDir,
+      },
+    } as webpack.Configuration
+
+    await new Promise<void>((resolvePromise, reject) => {
+      webpack(config, (error, stats) => {
+        if (error) {
+          reject(error)
+        } else if (stats?.hasErrors()) {
+          reject(new Error(stats.toString()))
+        } else {
+          resolvePromise()
+        }
+      })
+    })
+
+    const copiedWebDir = path.join(tmpDir, 'web')
+    t.true(fs.existsSync(copiedWebDir), 'the web dist should have been copied')
+    const copiedFiles = listFilesRecursive(copiedWebDir)
+    t.true(copiedFiles.length > 0, 'the copied web dir must not be empty')
+    const copiedMaps = copiedFiles.filter((file) => file.endsWith('.map'))
+    t.deepEqual(copiedMaps, [], 'no .map file may be copied into the desktop build')
+
+    const webDistMaps = listFilesRecursive(webDist).filter((file) => file.endsWith('.map'))
+    if (webDistMaps.length > 0) {
+      t.true(
+        copiedFiles.length < listFilesRecursive(webDist).length,
+        'source maps present in the web dist must have been excluded from the copy',
+      )
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})

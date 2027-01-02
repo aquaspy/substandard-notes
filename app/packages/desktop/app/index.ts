@@ -1,17 +1,14 @@
 /* eslint-disable no-console */
 import { app, ipcMain, shell } from 'electron'
 import log from 'electron-log'
-import fs from 'fs-extra'
+import fs from 'fs'
 import path from 'path'
 import './@types/modules'
 import { initializeApplication } from './application'
-import { enableExperimentalFeaturesForFileAccessFix } from './enableExperimentalWebFeatures'
 import { CommandLineArgs } from './javascripts/Shared/CommandLineArgs'
 import { setupTesting } from './javascripts/Main/Utils/Testing'
 import { isTesting } from './javascripts/Main/Utils/Utils'
 import { isLinux } from './javascripts/Main/Types/Platforms'
-
-enableExperimentalFeaturesForFileAccessFix()
 
 if (isLinux()) {
   /** Prefer Wayland when the session exposes it, with an automatic X11 fallback. */

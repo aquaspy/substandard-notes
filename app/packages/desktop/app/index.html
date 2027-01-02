@@ -30,10 +30,13 @@
     <link rel="stylesheet" media="all" href="web/app.css" />
     <link rel="stylesheet" media="all" href="stylesheets/renderer.css" />
 
+    <!-- theme-boot.js stays synchronous in <head> so the cached theme is
+         painted before first paint (no white flash). The rest are deferred:
+         they execute in order after parsing, letting the HTML parse proceed. -->
     <script src="web/theme-boot.js"></script>
-    <script src="javascripts/renderer/buffer-polyfill.js"></script>
-    <script src="web/app.js"></script>
-    <script src="javascripts/renderer/renderer.js"></script>
+    <script defer src="javascripts/renderer/buffer-polyfill.js"></script>
+    <script defer src="web/app.js"></script>
+    <script defer src="javascripts/renderer/renderer.js"></script>
   </head>
 
   <body>
