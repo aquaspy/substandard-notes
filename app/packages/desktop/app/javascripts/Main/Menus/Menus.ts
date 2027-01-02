@@ -1,5 +1,14 @@
 import { AppState } from '../../../AppState'
-import { app, BrowserWindow, ContextMenuParams, dialog, Menu, MenuItemConstructorOptions, shell, WebContents } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  ContextMenuParams,
+  dialog,
+  Menu,
+  MenuItemConstructorOptions,
+  shell,
+  WebContents,
+} from 'electron'
 import { Store } from '../Store/Store'
 import { StoreKeys } from '../Store/StoreKeys'
 import { appMenu as str, contextMenu } from '../Strings'

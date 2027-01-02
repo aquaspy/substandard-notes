@@ -146,7 +146,10 @@ test('desktop build copies the web dist without source maps', async (t) => {
       const entry = config.entry as Record<string, string> | undefined
       return entry !== undefined && 'index' in entry
     })
-    t.truthy(mainConfig, 'prod config must include the main (index) config')
+    if (!mainConfig) {
+      t.fail('prod config must include the main (index) config')
+      return
+    }
     const config = {
       ...mainConfig,
       output: {
