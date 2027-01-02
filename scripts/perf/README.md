@@ -96,13 +96,39 @@ model and SDK.
 
 ## Desktop shells
 
+### Tauri vs Electron 0.8
+
+The authoritative Fase 4 protocol is [`tauri-vs-electron-0.8.md`](tauri-vs-electron-0.8.md).
+It covers the shared web build and SHA-256 manifests, an isolated Docker volume,
+the real SNJS 300-note seed, signed-in profile templates, mandatory smoke rounds,
+five online plus five offline rounds per client, raw JSON preservation, manual
+functional/security gates, package sizes and the pre-registered Go/No-Go rule.
+
+`measure-desktop-0.8.mjs` runs one round; `seed-desktop-benchmark.mjs` creates the
+real dataset; `summarize-desktop-0.8.mjs` replaces only the runbook's results
+markers. The Electron transport retains events in a page queue until CDP consumes
+them. Run validation rejects late installation, missing input samples, incomplete
+whole-tree RSS/PSS, missing formal idle CPU and explicitly unsandboxed runs.
+
+**Status:** static checks and seven lightweight tests pass. **Benchmarking is
+deferred by the user while Tauri security and functionality are completed first.**
+Builds and a seed attempt were started, but the seed was interrupted; no smoke or
+formal benchmark completed and there is no performance evidence. Do not resume
+this protocol without explicit user authorization. The seed now explicitly uses
+`chromiumSandbox: true` because Playwright otherwise adds `--no-sandbox`.
+Run the lightweight checks with:
+
+```bash
+node --test scripts/perf/desktop-benchmark-utils.test.mjs
+```
+
 The Tauri prototype, the minimal Electron wrapper and the desktop client all
 print `READY <ms>` when their page finishes loading. The desktop client does it
 when `SUBSTANDARD_NOTES_MEASURE` is set.
 
 ```bash
 node scripts/perf/measure-desktop.mjs --runs 5 --label tauri --out /tmp/opencode/perf/tauri.json \
-  -- clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080
+  -- clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080/api
 
 node scripts/perf/measure-desktop.mjs --runs 5 --label electron --out /tmp/opencode/perf/electron.json \
   -- clients/electron-min/node_modules/.bin/electron clients/electron-min --server http://localhost:8080
@@ -112,10 +138,11 @@ node scripts/perf/measure-desktop.mjs --runs 3 --label desktop --out /tmp/openco
   --ozone-platform=x11 --experimental-user-data-path /tmp/opencode/desktop-profile
 ```
 
-The desktop command expects a built app at `app/packages/desktop/app/dist`, a
-`user-preferences.json` with `useNativeKeychain: false` in the profile, and
-`ELECTRON_OZONE_PLATFORM_HINT=x11 GDK_BACKEND=x11 SUBSTANDARD_NOTES_MEASURE=1` in the
-environment.
+The legacy desktop command expects a built app at `app/packages/desktop/app/dist`,
+a prepared profile and `ELECTRON_OZONE_PLATFORM_HINT=x11 GDK_BACKEND=x11
+SUBSTANDARD_NOTES_MEASURE=1` in the environment. New 0.8 comparisons must follow
+the runbook above and keep the native keychain enabled; do not use the legacy
+`useNativeKeychain: false` setting.
 
 The harness waits for `READY`, idles for 60 seconds, then sums RSS over the
 process tree. It kills the process group afterwards. A desktop session is

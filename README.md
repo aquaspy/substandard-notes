@@ -68,6 +68,27 @@ A native iOS app would need an Apple Developer Program membership, which costs *
 - **One shared client.** Web, Electron and Android load the same plain-text client. Tauri remains an experiment.
 - **Self-hosted by default.** The default deployment is a two-container Compose stack you run yourself, not a hosted account.
 
+## Compatibility with official Standard Notes
+
+Compatibility is explicit and deliberate. The following are **guaranteed compatible** with the official Standard Notes client and server:
+
+- **Encryption protocol `004`** — Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption.
+- **Key derivation and `key_params`** — same shape and semantics as the official client.
+- **Payload and encrypted item formats** — items, payloads and encrypted strings are stored and synced identically.
+- **Auth/sync API contract** — sign-in, sign-up, session refresh and sync request/response shapes match the official `home-server` API.
+- **Backup/export JSON** — a backup exported here imports into the official client, and an official-client backup imports here.
+
+The following are **incompatible by design** and will not be added:
+
+- The hosted `standardnotes.com` service and accounts on it.
+- Billing, plans, subscriptions and purchase prompts.
+- Super Editor, extensions, iframes, components and plugins.
+- Binary attachments / Files.
+- Folders, vaults and smart views.
+- Cluster infrastructure (MySQL, Redis, S3, gRPC) in the default `home-server` path.
+
+See `AGENTS.md` for the full compatibility rules that govern contributions.
+
 ## Self-host with Docker
 
 Requirements: Docker Engine with Compose, or Podman with the Docker-compatible API. The stack exposes one HTTP port and stores data in a named volume. It does not bundle Nginx or another reverse proxy.

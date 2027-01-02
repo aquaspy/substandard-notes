@@ -8,7 +8,7 @@
  *
  * Usage:
  *   node scripts/perf/measure-desktop.mjs --runs 5 --out /tmp/opencode/perf/tauri.json \
- *     -- ./clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080
+ *     -- ./clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080/api
  */
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
