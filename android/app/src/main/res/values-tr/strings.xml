@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="biometric_prompt_title">Notlarınıza erişmek için biyometri gereklidir.</string>
+    <string name="biometric_failed_title">Başarısız</string>
+    <string name="biometric_failed_message">Kimlik doğrulanamadı. Yeniden denemek için dokunun.</string>
+    <string name="biometric_lockout_message">Kimlik doğrulanamadı. Yeniden denemek için 30 saniye bekleyin.</string>
+    <string name="exit_app_title">Uygulamayı kapat</string>
+    <string name="exit_app_message">Uygulamayı kapatmak ister misiniz?</string>
+    <string name="cancel">İptal</string>
+    <string name="exit_app_action">Kapat</string>
+    <string name="open_url_error_title">Açılamadı</string>
+    <string name="webview_error_title">Uygulama yüklenemedi</string>
+    <string name="webview_error_message">Lütfen Android System Webview uygulamanızın son sürüme güncellenmiş olduğundan emin olun</string>
+    <string name="webview_error_action">Güncelle</string>
+    <string name="open_url_error_message">%1$s URL adresi açılamadı.</string>
+</resources>

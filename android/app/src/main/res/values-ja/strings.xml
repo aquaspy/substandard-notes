@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="biometric_prompt_title">メモにアクセスするには生体認証が必要です。</string>
+    <string name="biometric_failed_title">失敗</string>
+    <string name="biometric_failed_message">認証に失敗しました。タップしてもう一度試してください。</string>
+    <string name="biometric_lockout_message">認証に失敗しました。30秒後にもう一度試してください。</string>
+    <string name="exit_app_title">アプリを終了</string>
+    <string name="exit_app_message">アプリを閉じますか?</string>
+    <string name="cancel">キャンセル</string>
+    <string name="exit_app_action">閉じる</string>
+    <string name="open_url_error_title">開けません</string>
+    <string name="webview_error_title">アプリを読み込めませんでした</string>
+    <string name="webview_error_message">Android System Webviewが最新バージョンに更新されていることを確認してください。</string>
+    <string name="webview_error_action">更新</string>
+    <string name="open_url_error_message">URL %1$sを開けません。</string>
+</resources>

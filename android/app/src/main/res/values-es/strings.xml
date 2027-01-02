@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="biometric_prompt_title">Se requiere autenticación biométrica para acceder a sus notas.</string>
+    <string name="biometric_failed_title">Sin éxito</string>
+    <string name="biometric_failed_message">Error de autenticación. Pulse para volver a intentar.</string>
+    <string name="biometric_lockout_message">Error de autenticación. Espere 30 segundos para volver a intentar.</string>
+    <string name="exit_app_title">Cerrar la aplicación</string>
+    <string name="exit_app_message">¿Desea cerrar la aplicación?</string>
+    <string name="cancel">Cancelar</string>
+    <string name="exit_app_action">Cerrar</string>
+    <string name="open_url_error_title">No se puede abrir</string>
+    <string name="webview_error_title">No se pudo cargar la aplicación</string>
+    <string name="webview_error_message">Asegúrese de que Android System Webview está actualizado a la última versión</string>
+    <string name="webview_error_action">Actualizar</string>
+    <string name="open_url_error_message">No se puede abrir la URL %1$s.</string>
+</resources>

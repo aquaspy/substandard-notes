@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Substandard Notes</string>
+    <string name="biometric_prompt_title">Biometrics are required to access your notes.</string>
+    <string name="biometric_failed_title">Unsuccessful</string>
+    <string name="biometric_failed_message">Authentication failed. Tap to try again.</string>
+    <string name="biometric_lockout_message">Authentication failed. Wait 30 seconds to try again.</string>
+    <string name="exit_app_title">Close app</string>
+    <string name="exit_app_message">Do you want to close the app?</string>
+    <string name="cancel">Cancel</string>
+    <string name="exit_app_action">Close</string>
+    <string name="open_url_error_title">Unable to Open</string>
+    <string name="webview_error_title">Could not load app</string>
+    <string name="webview_error_message">Please make sure your Android System Webview is updated to the latest version</string>
+    <string name="webview_error_action">Update</string>
+    <string name="open_url_error_message">Unable to open URL %1$s.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="biometric_prompt_title">Für den Zugriff auf deine Notizen sind biometrische Daten erforderlich.</string>
+    <string name="biometric_failed_title">Gescheitert</string>
+    <string name="biometric_failed_message">Die Authentifizierung ist fehlgeschlagen. Hier tippen, um es erneut zu versuchen.</string>
+    <string name="biometric_lockout_message">Die Authentifizierung ist fehlgeschlagen. Bitte warte 30 Sekunden und versuche es anschließend erneut.</string>
+    <string name="exit_app_title">App schließen</string>
+    <string name="exit_app_message">Möchtest du die App schließen?</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="exit_app_action">Schließen</string>
+    <string name="open_url_error_title">Öffnen nicht möglich</string>
+    <string name="webview_error_title">App konnte nicht geladen werden</string>
+    <string name="webview_error_message">Bitte vergewissere dich, dass dein Android System WebView auf die neueste Version aktualisiert wurde.</string>
+    <string name="webview_error_action">Aktualisieren</string>
+    <string name="open_url_error_message">Die URL %1$s konnte nicht geöffnet werden.</string>
+</resources>

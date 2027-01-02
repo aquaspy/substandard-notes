@@ -1,0 +1,16 @@
+# Gradle / Android Studio
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Signing: never commit release keystores or secrets.
+# debug.keystore is the well-known public Android debug key and is committed on purpose.
+*.keystore
+!debug.keystore
+keystore.keystore
+
+# Generated web assets (copied from app/packages/web/dist by the syncWebAssets Gradle task)
+app/build/
