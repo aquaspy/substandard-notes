@@ -1,9 +1,0 @@
-<resources>
-    <string name="app_name">Substandard Notes</string>
-
-    <string name="asset_statements" translatable="false">
-[{
-  \"include\": \"https://substandardnotes.com/.well-known/assetlinks.json\"
-}]
-</string>
-</resources>

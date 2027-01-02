@@ -60,7 +60,7 @@ available and the emulator boots headless.
 system-image packages. Use `android emulator create <profile>` instead. The AUR
 profile script points `ANDROID_HOME` at `/opt/android-sdk`, while the SDK lives in
 `~/Android/Sdk`, so override it in the shell or rely on
-`android/packages/mobile/android/local.properties`.
+`android/local.properties`.
 
 Result: **VERIFIED**.
 

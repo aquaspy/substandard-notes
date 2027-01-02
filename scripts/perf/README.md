@@ -193,8 +193,9 @@ node scripts/e2e/android-webview.mjs
 It registers an account, creates a note, reloads and asserts the note survives.
 The WebView must point at a reachable server. For an emulator, the tested patch
 was `window.defaultSyncServer = "http://10.0.2.2:8080/api"` in
-`app/packages/mobile/html/Web.bundle/src/index.html`, then
-`yarn workspace @standardnotes/mobile bundle:web` and a Gradle rebuild.
+`android/app/src/main/assets/mobile-index.html`, then a Gradle rebuild
+(`cd android && ./gradlew assembleProdDebug`; run `cd app && yarn build:web`
+first so the `syncWebAssets` task packages fresh web assets).
 
 ## End-to-end check
 

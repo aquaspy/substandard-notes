@@ -13,12 +13,12 @@ Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standa
 | --- | --- |
 | **Web** | The primary target. Static client served by the Docker stack, with support for a custom server on another origin. |
 | **Desktop (Electron)** | Official Electron 45.8.2 client with sandbox, context isolation, typed IPC, Wayland auto-detection and spellcheck. Releases build Linux AppImage, deb and rpm, Windows NSIS and unsigned macOS dmg and zip. |
-| **Android** | Active target. A thin React Native WebView shell with Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backup import/export. It needs Android System WebView (or Chrome) 111 or newer. Release APKs are signed in CI when the keystore secrets are configured. |
+| **Android** | Active target. A thin Kotlin + WebView shell (no React Native/Hermes) with an AndroidKeyStore keychain, BiometricPrompt biometrics, `FLAG_SECURE`, SQLite WAL storage and JSON backup import/export. Universal APK of ~2.6 MB. It needs Android System WebView (or Chrome) 111 or newer. Release APKs are signed in CI when the keystore secrets are configured. |
 | **iOS** | No native app yet. Use the web app as a PWA in Safari. |
 
 ## Stack
 
-Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3, Babel 8, Jest 30 and ESLint 9 flat config. Web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell runs React Native 0.89.1 on Babel 7. The home-server is TypeScript compiled to JavaScript on Node.js, with one SQLite database (TypeORM 1.1.4 and `better-sqlite3` 13.2.0) and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
+Node.js 24.24.0 and Yarn 4.19.0 build both trees. Web, desktop and the shared packages use TypeScript 6.0.3, Babel 8, Jest 30 and ESLint 9 flat config. Web styling uses Tailwind CSS 4.3.5 and Sass 2.3.0. Web runs React 19.3.1, desktop runs Electron 45.8.2, and the Android shell is native Kotlin around the system WebView (no React Native, Hermes or Metro). The home-server is TypeScript compiled to JavaScript on Node.js, with one SQLite database (TypeORM 1.1.4 and `better-sqlite3` 13.2.0) and an in-memory cache. Client encryption stays on Standard Notes protocol 004 with `libsodium-wrappers` 0.7.10.
 
 ### iOS status
 
@@ -48,7 +48,7 @@ A native iOS app would need an Apple Developer Program membership, which costs *
 - Runtime configuration through `config.js`, with no rebuild needed for a server URL change.
 - Web client that supports a custom server on another origin.
 - Electron desktop with sandbox, context isolation, no Node integration, strict CSP, Wayland support, configurable spellcheck and Electron safeStorage keychain encryption.
-- Android shell with Keychain, biometrics, screenshot blocking, MMKV 4 storage, AsyncStorage 3 note storage and JSON backup import/export.
+- Android shell in Kotlin + WebView with an AndroidKeyStore keychain, BiometricPrompt biometrics, `FLAG_SECURE` screenshot blocking, SQLite WAL note storage and JSON backup import/export.
 
 ## Non-goals
 
@@ -273,7 +273,8 @@ The default server path has no MySQL, Redis, LocalStack, files service, S3, SQS,
 Repository layout:
 
 ```text
-app/                    web client, shared packages, Electron desktop and Android shell
+app/                    web client, shared packages and Electron desktop
+android/                Kotlin + WebView Android client
 server/                 home-server and shared server packages
 docker/                 Dockerfiles, web static server and server entrypoint
 clients/                minimal Electron comparison shell (legacy benchmark control)
@@ -300,7 +301,9 @@ The desktop client encrypts session data with Electron safeStorage and stores th
 
 ### Android
 
-The Android client is a thin React Native 0.89.1 WebView around the same web client. The native layer provides Keychain, biometrics, `FLAG_SECURE` screenshot blocking, MMKV 4 metadata storage, AsyncStorage 3 note storage, JSON backup import/export and text sharing. It has no billing, store-review prompt or attachment/file-viewer flow. The app supports Android 9 (API 28) and newer and relies on the system WebView, so it needs Android System WebView (or Chrome) 111 or newer. A device stuck on an older WebView may not apply the Tailwind CSS 4 styles correctly. Check a device with `adb shell dumpsys package com.google.android.webview | grep versionName`. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug APK.
+The Android client (`android/`) is a thin **Kotlin + WebView** shell around the same web client — no React Native, Hermes, Metro or native `.so` libraries. A single `MainActivity` hosts a WebView that loads `app/packages/web/dist` through `WebViewAssetLoader` from the virtual HTTPS origin `https://appassets.androidplatform.net` (accepted by the home-server CORS allowlist), with file/content access disabled, mixed content blocked and DevTools enabled only in debug builds. The native layer provides an **AndroidKeyStore** keychain (AES-256-GCM, hardware-backed, fail-closed — never plaintext or localStorage), **BiometricPrompt** biometrics, `FLAG_SECURE` screenshot blocking, **SQLite WAL** note storage with real batch queries, JSON backup import/export and text sharing via FileProvider/MediaStore. The JS bridge (`mobile-bridge.js`) preserves the `window.reactNativeDevice` / `window.ReactNativeWebView` contract, so the web client needs no Android-specific changes. It has no billing, store-review prompt or attachment/file-viewer flow. The app supports Android 9 (API 28) and newer and relies on the system WebView, so it needs Android System WebView (or Chrome) 111 or newer. A device stuck on an older WebView may not apply the Tailwind CSS 4 styles correctly. Check a device with `adb shell dumpsys package com.google.android.webview | grep versionName`. Release builds can be signed with a project keystore through GitHub Actions secrets; without secrets, CI falls back to a debug-signed APK. See `android/README.md` for build, test, signing and architecture details.
+
+**Release 0.8 measurements** (emulator, 5 rounds per side; full data in `scripts/perf/android-0.8-results.md` and `scripts/perf/android-0.8-baseline.json`): the universal release APK went from **68.24 MiB** (React Native) to **2.57 MiB** (Kotlin + WebView, –96.2%, 26.5× smaller), the debug APK from 152.53 MiB to 10.71 MiB, and idle memory (TOTAL PSS median) dropped **–27.4%** (~35 MB less, from 122.59 MiB to 88.95 MiB) by removing the Hermes + React Native runtime. The release APK contains zero `.map` files and zero native libraries, enforced by the `verifyProdReleaseApk` Gradle gate. Together with the Electron desktop AppImage at **96.0 MiB** (down from 238.8 MiB), these are the measured 0.8 client numbers.
 
 ### iOS
 
@@ -311,8 +314,8 @@ There is no supported or released native iOS client yet. Use the web app as a PW
 - Desktop `app/dist` after removing source maps: about **8.3 MB**.
 - Electron cold start to `did-finish-load` (`SUBSTANDARD_NOTES_MEASURE=1`): **240 to 246 ms** on the test host.
 - Electron idle RSS across processes: about **861 MB**.
-- Linux release artifacts: AppImage about **123 MB**, deb about **99 MB**, rpm about **88 MB**.
-- Android release APK with R8: about **56 MB**; debug APK about **133 MB**.
+- Linux release artifacts (0.8 measured): AppImage **96.0 MiB**, deb **96.6 MiB** (down from 238.8 / 209.2 MiB).
+- Android release APK (Kotlin + WebView, R8): **2.57 MiB** universal (was 68.24 MiB with React Native); debug APK **10.71 MiB**. Zero native `.so` libraries and zero source maps, enforced by `verifyProdReleaseApk`.
 - Home-server sync (`scripts/perf/sync-benchmark.mjs`, 8 clients with 25 writes and 10 reads each on Node 24.24.0): **234.91 write requests per second** (p50 33.04 ms) and **333.98 read requests per second** (p50 17.95 ms). All 200 items were stored with zero mismatches and `PRAGMA integrity_check` returned `ok`. The server keeps the HTTP mutation lock, WAL mode, `BEGIN IMMEDIATE` transactions and `PRAGMA synchronous=FULL`.
 
 The web server serves compressed assets, per-representation ETags, `304` responses and `no-cache` on fixed asset names. The harness in `scripts/perf/` records the baseline and the checks. Start with `scripts/perf/README.md`.
@@ -339,17 +342,16 @@ node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop lint
 node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop ava
 ```
 
-Android:
+Android (Kotlin + WebView shell in `android/`):
 
 ```bash
 cd app
-node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile bundle:web
-node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile android:bundle
-cd packages/mobile/android
-./gradlew assembleProdDebug
+node .yarn/releases/yarn-4.19.0.cjs build:web
+cd ../android
+./gradlew testProdDebugUnitTest assembleProdDebug
 ```
 
-For a signed release APK, provide `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEYSTORE_ALIAS` and `ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD`, place the keystore at `android/app/keystore.keystore`, then run `./gradlew assembleProdRelease`. CI decodes `ANDROID_KEYSTORE_BASE64` into that path.
+The `syncWebAssets` Gradle task copies `app/packages/web/dist` into the APK automatically (excluding `*.map`), so `build:web` must run first. For a signed release APK, provide `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEYSTORE_ALIAS` and `ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD`, place the keystore at `android/app/keystore.keystore`, then run `./gradlew assembleProdRelease verifyProdReleaseApk`. CI decodes `ANDROID_KEYSTORE_BASE64` into that path; without secrets, the release build falls back to the public debug key. See `android/README.md` for the full guide.
 
 Server:
 
@@ -390,7 +392,7 @@ For a manual server without Docker, see `server/README.md`.
 - Registration is open by default. Set `DISABLE_USER_REGISTRATION=true` on a public instance.
 - Plain HTTP is for localhost only. Use HTTPS for remote access so Web Crypto and cookies work.
 - The home-server uses one SQLite database through `better-sqlite3` and an in-memory cache. Run one instance per data volume.
-- Android uses Keychain, biometrics, `FLAG_SECURE`, MMKV 4, AsyncStorage 3 and JSON backups. It does not upload attachments.
+- Android uses an AndroidKeyStore-backed keychain (AES-256-GCM, fail-closed — never plaintext or localStorage), BiometricPrompt biometrics, `FLAG_SECURE` and JSON backups. It does not upload attachments.
 - Android uses the system WebView and needs version 111 or newer (Android System WebView or Chrome). `minSdk` stays at 28 (Android 9), so an Android 9 device whose WebView was never updated may not render the client correctly.
 - The desktop client encrypts session data with Electron safeStorage and stores the ciphertext in `keychain.safe.json` with `0600` permissions. macOS and Linux use an OS keyring key; Windows uses DPAPI. On Linux it refuses safeStorage's hardcoded-password fallback and never falls back to plaintext or localStorage. The renderer has no Node or remote module access. Users upgrading from the keytar build must sign in once because old keytar entries are not migrated.
 - Transactional email, email backups, billing, analytics and attachment storage are not part of the default path.

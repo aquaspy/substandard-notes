@@ -512,13 +512,13 @@ test('theme-boot.js falls back to cachedThemes when the boot cache is corrupt', 
 test('mobile shell paints the boot background instead of always black', () => {
   const mobileSrc = path.join(
     path.dirname(fileURLToPath(import.meta.url)),
-    '../../app/packages/mobile/html/Web.bundle/src',
+    '../../android/app/src/main/assets',
   )
-  const index = fs.readFileSync(path.join(mobileSrc, 'index.html'), 'utf8')
+  const index = fs.readFileSync(path.join(mobileSrc, 'mobile-index.html'), 'utf8')
 
   assert.ok(index.includes('var(--sn-boot-background, black)'), 'mobile body must use the boot background')
-  const bootTag = index.indexOf('<script src="web-src/theme-boot.js"></script>')
-  const cssTag = index.indexOf('<link rel="stylesheet" href="web-src/app.css" />')
+  const bootTag = index.indexOf('<script src="theme-boot.js"></script>')
+  const cssTag = index.indexOf('<link rel="stylesheet" href="app.css" />')
   assert.ok(
     bootTag !== -1 && cssTag !== -1 && cssTag < bootTag,
     'app.css must load before theme-boot.js so boot theme links cascade after it',

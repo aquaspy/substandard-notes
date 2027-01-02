@@ -43,6 +43,7 @@ Run the checks that cover the tree you touched before considering the work done:
 | `app/` (web, snjs, sncrypto, shared) | `golden:crypto`, `golden:sync`, `e2e:mocha`, plus the package's own `lint`/`test` |
 | `server/` | `lint`, `build`, `test` for the affected packages |
 | `docker/` | `node --test docker/web/server.test.mjs` |
+| `android/` | `./gradlew testProdDebugUnitTest assembleProdDebug` (from `android/`, after `build:web`) |
 
 Commands (from the repo root unless noted):
 
@@ -61,6 +62,11 @@ node .yarn/releases/yarn-4.19.0.cjs test
 
 # docker tree
 node --test docker/web/server.test.mjs
+
+# android tree (Kotlin + WebView shell; run `build:web` in app/ first so
+# the syncWebAssets Gradle task can package app/packages/web/dist)
+cd android
+./gradlew testProdDebugUnitTest assembleProdDebug
 ```
 
 `golden:sync` and `e2e:mocha` start a disposable home-server on port 3123 with a fresh SQLite database and need a system Chrome/Chromium (override with `CHROME_PATH`).

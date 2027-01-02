@@ -149,8 +149,6 @@ jobs:
           "$SDKMANAGER" --install \
             "platforms;android-37.0" \
             "build-tools;37.0.0" \
-            "ndk;28.2.13676358" \
-            "cmake;3.22.1" \
             "system-images;android-36;google_apis;x86_64"
 
       - uses: actions/setup-node@v4
@@ -161,18 +159,15 @@ jobs:
         working-directory: app
         env:
           YARN_ENABLE_SCRIPTS: 'false'
-        run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/mobile @standardnotes/snjs @standardnotes/web
+        run: node .yarn/releases/yarn-4.19.0.cjs workspaces focus @standardnotes/snjs @standardnotes/web
 
-      - name: Build web client and Android bundle
+      - name: Build web client
         working-directory: app
-        run: |
-          node .yarn/releases/yarn-4.19.0.cjs build:web
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile bundle:web
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile android:bundle
+        run: node .yarn/releases/yarn-4.19.0.cjs build:web
 
-      - name: Build debug APK
-        working-directory: app/packages/mobile/android
-        run: ./gradlew :app:assembleProdDebug -PversionName=0.1.0-dev -PversionCode=1
+      - name: Unit tests and debug APK
+        working-directory: android
+        run: ./gradlew :app:testProdDebugUnitTest :app:assembleProdDebug -PversionName=0.1.0-dev -PversionCode=1
 
       - name: Install e2e driver dependencies
         run: npm ci --prefix scripts/e2e
@@ -190,7 +185,7 @@ jobs:
           force-avd-creation: true
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node scripts/e2e/android-launch.mjs --apk app/packages/mobile/android/app/build/outputs/apk/prod/debug/app-prod-debug.apk --variant debug --screenshot android-launch-debug.png
+          script: node scripts/e2e/android-launch.mjs --apk android/app/build/outputs/apk/prod/debug/app-prod-debug.apk --variant debug --screenshot android-launch-debug.png
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -232,12 +227,11 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop ava
 
-      - name: Typecheck web, desktop and mobile
+      - name: Typecheck web and desktop
         working-directory: app
         run: |
           node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/web tsc
           node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/desktop tsc
-          node .yarn/releases/yarn-4.19.0.cjs workspace @standardnotes/mobile tsc
 
   typecheck-ts7:
     name: TypeScript 7 optional typecheck
@@ -268,7 +262,6 @@ jobs:
           "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" --version
           "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" -p packages/web/tsconfig.json --noEmit
           "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" -p packages/desktop/tsconfig.json --noEmit
-          "$RUNNER_TEMP/ts7/node_modules/.bin/tsc" -p packages/mobile/tsconfig.json --noEmit
 
   server-lint-test:
     name: Server lint, test and build
@@ -316,8 +309,8 @@ jobs:
         run: |
           node - <<'NODE'
           const fs = require('fs')
-          // Runtime packages that can ship in the web/desktop/mobile bundle.
-          // Build tooling (tar/node-forge/electron tooling, RN CLI etc.) is reported in the artifact but is not a gate.
+          // Runtime packages that can ship in the web/desktop bundle.
+          // Build tooling (tar/node-forge/electron tooling etc.) is reported in the artifact but is not a gate.
           const allow = new Set([
             'dompurify',
             'lodash',

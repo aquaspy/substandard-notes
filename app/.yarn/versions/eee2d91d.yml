@@ -1,7 +1,6 @@
 undecided:
   - "@standardnotes/desktop"
   - "@standardnotes/icons"
-  - "@standardnotes/mobile"
   - "@standardnotes/styles"
   - "@standardnotes/toast"
   - "@standardnotes/advanced-checklist"
