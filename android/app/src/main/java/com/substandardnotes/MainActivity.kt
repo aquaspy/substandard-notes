@@ -503,9 +503,13 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
             }
             // The web app consumes these as CSS px; WebView CSS px map 1:1 to
             // device-independent px, so convert physical px to dp.
+            // documentElement is null when this runs before the page DOM exists
+            // (cold start); onPageFinished/onAppLoaded re-apply once it does.
             val js = """
                 (function() {
-                    var s = document.documentElement.style;
+                    var el = document.documentElement;
+                    if (!el) { return; }
+                    var s = el.style;
                     s.setProperty('--safe-area-inset-top', '${pxToDp(lastInsetTop.coerceAtLeast(0))}px');
                     s.setProperty('--safe-area-inset-bottom', '${pxToDp(lastInsetBottom.coerceAtLeast(0))}px');
                     s.setProperty('--safe-area-inset-left', '${pxToDp(lastInsetLeft.coerceAtLeast(0))}px');

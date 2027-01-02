@@ -1,10 +1,18 @@
 #!/usr/bin/env node
 /**
  * Installs an Android APK, launches the app, waits for the login screen and
- * fails if the process dies or logcat shows a React/TypeError crash.
+ * fails if the process dies or logcat shows a crash.
+ *
+ * Targets the Kotlin + WebView shell (android/): activity
+ * com.substandardnotes/.MainActivity, WebView served from
+ * https://appassets.androidplatform.net via WebViewAssetLoader, and the
+ * WebView CDP socket (webview_devtools_remote_<pid>) for debug builds.
  *
  * Usage:
- *   node scripts/e2e/android-launch.mjs --apk <path> [--variant debug|release] [--screenshot <path>]
+ *   node scripts/e2e/android-launch.mjs [--apk <path>] [--variant debug|release] [--screenshot <path>]
+ *
+ * Without --apk, defaults to
+ *   android/app/build/outputs/apk/prod/<variant>/app-prod-<variant>.apk
  *
  * Environment:
  *   ADB_PATH      default "adb"
@@ -15,13 +23,15 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer-core'
 
 const APP_ID = 'com.substandardnotes'
-const ACTIVITY = `${APP_ID}/com.standardnotes.MainActivity`
+const ACTIVITY = `${APP_ID}/.MainActivity`
 const LOG = process.env.E2E_LOG || '/tmp/opencode/android-launch.log'
 const ADB = process.env.ADB_PATH || 'adb'
 const CDP_PORT = 9223
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 fs.mkdirSync(path.dirname(LOG), { recursive: true })
 fs.writeFileSync(LOG, '')
@@ -45,8 +55,19 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2))
-const apkPath = args.apk || process.env.APK_PATH
 const variant = args.variant || process.env.APK_VARIANT || 'debug'
+const defaultApkPath = path.join(
+  REPO_ROOT,
+  'android',
+  'app',
+  'build',
+  'outputs',
+  'apk',
+  'prod',
+  variant,
+  `app-prod-${variant}.apk`,
+)
+const apkPath = args.apk || process.env.APK_PATH || defaultApkPath
 const screenshotPath =
   args.screenshot ||
   process.env.ANDROID_LAUNCH_SCREENSHOT ||
@@ -106,7 +127,7 @@ function crashLines() {
   const logcat = tryAdb(['logcat', '-d']) || ''
   return logcat
     .split('\n')
-    .filter((line) => /TypeError|ReactSharedInternals|FATAL EXCEPTION|Unhandled JS Exception/i.test(line))
+    .filter((line) => /TypeError|ReactSharedInternals|FATAL EXCEPTION|Unhandled JS Exception|ANR in /i.test(line))
 }
 
 let browser
@@ -162,7 +183,9 @@ try {
 
     if (browser) {
       const pages = await browser.pages()
-      const page = pages.find((candidate) => /Web\.bundle|index\.html/i.test(candidate.url())) || pages[0]
+      const page =
+        pages.find((candidate) => /appassets\.androidplatform\.net|index\.html|Web\.bundle/i.test(candidate.url())) ||
+        pages[0]
       if (page) {
         lastText = await page.evaluate(() => document.body?.innerText || '').catch(() => '')
         if (/Sign in|Create free account|Sign in or register|Open account menu/i.test(lastText)) {
@@ -213,8 +236,9 @@ try {
     maxBuffer: 32 * 1024 * 1024,
   })
   fs.writeFileSync(screenshotPath, screenshot)
-  if (screenshot.length < 1000) {
-    throw new Error('screenshot is empty')
+  const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  if (screenshot.length < 1000 || !screenshot.subarray(0, 8).equals(PNG_MAGIC)) {
+    throw new Error('screenshot is empty or not a valid PNG')
   }
 
   log(`loginDetected=${loginDetected} cdp=${cdpAvailable} pid=${pid} screenshot=${screenshotPath}`)

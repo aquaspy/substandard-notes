@@ -2,11 +2,14 @@
 # Cold-start and memory measurement for a Substandard Notes Android build.
 #
 # Usage:
-#   scripts/perf/measure-android.sh --apk path/to/app-prod-debug.apk \
-#     --runs 5 --out /tmp/opencode/perf/android-baseline.json
+#   scripts/perf/measure-android.sh --apk path/to/app-prod-release.apk \
+#     --runs 5 --out /tmp/opencode/perf/android-kotlin.json
 #
 # Requires a booted emulator or device visible to adb. Reports am start -W
 # TotalTime and dumpsys meminfo TOTAL PSS after a short idle.
+#
+# The default component is com.substandardnotes/.MainActivity (the Kotlin +
+# WebView shell since 0.8); override with --package/--activity for older builds.
 set -euo pipefail
 
 APK=""
@@ -41,7 +44,10 @@ SDK=$("$ADB" shell getprop ro.build.version.sdk | tr -d '\r')
 TMP=$(mktemp)
 trap 'rm -f "$TMP"' EXIT
 
-echo "run	startup_ms	wait_ms	pss_kb" >&2
+# NOTE: $TMP holds ONLY data rows (one per run); the header below goes to
+# stderr. Every awk filter must therefore cover ALL rows — the Phase 0 version
+# used NR>1 filters that silently dropped run 1 from every summary statistic.
+echo "run\tstartup_ms\twait_ms\tpss_kb" >&2
 
 for i in $(seq 1 "$RUNS"); do
   "$ADB" shell am force-stop "$PKG"
@@ -51,14 +57,22 @@ for i in $(seq 1 "$RUNS"); do
   WAIT=$(printf '%s\n' "$START" | awk -F': ' '/^WaitTime:/{print $2; exit}')
   sleep 10
   PSS=$("$ADB" shell dumpsys meminfo "$PKG" | awk '/TOTAL PSS:/{print $3; exit}')
-  echo "$i	${TOTAL:-}	${WAIT:-}	${PSS:-}" >&2
+  echo "$i\t${TOTAL:-}\t${WAIT:-}\t${PSS:-}" >&2
   printf '%s\t%s\t%s\t%s\n' "$i" "${TOTAL:-0}" "${WAIT:-0}" "${PSS:-0}" >> "$TMP"
 done
 
-MEDIAN=$(awk -F'\t' 'NR>1{print $2}' "$TMP" | sort -n | awk '{a[NR]=$1} END {if (NR==0) print 0; else if (NR%2) print a[(NR+1)/2]; else printf "%.1f", (a[NR/2]+a[NR/2+1])/2}')
-MIN=$(awk -F'\t' 'NR>1{if(min==""||$2<min)min=$2} END{print min+0}' "$TMP")
-MAX=$(awk -F'\t' 'NR>1{if($2>max)max=$2} END{print max+0}' "$TMP")
-PSS_MEAN=$(awk -F'\t' 'NR>1{n++; s+=$4} END{if(n)printf "%.0f", s/n; else print 0}' "$TMP")
+# Prints "median mean min max" for the numbers on stdin (one per line).
+stats() {
+  sort -n | awk '{a[NR]=$1; s+=$1}
+    END {
+      if (NR==0) { print "0 0 0 0"; exit }
+      if (NR%2) median=a[(NR+1)/2]; else median=(a[NR/2]+a[NR/2+1])/2
+      printf "%s %.1f %s %s\n", median, s/NR, a[1], a[NR]
+    }'
+}
+
+read -r S_MED S_MEAN S_MIN S_MAX <<< "$(awk -F'\t' '{print $2}' "$TMP" | stats)"
+read -r P_MED P_MEAN P_MIN P_MAX <<< "$(awk -F'\t' '{print $4}' "$TMP" | stats)"
 
 if [ -n "$OUT" ]; then
   mkdir -p "$(dirname "$OUT")"
@@ -67,17 +81,18 @@ if [ -n "$OUT" ]; then
     printf '  "apk": "%s",\n' "$APK"
     printf '  "apkBytes": %s,\n' "$APK_BYTES"
     printf '  "package": "%s",\n' "$PKG"
+    printf '  "activity": "%s/%s",\n' "$PKG" "$ACTIVITY"
     printf '  "device": "%s",\n' "$DEVICE"
     printf '  "sdk": "%s",\n' "$SDK"
-    printf '  "summary": {"runs": %d, "startupMs": {"median": %s, "min": %s, "max": %s}, "pssKb": {"mean": %s}},\n' \
-      "$RUNS" "$MEDIAN" "$MIN" "$MAX" "$PSS_MEAN"
+    printf '  "summary": {"runs": %d, "startupMs": {"median": %s, "mean": %s, "min": %s, "max": %s}, "pssKb": {"median": %s, "mean": %s, "min": %s, "max": %s}},\n' \
+      "$RUNS" "$S_MED" "$S_MEAN" "$S_MIN" "$S_MAX" "$P_MED" "$P_MEAN" "$P_MIN" "$P_MAX"
     printf '  "samples": [\n'
-    awk -F'\t' 'NR>1{printf "%s    {\"run\":%d,\"startupMs\":%d,\"waitMs\":%d,\"pssKb\":%d}", (NR>2?",\n":""), $1, $2, $3, $4}' "$TMP"
+    awk -F'\t' '{printf "%s    {\"run\":%d,\"startupMs\":%d,\"waitMs\":%d,\"pssKb\":%d}", (NR>1?",\n":""), $1, $2, $3, $4}' "$TMP"
     printf '\n  ]\n'
     printf '}\n'
   } > "$OUT"
   echo "wrote $OUT" >&2
 fi
 
-printf '{"runs":%d,"startupMs":{"median":%s,"min":%s,"max":%s},"pssKb":{"mean":%s}}\n' \
-  "$RUNS" "$MEDIAN" "$MIN" "$MAX" "$PSS_MEAN"
+printf '{"runs":%d,"startupMs":{"median":%s,"mean":%s,"min":%s,"max":%s},"pssKb":{"median":%s,"mean":%s,"min":%s,"max":%s}}\n' \
+  "$RUNS" "$S_MED" "$S_MEAN" "$S_MIN" "$S_MAX" "$P_MED" "$P_MEAN" "$P_MIN" "$P_MAX"

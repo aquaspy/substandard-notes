@@ -62,20 +62,20 @@ object WebViewSecurity {
     /**
      * Sanitizes a filename for native writes, mirroring the previous React Native
      * shell (sanitizeFileNameForNativeWrite): the name is trimmed and every
-     * character in [.\\/:"?*|<>] is replaced with '_', which also neutralizes
-     * path traversal ("..", "/", "\\"). The extension is kept when present.
+     * character in [.\\/:"?*|<>] is replaced with '_'. Unlike the React Native
+     * original, an extension is only recognized when its dot sits inside the
+     * last path segment and the extension is sanitized too, so path traversal
+     * ("../../etc/passwd", "a.b/c") can never smuggle '/' or '\\' into the result.
      */
     fun sanitizeFileName(filename: String): String {
-        val extMatch = Regex("(?:\\.([^.]+))$").find(filename)
-        val ext = extMatch?.groupValues?.get(1) ?: ""
-        val name = if (filename.contains('.')) {
-            filename.substring(0, filename.lastIndexOf('.'))
-        } else {
-            filename
-        }
-        val sanitized = name.trim().replace(Regex("[.\\\\/:\"?*|<>]"), "_")
-        val safeName = sanitized.ifEmpty { "file" }
-        return if (ext.isEmpty()) safeName else "$safeName.$ext"
+        val lastSeparator = filename.lastIndexOfAny(charArrayOf('/', '\\'))
+        val dot = filename.lastIndexOf('.')
+        val hasExtension = dot > lastSeparator + 1 && dot < filename.length - 1
+        val rawName = if (hasExtension) filename.substring(0, dot) else filename
+        val rawExt = if (hasExtension) filename.substring(dot + 1) else ""
+        val safeName = rawName.trim().replace(Regex("[.\\\\/:\"?*|<>]"), "_").ifEmpty { "file" }
+        val safeExt = rawExt.replace(Regex("[.\\\\/:\"?*|<>]"), "_")
+        return if (safeExt.isEmpty()) safeName else "$safeName.$safeExt"
     }
 
     /**

@@ -1,4 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Collections
+import java.util.Locale
+import java.util.zip.ZipFile
 
 plugins {
     id("com.android.application")
@@ -110,6 +113,10 @@ android {
     buildFeatures {
         buildConfig = true
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
@@ -128,4 +135,43 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.biometric:biometric:1.1.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.19")
+}
+
+// Phase 4 regression gate: the release APK must stay a pure Kotlin + WebView
+// shell — zero source maps, zero native libraries and small enough to stay
+// under 10 MiB (the React Native shell it replaces was 68.24 MiB).
+tasks.register("verifyProdReleaseApk") {
+    group = "verification"
+    description = "Fails if app-prod-release.apk contains .map/.so entries or is >= 10 MiB."
+    dependsOn("assembleProdRelease")
+    doLast {
+        val apkFile = layout.buildDirectory.file("outputs/apk/prod/release/app-prod-release.apk").get().asFile
+        if (!apkFile.isFile) {
+            throw GradleException("Release APK not found at ${apkFile.absolutePath}")
+        }
+        val maxBytes = 10L * 1024 * 1024
+        val sizeBytes = apkFile.length()
+        ZipFile(apkFile).use { zip ->
+            val names = Collections.list(zip.entries()).map { it.name }
+            val maps = names.filter { it.endsWith(".map", ignoreCase = true) }
+            val nativeLibs = names.filter { it.startsWith("lib/") || it.endsWith(".so", ignoreCase = true) }
+            if (maps.isNotEmpty()) {
+                throw GradleException("Release APK must contain zero .map files, found: ${maps.take(5)}")
+            }
+            if (nativeLibs.isNotEmpty()) {
+                throw GradleException("Release APK must contain zero native libraries, found: ${nativeLibs.take(5)}")
+            }
+        }
+        if (sizeBytes >= maxBytes) {
+            throw GradleException(
+                "Release APK is %.2f MiB; must stay under 10 MiB".format(Locale.US, sizeBytes / 1048576.0),
+            )
+        }
+        logger.lifecycle(
+            "verifyProdReleaseApk OK: ${apkFile.name} is %.2f MiB, 0 .map entries, 0 .so entries".format(Locale.US, sizeBytes / 1048576.0),
+        )
+    }
 }
