@@ -187,7 +187,10 @@ try {
     headless: true,
     chromiumSandbox: true,
   })
-  const context = await browser.newContext()
+  // Pin the UI locale: the selectors below match English strings, and the app
+  // localizes from the browser locale (a pt-BR host would render "Criar uma
+  // conta gratuita" and the registration flow would time out).
+  const context = await browser.newContext({ locale: 'en-US' })
   const page = await context.newPage()
   page.setDefaultTimeout(120_000)
   page.on('console', (message) => {

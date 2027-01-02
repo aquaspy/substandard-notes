@@ -125,6 +125,11 @@ let appReadyInPageMs = null
 let idleCpuPercent = null
 let failure = null
 let completed = false
+// Set when the harness had to reload the page to install the benchmark core
+// (warm boots can finish loading before CDP attaches; addInitScript only
+// applies to documents created after the call). Wall-clock metrics are then
+// re-based to the reload so they measure the injected load.
+let injectionReloadWall = null
 let resolveRun
 const runDone = new Promise((resolve) => {
   resolveRun = resolve
@@ -158,7 +163,7 @@ function parseReadyLines() {
 async function handleEvent(event) {
   events.push(event)
   if (event.type === 'app-ready' && !memory.afterLoad) {
-    appReadyWallMs = Date.now() - startedWall
+    appReadyWallMs = Date.now() - (injectionReloadWall ?? startedWall)
     appReadyInPageMs = event.atMs
     memory.afterLoad = processTreeStats(child.pid)
   } else if (event.type === 'idle' && !memory.idle) {
@@ -277,6 +282,19 @@ async function setupElectron() {
   // Drain anything emitted between page creation and CDP attachment. Later
   // console notifications drain the same queue in order, without duplicates.
   await Promise.all(context.pages().map((page) => drainElectronPage(page)))
+  // addInitScript only applies to documents created after the call. On a warm
+  // boot the app can finish loading before CDP attaches, so the core would
+  // never run. Reload once in that case so it is installed at document start
+  // (installed.readyState stays 'loading', keeping the cold start valid), and
+  // re-base the wall-clock metrics to the reload.
+  for (const page of context.pages()) {
+    if (page.isClosed()) continue
+    const installed = await page.evaluate(() => Boolean(window.__SN_DOM_BENCH__)).catch(() => false)
+    if (!installed) {
+      injectionReloadWall = Date.now()
+      await page.reload()
+    }
+  }
 }
 
 const timeout = setTimeout(
@@ -339,6 +357,7 @@ const report = {
   appReadyReportedMs,
   appReadyWallMs,
   appReadyInPageMs,
+  injectionReload: Boolean(injectionReloadWall),
   idleCpuPercent,
   memory,
   events,
