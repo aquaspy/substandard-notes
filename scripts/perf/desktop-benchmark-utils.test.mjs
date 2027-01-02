@@ -145,12 +145,12 @@ test('processTreeStats reads real RSS and PSS for the current process', { skip: 
 test('summarizer preserves runbook markers and writes comparative JSON', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sn-desktop-summary-test-'))
   try {
-    const tauri = path.join(tmp, 'tauri.json')
-    const electron = path.join(tmp, 'electron.json')
+    const before = path.join(tmp, 'before.json')
+    const after = path.join(tmp, 'after.json')
     const out = path.join(tmp, 'runbook.md')
     const json = path.join(tmp, 'summary.json')
-    fs.writeFileSync(tauri, JSON.stringify(fixtureReport()))
-    fs.writeFileSync(electron, JSON.stringify(fixtureReport()))
+    fs.writeFileSync(before, JSON.stringify(fixtureReport()))
+    fs.writeFileSync(after, JSON.stringify(fixtureReport()))
     fs.writeFileSync(
       out,
       `prefix\n<!-- RESULTS:BEGIN -->\nold\n<!-- RESULTS:END -->\nsuffix\n`,
@@ -163,10 +163,10 @@ test('summarizer preserves runbook markers and writes comparative JSON', () => {
         out,
         '--json',
         json,
-        '--tauri',
-        tauri,
-        '--electron',
-        electron,
+        '--before',
+        before,
+        '--after',
+        after,
       ],
       { stdio: 'pipe' },
     )
@@ -177,8 +177,8 @@ test('summarizer preserves runbook markers and writes comparative JSON', () => {
     assert.ok(runbook.endsWith('<!-- RESULTS:END -->\nsuffix\n'))
     const summary = JSON.parse(fs.readFileSync(json, 'utf8'))
     assert.equal(summary.allRunsPassed, true)
-    assert.equal(summary.groups.tauri.totalRuns, 1)
-    assert.equal(summary.groups.electron.validRuns, 1)
+    assert.equal(summary.groups.before.totalRuns, 1)
+    assert.equal(summary.groups.after.validRuns, 1)
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }

@@ -1,13 +1,19 @@
 #!/usr/bin/env node
 /**
- * Runs ONE opt-in Fase 4 desktop benchmark round. The profile must already be
- * signed in and synchronized. No account credentials are accepted by this script.
+ * Runs ONE opt-in release 0.8 desktop benchmark round against the Electron
+ * client (app/packages/desktop). The profile must already be signed in and
+ * synchronized. No account credentials are accepted by this script.
  *
- * Tauri example (command after --):
- *   node scripts/perf/measure-desktop-0.8.mjs --client tauri --out /tmp/tauri.json \
- *     -- clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080/api
+ * Electron example (command after --):
+ *   node scripts/perf/measure-desktop-0.8.mjs --out /tmp/electron-before-1.json \
+ *     -- app/packages/desktop/node_modules/electron/dist/electron app/packages/desktop/app \
+ *       --remote-debugging-port=9223 --ozone-platform=x11 \
+ *       --experimental-user-data-path /tmp/sn-bench-profile \
+ *       --server http://localhost:8080/api
  *
- * Electron uses --cdp-port and injects the exact same compiled benchmark-core.js.
+ * The harness connects over CDP (--cdp-port) and injects the compiled
+ * scripts/perf/benchmark-core.ts (build with build-benchmark-core.mjs) into the
+ * page before any app script runs.
  */
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -24,7 +30,6 @@ function parseArgs(argv) {
   const separator = argv.indexOf('--')
   if (separator === -1) throw new Error('missing command after --')
   const args = {
-    client: '',
     out: '',
     idleMs: 60_000,
     timeoutMs: 120_000,
@@ -33,7 +38,7 @@ function parseArgs(argv) {
     expectedNotes: 300,
     switches: 30,
     typingChars: 200,
-    core: path.resolve('clients/tauri/ui-dist/javascripts/renderer/benchmark-core.js'),
+    core: path.resolve('scripts/perf/dist/benchmark-core.js'),
   }
   const options = argv.slice(0, separator)
   for (let index = 0; index < options.length; index++) {
@@ -47,7 +52,6 @@ function parseArgs(argv) {
     const value = options[++index]
     if (value === undefined) throw new Error(`missing value for --${key}`)
     switch (key) {
-      case 'client':
       case 'out':
       case 'core':
         args[key] = value
@@ -74,7 +78,6 @@ function parseArgs(argv) {
         throw new Error(`unknown option --${key}`)
     }
   }
-  if (!['tauri', 'electron'].includes(args.client)) throw new Error('--client must be tauri or electron')
   if (!args.out) throw new Error('--out is required')
   if (separator + 1 >= argv.length) throw new Error('missing command after --')
   args.command = argv[separator + 1]
@@ -106,10 +109,6 @@ const startedWall = Date.now()
 const env = { ...process.env, SUBSTANDARD_NOTES_MEASURE: '1' }
 delete env.SUBSTANDARD_NOTES_BENCH
 delete env.SUBSTANDARD_NOTES_BENCH_OPTIONS
-if (args.client === 'tauri') {
-  env.SUBSTANDARD_NOTES_BENCH = '1'
-  env.SUBSTANDARD_NOTES_BENCH_OPTIONS = JSON.stringify(options)
-}
 
 const child = spawn(args.command, args.commandArgs, {
   detached: true,
@@ -285,9 +284,7 @@ const timeout = setTimeout(
   args.timeoutMs + args.idleMs + 120_000,
 )
 
-if (args.client === 'electron') {
-  await setupElectron().catch(complete)
-}
+await setupElectron().catch(complete)
 await runDone
 clearTimeout(timeout)
 await eventChain
@@ -322,7 +319,7 @@ if (env.SUBSTANDARD_NOTES_ALLOW_UNSANDBOXED === '1') {
 validation.pass = validation.reasons.length === 0
 const report = {
   schema: 1,
-  client: args.client,
+  client: 'electron',
   timestamp: new Date().toISOString(),
   command: [args.command, ...args.commandArgs],
   options,
@@ -336,16 +333,7 @@ const report = {
     display: process.env.WAYLAND_DISPLAY || process.env.DISPLAY || null,
     gdkBackend: process.env.GDK_BACKEND || null,
     electronOzonePlatformHint: process.env.ELECTRON_OZONE_PLATFORM_HINT || null,
-    webkitDisableDmabufRenderer: process.env.WEBKIT_DISABLE_DMABUF_RENDERER || null,
-    webkitForceSandbox: process.env.WEBKIT_FORCE_SANDBOX || null,
     allowUnsandboxed: process.env.SUBSTANDARD_NOTES_ALLOW_UNSANDBOXED === '1',
-    webkitGtk: (() => {
-      try {
-        return execFileSync('pkg-config', ['--modversion', 'webkitgtk-6.0'], { encoding: 'utf8' }).trim()
-      } catch {
-        return null
-      }
-    })(),
   },
   readyMs,
   appReadyReportedMs,

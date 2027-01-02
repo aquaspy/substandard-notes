@@ -3,12 +3,12 @@
  * Startup and idle-memory measurement for a desktop shell that loads a URL.
  *
  * The shell must print `READY <ms>` on stdout once its page finishes loading
- * when SUBSTANDARD_NOTES_MEASURE is set. Both the Tauri prototype and the minimal
- * Electron wrapper do this.
+ * when SUBSTANDARD_NOTES_MEASURE is set. The minimal Electron wrapper in
+ * clients/electron-min and the desktop client do this.
  *
  * Usage:
- *   node scripts/perf/measure-desktop.mjs --runs 5 --out /tmp/opencode/perf/tauri.json \
- *     -- ./clients/tauri/target/release/substandard-notes-desktop --server http://localhost:8080/api
+ *   node scripts/perf/measure-desktop.mjs --runs 5 --out /tmp/opencode/perf/electron.json \
+ *     -- clients/electron-min/node_modules/.bin/electron clients/electron-min --server http://localhost:8080
  */
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'

@@ -42,11 +42,3 @@ Building the desktop on a current Arch host needs three workarounds:
   with `setuptools` and `PYTHON=<venv>/bin/python` is enough.
 
 `node-abi` is pinned to 4.45.0 so `@electron/rebuild` can resolve Electron 45.
-
-## Tauri Hunspell dictionaries
-
-| Repository | Working tree | Pinned commit | Contents |
-| --- | --- | --- | --- |
-| `LibreOffice/dictionaries` | `clients/tauri/dictionaries/` | `79195b017e6d70151337856c59e7d13d311d6630` | Hunspell `.aff`/`.dic` pairs for `en_US`, `pt_BR`, `es_ES`, `fr_FR`, `de_DE`, and `tr_TR`, plus upstream notices and licenses |
-
-The exact upstream paths, filename normalizations, Spanish alias policy, and license-file mapping are recorded in `clients/tauri/dictionaries/UPSTREAM.md`. The same pin is compiled into `clients/tauri/src/spellcheck.rs` so a dictionary update cannot be mistaken for an app-version-only update. These resources are bundled for Linux only; macOS and Windows use their native spellcheckers.

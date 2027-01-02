@@ -6,9 +6,6 @@ coverage/
 *.log
 .yarn/cache/
 .yarn/unplugged/
-clients/tauri/target/
-clients/tauri/gen/
-clients/tauri/ui-dist/
 
 app/.yarn/cache/
 server/.yarn/cache/

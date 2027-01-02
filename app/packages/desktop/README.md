@@ -1,6 +1,6 @@
 # Substandard Notes desktop
 
-Electron shell for Substandard Notes. The window loads the local web client from `app/index.html` and talks to the configured server. It is the official Substandard Notes desktop client; the Tauri shell under `clients/tauri` is a prototype only.
+Electron shell for Substandard Notes. The window loads the local web client from `app/index.html` and talks to the configured server. It is the official and definitive Substandard Notes desktop client.
 
 ## Security model
 

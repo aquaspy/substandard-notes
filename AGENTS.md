@@ -31,7 +31,7 @@ When in doubt, run `golden:crypto` and `golden:sync` (see Verification below); t
 ## Operational rules for agents
 
 - **Never create a keychain fallback to plaintext or `localStorage`.** Session secrets must live in the OS keyring (or an OS-backed store such as Electron safeStorage / a Rust keyring envelope). If the OS keyring is unavailable, fail closed with a clear error — do not silently downgrade to an insecure store.
-- **Never loosen the sandbox, CSP, or capabilities to work around a packaging or runtime error.** This means: do not disable `bwrap`/WebKit sandboxing, do not widen the Content-Security-Policy (no `unsafe-eval` beyond `'wasm-unsafe-eval'` for libsodium, no blanket `frame-src`), and do not grant broad Tauri capabilities or disable context isolation to make an error go away. Fix the root cause instead.
+- **Never loosen the sandbox, CSP, or capabilities to work around a packaging or runtime error.** This means: do not disable `bwrap`/WebKit sandboxing, do not widen the Content-Security-Policy (no `unsafe-eval` beyond `'wasm-unsafe-eval'` for libsodium, no blanket `frame-src`), and do not disable context isolation to make an error go away. Fix the root cause instead.
 - **Keep changes scoped.** Do not refactor unrelated modules while implementing a feature.
 
 ## Verification (required per changed tree)
@@ -43,7 +43,6 @@ Run the checks that cover the tree you touched before considering the work done:
 | `app/` (web, snjs, sncrypto, shared) | `golden:crypto`, `golden:sync`, `e2e:mocha`, plus the package's own `lint`/`test` |
 | `server/` | `lint`, `build`, `test` for the affected packages |
 | `docker/` | `node --test docker/web/server.test.mjs` |
-| `clients/tauri/` | `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` |
 
 Commands (from the repo root unless noted):
 
@@ -62,12 +61,6 @@ node .yarn/releases/yarn-4.19.0.cjs test
 
 # docker tree
 node --test docker/web/server.test.mjs
-
-# tauri tree
-cd clients/tauri
-cargo fmt --check
-cargo clippy -- -D warnings
-cargo test
 ```
 
 `golden:sync` and `e2e:mocha` start a disposable home-server on port 3123 with a fresh SQLite database and need a system Chrome/Chromium (override with `CHROME_PATH`).
@@ -75,4 +68,4 @@ cargo test
 ## Invariants
 
 - Do not change encryption, `sncrypto-*`, protocol `004` logic in `snjs`, payload/backup formats, or `SyncService` semantics.
-- The Electron desktop client (`app/packages/desktop`) is the current official desktop release target. Do not remove or deprecate it until the Tauri comparison (release 0.8 plan, Phase 4) produces a verdict.
+- The Electron desktop client (`app/packages/desktop`) is the definitive official desktop release target (release 0.8 decision: the Tauri comparison concluded in favor of Electron; the Tauri client was removed and archived on the `archive/tauri-client` branch). Do not remove or deprecate it.

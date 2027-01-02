@@ -1,5 +1,8 @@
 # Plano — Cliente Desktop Electron (Substandard Notes)
 
+> [!NOTE]
+> **Superseded (release 0.8):** a comparação Tauri vs Electron foi encerrada com veredito a favor do Electron. `clients/tauri/` foi **removido** (arquivo na branch `archive/tauri-client`) e este plano é mantido apenas como registro histórico. O plano ativo é o da release 0.8 "Electron Turbinado".
+
 > **Decisão:** Adotar `app/packages/desktop` (Electron) como cliente desktop principal do Substandard Notes. Manter `clients/tauri/` apenas como protótipo/experimento (sem publicar nas releases por enquanto).
 
 ---

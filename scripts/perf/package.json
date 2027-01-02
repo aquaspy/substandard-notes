@@ -5,9 +5,14 @@
   "description": "Reproducible performance harness for Substandard Notes web",
   "scripts": {
     "baseline": "node measure-web.mjs --label baseline",
-    "measure": "node measure-web.mjs --label after"
+    "measure": "node measure-web.mjs --label after",
+    "build:benchmark-core": "node build-benchmark-core.mjs",
+    "test:desktop": "node --test desktop-benchmark-utils.test.mjs"
   },
   "dependencies": {
     "playwright-core": "1.56.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
   }
 }

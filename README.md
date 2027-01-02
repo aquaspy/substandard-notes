@@ -15,7 +15,6 @@ Substandard Notes is a self-hosted, plain-text notes app. It is a fork of Standa
 | **Desktop (Electron)** | Official Electron 45.8.2 client with sandbox, context isolation, typed IPC, Wayland auto-detection and spellcheck. Releases build Linux AppImage, deb and rpm, Windows NSIS and unsigned macOS dmg and zip. |
 | **Android** | Active target. A thin React Native WebView shell with Keychain, biometrics, `FLAG_SECURE`, MMKV storage and JSON backup import/export. It needs Android System WebView (or Chrome) 111 or newer. Release APKs are signed in CI when the keystore secrets are configured. |
 | **iOS** | No native app yet. Use the web app as a PWA in Safari. |
-| **Tauri desktop** | Prototype only. Kept as an experiment; releases use the Electron client. |
 
 ## Stack
 
@@ -65,7 +64,7 @@ A native iOS app would need an Apple Developer Program membership, which costs *
 - **No billing.** No plans, subscriptions, App Store/Play billing, purchase prompts or paid features.
 - **No files or attachments.** The client does not upload, download, preview or back up binary attachments.
 - **Single-process server.** The home-server is a single SQLite-backed Node process with an in-memory cache. The default path has no MySQL, Redis, LocalStack, S3, SQS, SNS, gRPC or separate files service.
-- **One shared client.** Web, Electron and Android load the same plain-text client. Tauri remains an experiment.
+- **One shared client.** Web, Electron and Android load the same plain-text client.
 - **Self-hosted by default.** The default deployment is a two-container Compose stack you run yourself, not a hosted account.
 
 ## Compatibility with official Standard Notes
@@ -277,7 +276,7 @@ Repository layout:
 app/                    web client, shared packages, Electron desktop and Android shell
 server/                 home-server and shared server packages
 docker/                 Dockerfiles, web static server and server entrypoint
-clients/                Tauri shell prototype (desktop releases use app/packages/desktop)
+clients/                minimal Electron comparison shell (legacy benchmark control)
 scripts/perf/           performance harness
 scripts/e2e/            browser, Android and desktop checks
 docker-compose.yml      two-service production stack
@@ -296,8 +295,6 @@ The web client is the reference implementation and the most tested target. It su
 The official desktop client is `app/packages/desktop`. It runs Electron 45.8.2 with `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, no `@electron/remote`, a whitelisted IPC bridge and a strict CSP. It uses `--ozone-platform-hint=auto` on Linux, ships Substandard Notes icons and supports spellcheck for any languages enabled from the menu (none enabled by default). Releases build AppImage, deb and rpm on Linux, an NSIS installer on Windows, and unsigned dmg and zip builds on macOS.
 
 The desktop client encrypts session data with Electron safeStorage and stores the ciphertext in `keychain.safe.json` in its user data directory. macOS and Linux use an OS keyring key; Windows uses DPAPI. The file is written atomically with `0600` permissions. On Linux the client verifies that safeStorage's asynchronous provider really used the OS keyring (Secret Service or KWallet) and refuses the hardcoded-password fallback instead of trusting `getSelectedStorageBackend()`, and it never falls back to plaintext or localStorage. Existing keytar entries are not migrated, so users upgrading from the keytar build sign in once.
-
-The Tauri shell in `clients/tauri` is an unsupported prototype. See `clients/tauri/README.md`.
 
 ### Android
 
@@ -395,7 +392,6 @@ For a manual server without Docker, see `server/README.md`.
 - Android uses the system WebView and needs version 111 or newer (Android System WebView or Chrome). `minSdk` stays at 28 (Android 9), so an Android 9 device whose WebView was never updated may not render the client correctly.
 - The desktop client encrypts session data with Electron safeStorage and stores the ciphertext in `keychain.safe.json` with `0600` permissions. macOS and Linux use an OS keyring key; Windows uses DPAPI. On Linux it refuses safeStorage's hardcoded-password fallback and never falls back to plaintext or localStorage. The renderer has no Node or remote module access. Users upgrading from the keytar build must sign in once because old keytar entries are not migrated.
 - Transactional email, email backups, billing, analytics and attachment storage are not part of the default path.
-- The Tauri shell is an unsupported prototype. Use the Electron client for releases.
 - iOS is PWA-only for now. There is no App Store build, signing identity or TestFlight pipeline.
 
 ## Upstream and license

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-/** Summarizes raw measure-desktop-0.8.mjs reports without hiding invalid runs. */
+/** Summarizes raw measure-desktop-0.8.mjs reports (before/after 0.8) without hiding invalid runs. */
 import fs from 'node:fs'
 import path from 'node:path'
 import { summarize } from './desktop-benchmark-utils.mjs'
 
 const GROUP_FLAGS = {
-  '--tauri': 'tauri',
-  '--electron': 'electron',
-  '--tauri-offline': 'tauriOffline',
-  '--electron-offline': 'electronOffline',
+  '--before': 'before',
+  '--after': 'after',
+  '--before-offline': 'beforeOffline',
+  '--after-offline': 'afterOffline',
 }
 
 function parseArgs(argv) {
-  const args = { out: '', json: '', groups: { tauri: [], electron: [], tauriOffline: [], electronOffline: [] } }
+  const args = { out: '', json: '', groups: { before: [], after: [], beforeOffline: [], afterOffline: [] } }
   let group = null
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index]
@@ -30,11 +30,11 @@ function parseArgs(argv) {
     }
   }
   if (!args.out) throw new Error('--out is required')
-  if (!args.groups.tauri.length || !args.groups.electron.length) {
-    throw new Error('at least one --tauri and one --electron report are required')
+  if (!args.groups.before.length || !args.groups.after.length) {
+    throw new Error('at least one --before and one --after report are required')
   }
   args.out = path.resolve(args.out)
-  args.json = path.resolve(args.json || path.join(path.dirname(args.out), 'results', 'tauri-vs-electron-0.8-summary.json'))
+  args.json = path.resolve(args.json || path.join(path.dirname(args.out), 'results', 'electron-0.8-summary.json'))
   return args
 }
 
@@ -127,47 +127,47 @@ function mib(value) {
   return Number.isFinite(value) ? (value / 1024 / 1024).toFixed(1) : 'n/a'
 }
 
-function comparisonRows(tauri, electron) {
-  if (!tauri || !electron) return []
+function comparisonRows(before, after) {
+  if (!before || !after) return []
   return [
-    ['READY ms', medianP95(tauri.cold.readyMs), medianP95(electron.cold.readyMs)],
-    ['APP_READY wall ms', medianP95(tauri.cold.appReadyWallMs), medianP95(electron.cold.appReadyWallMs)],
-    ['APP_READY in-page ms', medianP95(tauri.cold.appReadyInPageMs), medianP95(electron.cold.appReadyInPageMs)],
-    ['30 note switches ms', medianP95(tauri.switchesMs), medianP95(electron.switchesMs)],
-    ['200 medium inputs ms', medianP95(tauri.typingMediumMs), medianP95(electron.typingMediumMs)],
-    ['200 long-note inputs ms', medianP95(tauri.typingLongMs), medianP95(electron.typingLongMs)],
-    ['PSS after load MiB', medianP95(tauri.memory.afterLoad.pssBytes, mib), medianP95(electron.memory.afterLoad.pssBytes, mib)],
-    ['PSS idle MiB', medianP95(tauri.memory.idle.pssBytes, mib), medianP95(electron.memory.idle.pssBytes, mib)],
-    ['PSS after work MiB', medianP95(tauri.memory.afterWork.pssBytes, mib), medianP95(electron.memory.afterWork.pssBytes, mib)],
-    ['RSS after load MiB', medianP95(tauri.memory.afterLoad.rssBytes, mib), medianP95(electron.memory.afterLoad.rssBytes, mib)],
-    ['RSS idle MiB', medianP95(tauri.memory.idle.rssBytes, mib), medianP95(electron.memory.idle.rssBytes, mib)],
-    ['RSS after work MiB', medianP95(tauri.memory.afterWork.rssBytes, mib), medianP95(electron.memory.afterWork.rssBytes, mib)],
-    ['idle CPU %', medianP95(tauri.idleCpuPercent), medianP95(electron.idleCpuPercent)],
+    ['READY ms', medianP95(before.cold.readyMs), medianP95(after.cold.readyMs)],
+    ['APP_READY wall ms', medianP95(before.cold.appReadyWallMs), medianP95(after.cold.appReadyWallMs)],
+    ['APP_READY in-page ms', medianP95(before.cold.appReadyInPageMs), medianP95(after.cold.appReadyInPageMs)],
+    ['30 note switches ms', medianP95(before.switchesMs), medianP95(after.switchesMs)],
+    ['200 medium inputs ms', medianP95(before.typingMediumMs), medianP95(after.typingMediumMs)],
+    ['200 long-note inputs ms', medianP95(before.typingLongMs), medianP95(after.typingLongMs)],
+    ['PSS after load MiB', medianP95(before.memory.afterLoad.pssBytes, mib), medianP95(after.memory.afterLoad.pssBytes, mib)],
+    ['PSS idle MiB', medianP95(before.memory.idle.pssBytes, mib), medianP95(after.memory.idle.pssBytes, mib)],
+    ['PSS after work MiB', medianP95(before.memory.afterWork.pssBytes, mib), medianP95(after.memory.afterWork.pssBytes, mib)],
+    ['RSS after load MiB', medianP95(before.memory.afterLoad.rssBytes, mib), medianP95(after.memory.afterLoad.rssBytes, mib)],
+    ['RSS idle MiB', medianP95(before.memory.idle.rssBytes, mib), medianP95(after.memory.idle.rssBytes, mib)],
+    ['RSS after work MiB', medianP95(before.memory.afterWork.rssBytes, mib), medianP95(after.memory.afterWork.rssBytes, mib)],
+    ['idle CPU %', medianP95(before.idleCpuPercent), medianP95(after.idleCpuPercent)],
   ]
 }
 
-function markdownTable(tauri, electron) {
-  const rows = comparisonRows(tauri, electron)
+function markdownTable(before, after) {
+  const rows = comparisonRows(before, after)
   return [
-    '| Metric (median / p95) | Tauri | Electron |',
+    '| Metric (median / p95) | Before 0.8 | After 0.8 |',
     '| --- | ---: | ---: |',
-    ...rows.map(([metric, tauriValue, electronValue]) => `| ${metric} | ${tauriValue} | ${electronValue} |`),
+    ...rows.map(([metric, beforeValue, afterValue]) => `| ${metric} | ${beforeValue} | ${afterValue} |`),
   ].join('\n')
 }
 
 const sections = [
     `Generated: ${summary.timestamp}`,
     '',
-    `**All runs passed: ${summary.allRunsPassed ? 'yes' : 'NO — repeat invalid runs before Go/No-Go'}**`,
+    `**All runs passed: ${summary.allRunsPassed ? 'yes' : 'NO — repeat invalid runs before comparing'}**`,
     '',
     'Values are median / p95. Memory is the sum over each complete process tree; PSS uses smaps_rollup and RSS uses VmRSS.',
     '',
     '## Online',
     '',
-    markdownTable(groups.tauri, groups.electron),
+    markdownTable(groups.before, groups.after),
   ]
-if (groups.tauriOffline.totalRuns || groups.electronOffline.totalRuns) {
-  sections.push('', '## Offline', '', markdownTable(groups.tauriOffline, groups.electronOffline))
+if (groups.beforeOffline.totalRuns || groups.afterOffline.totalRuns) {
+  sections.push('', '## Offline', '', markdownTable(groups.beforeOffline, groups.afterOffline))
 }
 sections.push(
   '',
@@ -178,7 +178,7 @@ sections.push(
       `- ${name}: ${group.validRuns}/${group.totalRuns} valid; frames >16.7 ms medium=${group.typingFrames.mediumOver16_7}, long=${group.typingFrames.longOver16_7}; >50 ms medium=${group.typingFrames.mediumOver50}, long=${group.typingFrames.longOver50}.`,
   ),
   '',
-  'Raw inputs and unrounded summaries are in the sibling JSON report. Manual tactile typing, functional/security gates, package sizes and the Go/No-Go rationale must be recorded below.',
+  'Raw inputs and unrounded summaries are in the sibling JSON report. Manual tactile typing, functional/security gates, package sizes and the release rationale must be recorded below.',
 )
 const rendered = sections.join('\n')
 
