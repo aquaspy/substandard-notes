@@ -119,3 +119,47 @@ O AppImage encolheu ~57 MiB; o deb usa compressão xz por padrão e ganha menos 
 `compression: maximum`. A redução do asar vem dos `.map` (9,1 MB), do vendor
 libsodium (~896 KB), do renderer.js (–1,17 MB), das pastas-fonte duplicadas em
 `files` e da descompactação sem `electronLanguages`.
+
+## Correção de empacotamento (review pré-tag v0.8.0)
+
+O review pré-tag encontrou um bug de empacotamento: `resources/` do pacote Linux
+tinha ~340 MiB embora `app/dist` só tivesse 6,2 MiB. Causa raiz: na estrutura
+"two package.json" do electron-builder, as `dependencies` do package.json
+externo (`app/packages/desktop/package.json`) são tratadas como dependências de
+produção do app e copiadas para dentro do pacote com toda a closure transitiva —
+independente do `build.files`. Como `electron` e todas as deps já embutidas pelo
+webpack estavam em `dependencies`, o pacote carregava:
+
+- `app.asar.unpacked/node_modules/electron/dist` — **275 MiB, uma segunda cópia
+  completa do binário do Electron** (auto-descompactada porque binários não
+  rodam de dentro do asar), mais `@electron-internal/extract-zip` (8 MB de
+  `.node` de tempo de instalação);
+- `app.asar/node_modules` — **~51 MiB de código morto** (@standardnotes/*,
+  react-dom, @ariakit, @radix-ui, mobx, lodash, fs-extra...) já embutido pelo
+  webpack em `dist/index.js`.
+
+Correção em `app/packages/desktop/package.json`: todas as deps são de build
+(o bundle webpack é autossuficiente — os únicos externos em runtime são
+`electron` e built-ins do Node, verificado por auditoria de `require`/imports e
+pelos marcadores de electron-updater/electron-log/ttag/electron-clear-data
+presentes no bundle), então elas foram movidas para `devDependencies` e as deps
+sem nenhum import (mobx, lodash, fs-extra, dotenv, @types/lodash,
+@types/fs-extra) foram removidas. O log do electron-builder passou a mostrar
+`"no node modules returned while searching directories"` e o asar final contém
+apenas `/dist` + `/package.json`.
+
+| Artefato | Antes do fix | Depois do fix | Delta |
+| --- | ---: | ---: | ---: |
+| `app.asar` | 59.821.945 B (57,1 MiB) | 6.325.837 B (6,0 MiB) | **–89,4%** |
+| `resources/` (total) | ~340 MiB | 6,1 MiB | **–98%** |
+| `app.asar.unpacked` | 283 MiB | não existe | –100% |
+| AppImage | 189.893.506 B (181,1 MiB) | 100.626.183 B (96,0 MiB) | **–47,0%** |
+| deb | 212.427.596 B (202,6 MiB) | 101.293.716 B (96,6 MiB) | **–52,3%** |
+
+Verificação ponta-a-ponta do binário empacotado (`dist/linux-unpacked/substandard-notes`,
+rodando de dentro do `app.asar` com a fuse `onlyLoadAppFromAsar`): boot, sign-in,
+sync e **descriptografia de 300 notas** (E2EE + keychain + IndexedDB) e uma round
+completa do benchmark com `pass: true` (READY 358 ms, APP_READY wall 521 ms,
+10 switches p95 19,1 ms, amostras de memória válidas) — números equivalentes
+às rounds do app de dev (READY 354 ms, APP_READY 523 ms), confirmando que a
+remoção dos `node_modules` do pacote não afeta runtime nem performance.

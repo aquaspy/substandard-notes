@@ -285,5 +285,15 @@
     "debBytes": 219335980,
     "rpmBytes": null,
     "localePakFiles": 55
+  },
+  "packageSizesAfter08": {
+    "note": "Measured after the 0.8 optimizations AND the pre-tag packaging fix (all build-time deps moved from dependencies to devDependencies in app/packages/desktop/package.json, so electron-builder packs no node_modules; dead deps mobx/lodash/fs-extra/dotenv removed). Verified end-to-end: packaged binary boots from app.asar, signs in, syncs and decrypts 300 notes, and passes a full benchmark round (pass=true, READY 358 ms, APP_READY wall 521 ms). rpm not built: rpmbuild is not installed on this host.",
+    "appAsarBytes": 6325837,
+    "appImageBytes": 100626183,
+    "debBytes": 101293716,
+    "rpmBytes": null,
+    "localePakFiles": 9,
+    "resourcesBytes": 6326220,
+    "appAsarUnpackedBytes": 0
   }
 }
