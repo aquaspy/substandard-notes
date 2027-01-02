@@ -166,6 +166,47 @@ function rewriteCookiePath(cookie) {
   })
 }
 
+/**
+ * RFC 7230 section 6.1 hop-by-hop headers. They describe a single transport
+ * leg and must never be forwarded by a proxy: the proxy negotiates its own
+ * with each peer. Any header nominated by the Connection header is
+ * hop-by-hop as well. `proxy-connection` is a non-standard header still sent
+ * by some clients and is treated the same way.
+ */
+const HOP_BY_HOP_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'proxy-connection',
+  'te',
+  'trailer',
+  'trailers',
+  'transfer-encoding',
+  'upgrade',
+])
+
+export function stripHopByHopHeaders(headers) {
+  const nominated = new Set()
+  for (const [name, value] of Object.entries(headers)) {
+    if (name.toLowerCase() !== 'connection' || !value) continue
+    for (const entry of Array.isArray(value) ? value : [value]) {
+      for (const token of String(entry).split(',')) {
+        const trimmed = token.trim().toLowerCase()
+        if (trimmed) nominated.add(trimmed)
+      }
+    }
+  }
+
+  const stripped = {}
+  for (const [name, value] of Object.entries(headers)) {
+    const lower = name.toLowerCase()
+    if (HOP_BY_HOP_HEADERS.has(lower) || nominated.has(lower)) continue
+    stripped[name] = value
+  }
+  return stripped
+}
+
 function statPath(filePath) {
   try {
     return fs.statSync(filePath)
@@ -182,6 +223,21 @@ export function createServer(options = {}) {
   const maxBodyBytes = Number(options.maxBodyBytes ?? process.env.MAX_BODY_BYTES ?? DEFAULT_MAX_BODY_BYTES)
   const log = options.log ?? console.log
   const indexFile = path.join(root, 'index.html')
+
+  /**
+   * Dedicated agent for the /api proxy leg, instead of http.globalAgent.
+   * Since Node 19 the global agent keeps sockets alive for 5 s, which races
+   * the home-server's own keepAliveTimeout (5 s, HTTP_KEEP_ALIVE_TIMEOUT in
+   * HomeServer.ts): both sides decide to close/reuse the same idle socket at
+   * the same moment and the proxy intermittently gets ECONNRESET, surfaced
+   * to clients as 502 Bad gateway. Keep-alive is disabled entirely so a
+   * proxied request never reuses a socket the upstream may have already
+   * closed (the server timeout is env-configurable, so no fixed proxy-side
+   * timeout could fully avoid the race). The agent also sends
+   * "Connection: close" upstream, so the home-server closes its side first.
+   * Destroyed when this server closes.
+   */
+  const proxyAgent = new http.Agent({ keepAlive: false })
 
   /**
    * Per-file cache of content hashes and compressed representations.
@@ -376,7 +432,7 @@ export function createServer(options = {}) {
     const remoteAddress = req.socket.remoteAddress || ''
     const existingForwardedFor = req.headers['x-forwarded-for']
     const headers = {
-      ...req.headers,
+      ...stripHopByHopHeaders(req.headers),
       host,
       'x-real-ip': remoteAddress,
       'x-forwarded-for': existingForwardedFor ? `${existingForwardedFor}, ${remoteAddress}` : remoteAddress,
@@ -391,9 +447,10 @@ export function createServer(options = {}) {
         method: req.method,
         path: targetPath,
         headers,
+        agent: proxyAgent,
       },
       (proxyRes) => {
-        const responseHeaders = { ...proxyRes.headers }
+        const responseHeaders = stripHopByHopHeaders(proxyRes.headers)
         if (Array.isArray(responseHeaders['set-cookie'])) {
           responseHeaders['set-cookie'] = responseHeaders['set-cookie'].map(rewriteCookiePath)
         }
@@ -473,7 +530,11 @@ export function createServer(options = {}) {
     },
     close() {
       return new Promise((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()))
+        server.close((error) => {
+          proxyAgent.destroy()
+          if (error) reject(error)
+          else resolve()
+        })
       })
     },
   }

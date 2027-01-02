@@ -27,7 +27,7 @@ export class HttpService implements HttpServiceInterface {
   declare private host: string
   loggingEnabled = false
 
-  private inProgressRefreshSessionPromise?: Promise<Result<HttpResponse<SessionRefreshResponseBody>>>
+  private inProgressRefreshSessionPromise?: Promise<boolean>
   private updateMetaCallback!: (meta: HttpResponseMeta) => void
   private refreshSessionCallback!: (session: Session) => void
 
@@ -162,9 +162,10 @@ export class HttpService implements HttpServiceInterface {
 
     const isRefreshRequest = httpRequest.url === joinPaths(this.host, Paths.v1.refreshSession)
     if (this.inProgressRefreshSessionPromise && !isRefreshRequest) {
-      await this.inProgressRefreshSessionPromise
-
-      httpRequest.authentication = this.getSessionAccessToken()
+      const refreshSucceeded = await this.inProgressRefreshSessionPromise
+      if (refreshSucceeded) {
+        httpRequest.authentication = this.getSessionAccessToken()
+      }
     }
 
     const response = await this.requestHandler.handleRequest<T>(httpRequest)
@@ -179,19 +180,27 @@ export class HttpService implements HttpServiceInterface {
 
     if (response.status === HttpStatusCode.ExpiredAccessToken && !isRefreshRequest && !httpRequest.external) {
       if (this.inProgressRefreshSessionPromise) {
-        await this.inProgressRefreshSessionPromise
+        const refreshSucceeded = await this.inProgressRefreshSessionPromise
+        if (!refreshSucceeded) {
+          /* The refresh this request waited for failed: return the failed
+             response instead of retrying with the expired token. */
+          return response
+        }
       } else {
         const hasSessionTokenRenewedInBetweenOurRequest = httpRequest.authentication !== this.getSessionAccessToken()
         if (!hasSessionTokenRenewedInBetweenOurRequest) {
-          this.inProgressRefreshSessionPromise = this.refreshSession()
-          const isSessionRefreshedResultOrError = await this.inProgressRefreshSessionPromise
-          let isSessionRefreshed = false
-          if (!isSessionRefreshedResultOrError.isFailed()) {
-            isSessionRefreshed = !isErrorResponse(isSessionRefreshedResultOrError.getValue())
+          const refreshPromise = this.performSharedRefreshSession()
+          this.inProgressRefreshSessionPromise = refreshPromise
+          let refreshSucceeded = false
+          try {
+            refreshSucceeded = await refreshPromise
+          } finally {
+            if (this.inProgressRefreshSessionPromise === refreshPromise) {
+              this.inProgressRefreshSessionPromise = undefined
+            }
           }
-          this.inProgressRefreshSessionPromise = undefined
 
-          if (!isSessionRefreshed) {
+          if (!refreshSucceeded) {
             return response
           }
         }
@@ -203,6 +212,24 @@ export class HttpService implements HttpServiceInterface {
     }
 
     return response
+  }
+
+  /**
+   * Runs a session refresh shared by concurrent requests. The returned
+   * promise never rejects: it resolves to whether the refresh succeeded, so
+   * requests waiting on a failed refresh return their failed response
+   * cleanly instead of retrying with the expired token or propagating an
+   * unhandled rejection when refreshSession() throws. The caller clears
+   * inProgressRefreshSessionPromise in a finally block, so a throwing
+   * refresh never wedges future requests.
+   */
+  private async performSharedRefreshSession(): Promise<boolean> {
+    try {
+      const result = await this.refreshSession()
+      return !result.isFailed() && !isErrorResponse(result.getValue())
+    } catch {
+      return false
+    }
   }
 
   async refreshSession(): Promise<Result<HttpResponse<SessionRefreshResponseBody>>> {

@@ -7,7 +7,14 @@ import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import zlib from 'node:zlib'
-import { CONTENT_SECURITY_POLICY, SHORT_CACHE_CONTROL, cacheControlFor, createServer, selectEncoding } from './server.mjs'
+import {
+  CONTENT_SECURITY_POLICY,
+  SHORT_CACHE_CONTROL,
+  cacheControlFor,
+  createServer,
+  selectEncoding,
+  stripHopByHopHeaders,
+} from './server.mjs'
 
 const APP_SOURCE = `window.substandardNotes = true\n${'console.log("substandard notes")\n'.repeat(4000)}`
 const INDEX_SOURCE = '<!doctype html><html><body><div id="app"></div><script src="/app.js"></script></body></html>'
@@ -105,12 +112,43 @@ before(async () => {
       res.end(JSON.stringify({ method: req.method, origin }))
       return
     }
+    if (req.url === '/echo-headers') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ headers: req.headers }))
+      return
+    }
+    if (req.url === '/socket-id') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ socketId: req.socket.upstreamSocketId }))
+      return
+    }
+    if (req.url === '/hop-by-hop-response') {
+      /* Answers with RFC 7230 hop-by-hop headers, including one nominated
+         via Connection, to verify the proxy strips them on the way back. */
+      res.writeHead(200, {
+        'content-type': 'application/json',
+        connection: 'keep-alive, x-hop-response',
+        'keep-alive': 'timeout=1, max=100',
+        'x-hop-response': 'secret',
+        'x-end-to-end': 'kept',
+      })
+      res.end('{"ok":true}')
+      return
+    }
     req.resume()
     req.on('end', () => {
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(JSON.stringify({ method: req.method, url: req.url }))
     })
   })
+
+  /* Tags each accepted upstream socket with a unique id so tests can tell
+     whether the proxy reused a connection. */
+  let upstreamSocketCounter = 0
+  upstream.on('connection', (socket) => {
+    socket.upstreamSocketId = ++upstreamSocketCounter
+  })
+
   upstreamPort = await listen(upstream)
 
   app = createServer({ root, port: 0, apiHost: '127.0.0.1', apiPort: upstreamPort, maxBodyBytes: 32, log: () => {} })
@@ -340,6 +378,109 @@ test('proxy relays strict-mode rejection of spoofed Android WebView origins', as
 test('rejects an oversized proxied body', async () => {
   const res = await request('/api/echo', { 'content-length': '100' }, 'POST', 'x'.repeat(100))
   assert.equal(res.status, 413)
+})
+
+test('stripHopByHopHeaders removes RFC 7230 hop-by-hop headers', () => {
+  const headers = {
+    Connection: 'keep-alive',
+    'Keep-Alive': 'timeout=5',
+    'Proxy-Authenticate': 'Basic realm="x"',
+    'Proxy-Authorization': 'Basic abc',
+    'Proxy-Connection': 'keep-alive',
+    TE: 'trailers',
+    Trailer: 'x-checksum',
+    Trailers: 'x-checksum',
+    'Transfer-Encoding': 'chunked',
+    Upgrade: 'websocket',
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer token',
+    Cookie: 'session=abc',
+  }
+  assert.deepEqual(stripHopByHopHeaders(headers), {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer token',
+    Cookie: 'session=abc',
+  })
+})
+
+test('stripHopByHopHeaders removes headers nominated by Connection, case-insensitively', () => {
+  const headers = {
+    connection: 'keep-alive, X-Hop-One, x-hop-two',
+    'x-hop-one': '1',
+    'X-Hop-Two': '2',
+    'x-end-to-end': 'kept',
+  }
+  assert.deepEqual(stripHopByHopHeaders(headers), { 'x-end-to-end': 'kept' })
+})
+
+test('stripHopByHopHeaders handles array-valued Connection headers without mutating the input', () => {
+  const headers = {
+    connection: ['keep-alive', 'x-hop'],
+    'x-hop': '1',
+    accept: 'application/json',
+  }
+  assert.deepEqual(stripHopByHopHeaders(headers), { accept: 'application/json' })
+  assert.equal(headers['x-hop'], '1')
+  assert.deepEqual(headers.connection, ['keep-alive', 'x-hop'])
+})
+
+test('proxy strips hop-by-hop request headers before forwarding upstream', async () => {
+  const res = await request('/api/echo-headers', {
+    connection: 'keep-alive, x-hop-request',
+    'keep-alive': 'timeout=5',
+    'x-hop-request': 'secret',
+    te: 'trailers',
+    upgrade: 'websocket',
+    'proxy-authorization': 'Basic abc',
+    authorization: 'Bearer token',
+    'x-end-to-end': 'kept',
+  })
+  assert.equal(res.status, 200)
+  const { headers } = JSON.parse(res.body.toString())
+  /* Standard and Connection-nominated hop-by-hop headers must not reach the
+     upstream... */
+  assert.equal(headers['x-hop-request'], undefined)
+  assert.equal(headers['keep-alive'], undefined)
+  assert.equal(headers.te, undefined)
+  assert.equal(headers.upgrade, undefined)
+  assert.equal(headers['proxy-authorization'], undefined)
+  /* ...end-to-end headers are preserved... */
+  assert.equal(headers.authorization, 'Bearer token')
+  assert.equal(headers['x-end-to-end'], 'kept')
+  /* ...and the proxy negotiates its own upstream leg: the dedicated agent
+     disables keep-alive, so the upstream is asked to close the socket
+     instead of inheriting the client's Connection header. */
+  assert.equal(headers.connection, 'close')
+})
+
+test('proxy strips hop-by-hop response headers from upstream responses', async () => {
+  const res = await request('/api/hop-by-hop-response')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers['x-hop-response'], undefined)
+  assert.ok(!String(res.headers.connection ?? '').includes('x-hop-response'))
+  /* The proxy's own server may add its own Keep-Alive for the client leg;
+     the upstream's values must not leak through. */
+  const keepAlive = String(res.headers['keep-alive'] ?? '')
+  assert.ok(!keepAlive.includes('timeout=1'), keepAlive)
+  assert.ok(!keepAlive.includes('max=100'), keepAlive)
+  assert.equal(res.headers['x-end-to-end'], 'kept')
+  assert.deepEqual(JSON.parse(res.body.toString()), { ok: true })
+})
+
+test('proxy does not reuse upstream sockets across requests', async () => {
+  /* Regression test for the keep-alive race with the home-server's
+     keepAliveTimeout (5 s on both sides): reusing an idle socket that the
+     upstream is about to close yields ECONNRESET, surfaced as 502 Bad
+     gateway. With keep-alive disabled on the dedicated proxy agent, every
+     proxied request gets a fresh upstream socket. */
+  const first = await request('/api/socket-id')
+  const second = await request('/api/socket-id')
+  assert.equal(first.status, 200)
+  assert.equal(second.status, 200)
+  const firstId = JSON.parse(first.body.toString()).socketId
+  const secondId = JSON.parse(second.body.toString()).socketId
+  assert.ok(firstId > 0)
+  assert.notEqual(secondId, firstId)
 })
 
 test('answers 400 for a malformed URL instead of crashing', async () => {
