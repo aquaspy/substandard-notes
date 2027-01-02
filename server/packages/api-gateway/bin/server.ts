@@ -35,6 +35,7 @@ import * as winston from 'winston'
 const robots = require('express-robots-txt')
 
 import { InversifyExpressServer } from 'inversify-express-utils'
+import { isAllowedCorsOrigin } from '@standardnotes/domain-core'
 import { ContainerConfigLoader } from '../src/Bootstrap/Container'
 import { TYPES } from '../src/Bootstrap/Types'
 import { Env } from '../src/Bootstrap/Env'
@@ -118,29 +119,10 @@ void container.load().then((container) => {
             return
           }
 
-          const requstOriginIsNotFilled = !requestOrigin || requestOrigin === 'null'
-          const requestOriginatesFromTheDesktopApp = requestOrigin?.startsWith('file://')
-          const requestOriginatesFromClipperForFirefox = requestOrigin?.startsWith('moz-extension://')
-          const requestOriginatesFromSelfHostedAppOnHttpPort = requestOrigin === 'http://localhost'
-          const requestOriginatesFromSelfHostedAppOnCustomPort = requestOrigin?.match(/http:\/\/localhost:\d+/) !== null
-          const requestOriginatesFromSelfHostedApp =
-            requestOriginatesFromSelfHostedAppOnHttpPort || requestOriginatesFromSelfHostedAppOnCustomPort
-
-          const requestIsWhitelisted =
-            corsAllowedOrigins.length === 0 ||
-            requstOriginIsNotFilled ||
-            requestOriginatesFromTheDesktopApp ||
-            requestOriginatesFromClipperForFirefox ||
-            requestOriginatesFromSelfHostedApp
-
-          if (requestIsWhitelisted) {
+          if (isAllowedCorsOrigin(requestOrigin, corsAllowedOrigins)) {
             callback(null, [requestOrigin as string])
           } else {
-            if (corsAllowedOrigins.includes(requestOrigin)) {
-              callback(null, [requestOrigin])
-            } else {
-              callback(new Error('Not allowed by CORS', { cause: 'origin not allowed' }))
-            }
+            callback(new Error('Not allowed by CORS', { cause: 'origin not allowed' }))
           }
         },
       }),

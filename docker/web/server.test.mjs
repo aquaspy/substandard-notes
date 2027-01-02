@@ -75,6 +75,36 @@ before(async () => {
       res.end('{"ok":true}')
       return
     }
+    if (req.url === '/cors') {
+      /* Stands in for the home-server in strict mode: only the exact Android
+         WebView origin (WebViewAssetLoader) is reflected in
+         Access-Control-Allow-Origin; spoofed origins are rejected. Tests use
+         it to verify the /api proxy relays both outcomes without rewriting
+         Origin or Access-Control-* headers. */
+      const origin = req.headers.origin ?? ''
+      if (origin !== 'https://appassets.androidplatform.net') {
+        res.writeHead(403, { 'content-type': 'text/plain' })
+        res.end('Not allowed by CORS')
+        return
+      }
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'access-control-allow-origin': origin,
+          'access-control-allow-methods': 'GET,POST,OPTIONS',
+          'access-control-allow-headers': 'content-type,x-csrf-token',
+          'access-control-allow-credentials': 'true',
+        })
+        res.end()
+        return
+      }
+      res.writeHead(200, {
+        'content-type': 'application/json',
+        'access-control-allow-origin': origin,
+        'access-control-allow-credentials': 'true',
+      })
+      res.end(JSON.stringify({ method: req.method, origin }))
+      return
+    }
     req.resume()
     req.on('end', () => {
       res.writeHead(200, { 'content-type': 'application/json' })
@@ -261,6 +291,50 @@ test('rewrites proxied cookie paths under /api', async () => {
   const res = await request('/api/sessions/login')
   assert.equal(res.status, 200)
   assert.match(res.headers['set-cookie'][0], /Path=\/api\/v1\/sessions\/refresh/)
+})
+
+test('proxy preserves the Android WebView origin and CORS preflight headers (OPTIONS)', async () => {
+  const res = await request(
+    '/api/cors',
+    {
+      origin: 'https://appassets.androidplatform.net',
+      'access-control-request-method': 'POST',
+      'access-control-request-headers': 'content-type',
+    },
+    'OPTIONS',
+  )
+  assert.equal(res.status, 204)
+  assert.equal(res.headers['access-control-allow-origin'], 'https://appassets.androidplatform.net')
+  assert.equal(res.headers['access-control-allow-credentials'], 'true')
+  assert.match(res.headers['access-control-allow-methods'], /POST/)
+})
+
+test('proxy forwards the Android WebView Origin upstream and returns CORS headers (POST)', async () => {
+  const res = await request(
+    '/api/cors',
+    { origin: 'https://appassets.androidplatform.net', 'content-type': 'application/json' },
+    'POST',
+    '{}',
+  )
+  assert.equal(res.status, 200)
+  /* The upstream echoes the Origin it received, proving the proxy preserved it. */
+  const payload = JSON.parse(res.body.toString())
+  assert.equal(payload.origin, 'https://appassets.androidplatform.net')
+  assert.equal(payload.method, 'POST')
+  assert.equal(res.headers['access-control-allow-origin'], 'https://appassets.androidplatform.net')
+  assert.equal(res.headers['access-control-allow-credentials'], 'true')
+})
+
+test('proxy relays strict-mode rejection of spoofed Android WebView origins', async () => {
+  for (const origin of [
+    'https://appassets.androidplatform.net.evil.com',
+    'http://appassets.androidplatform.net',
+    'https://appassets.androidplatform.net:8443',
+  ]) {
+    const res = await request('/api/cors', { origin, 'content-type': 'application/json' }, 'POST', '{}')
+    assert.equal(res.status, 403, origin)
+    assert.equal(res.headers['access-control-allow-origin'], undefined, origin)
+  }
 })
 
 test('rejects an oversized proxied body', async () => {

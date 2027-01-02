@@ -1,6 +1,6 @@
 import 'reflect-metadata'
 
-import { ControllerContainer, Result, ServiceContainer } from '@standardnotes/domain-core'
+import { ControllerContainer, isAllowedCorsOrigin, Result, ServiceContainer } from '@standardnotes/domain-core'
 import { Service as ApiGatewayService } from '@standardnotes/api-gateway'
 import { DirectCallDomainEventPublisher } from '@standardnotes/domain-events-infra'
 import { Service as AuthService, AuthServiceInterface } from '@standardnotes/auth-server'
@@ -149,30 +149,10 @@ export class HomeServer implements HomeServerInterface {
                 return
               }
 
-              const requstOriginIsNotFilled = !requestOrigin || requestOrigin === 'null'
-              const requestOriginatesFromTheDesktopApp = requestOrigin?.startsWith('file://')
-              const requestOriginatesFromClipperForFirefox = requestOrigin?.startsWith('moz-extension://')
-              const requestOriginatesFromSelfHostedAppOnHttpPort = requestOrigin === 'http://localhost'
-              const requestOriginatesFromSelfHostedAppOnCustomPort =
-                requestOrigin?.match(/http:\/\/localhost:\d+/) !== null
-              const requestOriginatesFromSelfHostedApp =
-                requestOriginatesFromSelfHostedAppOnHttpPort || requestOriginatesFromSelfHostedAppOnCustomPort
-
-              const requestIsWhitelisted =
-                corsAllowedOrigins.length === 0 ||
-                requstOriginIsNotFilled ||
-                requestOriginatesFromTheDesktopApp ||
-                requestOriginatesFromClipperForFirefox ||
-                requestOriginatesFromSelfHostedApp
-
-              if (requestIsWhitelisted) {
+              if (isAllowedCorsOrigin(requestOrigin, corsAllowedOrigins)) {
                 callback(null, [requestOrigin as string])
               } else {
-                if (corsAllowedOrigins.includes(requestOrigin)) {
-                  callback(null, [requestOrigin])
-                } else {
-                  callback(new Error('Not allowed by CORS', { cause: 'origin not allowed' }))
-                }
+                callback(new Error('Not allowed by CORS', { cause: 'origin not allowed' }))
               }
             },
           }),

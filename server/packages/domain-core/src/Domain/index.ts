@@ -11,6 +11,7 @@ export * from './Cache/CacheEntryRepositoryInterface'
 
 export * from './Common/ContentType'
 export * from './Common/ContentTypeProps'
+export * from './Common/CorsOrigin'
 export * from './Common/Dates'
 export * from './Common/DatesProps'
 export * from './Common/Email'
