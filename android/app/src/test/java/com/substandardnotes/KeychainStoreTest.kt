@@ -207,4 +207,83 @@ class KeychainStoreTest {
         keychain.setKeys("second")
         assertEquals("second", keychain.getKeys())
     }
+
+    @Test
+    fun `overwriting a larger payload with a smaller one round trips exactly`() {
+        val large = "{\"k\":\"" + "x".repeat(4096) + "\"}"
+        keychain.setKeys(large)
+        assertEquals(large, keychain.getKeys())
+
+        val small = "{\"k\":\"v\"}"
+        keychain.setKeys(small)
+        assertEquals(small, keychain.getKeys())
+        // The envelope must be exactly version + IV + ciphertext + tag: no
+        // trailing bytes from the previous, larger write may survive.
+        assertEquals(
+            (1 + IV_SIZE + small.toByteArray(Charsets.UTF_8).size + TAG_SIZE).toLong(),
+            storeFile.length(),
+        )
+    }
+
+    @Test
+    fun `stale temp file from a crashed larger write cannot corrupt a smaller overwrite`() {
+        // Simulate a previous write that crashed after creating a large
+        // keychain.enc.tmp but before the rename.
+        val staleTmp = File(context.filesDir, "$FILE_NAME.tmp")
+        staleTmp.writeBytes(ByteArray(8192) { 0xAB.toByte() })
+
+        val small = "{\"k\":\"v\"}"
+        keychain.setKeys(small)
+
+        // The stale temp must have been truncated, not appended to: any
+        // trailing 0xAB bytes would break the GCM tag and fail decryption.
+        assertEquals(small, keychain.getKeys())
+        assertEquals(
+            (1 + IV_SIZE + small.toByteArray(Charsets.UTF_8).size + TAG_SIZE).toLong(),
+            storeFile.length(),
+        )
+        assertFalse(staleTmp.exists())
+    }
+
+    @Test
+    fun `atomic replacement leaves no temp file and the exact new envelope`() {
+        keychain.setKeys("{\"a\":1}")
+        val firstEnvelope = storeFile.readBytes()
+
+        val second = "{\"a\":2,\"b\":\"replaced\"}"
+        keychain.setKeys(second)
+
+        val secondEnvelope = storeFile.readBytes()
+        assertFalse(firstEnvelope.contentEquals(secondEnvelope))
+        assertEquals(second, keychain.getKeys())
+        assertEquals(
+            (1 + IV_SIZE + second.toByteArray(Charsets.UTF_8).size + TAG_SIZE).toLong(),
+            secondEnvelope.size.toLong(),
+        )
+        assertNull(context.filesDir.listFiles()!!.firstOrNull { it.name == "$FILE_NAME.tmp" })
+    }
+
+    @Test
+    fun `a failed write never destroys the previous keychain`() {
+        val precious = "{\"precious\":\"keys\"}"
+        keychain.setKeys(precious)
+        val envelopeBefore = storeFile.readBytes()
+
+        // Make the temp path unusable (a non-empty directory) so the write
+        // fails before the replace step.
+        val tempDir = File(context.filesDir, "$FILE_NAME.tmp")
+        tempDir.mkdirs()
+        File(tempDir, "blocker").writeBytes(byteArrayOf(1))
+        try {
+            assertThrows(KeychainException::class.java) { keychain.setKeys("{\"new\":\"value\"}") }
+        } finally {
+            tempDir.deleteRecursively()
+        }
+
+        // The previous keychain must be byte-identical and still decryptable:
+        // the target is replaced atomically, never deleted before the rename.
+        assertTrue(storeFile.exists())
+        assertTrue(envelopeBefore.contentEquals(storeFile.readBytes()))
+        assertEquals(precious, keychain.getKeys())
+    }
 }

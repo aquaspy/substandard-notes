@@ -39,6 +39,15 @@ class ShareAndExportHelper(private val context: Context) {
         return dir
     }
 
+    /**
+     * Deletes every temporary export in cacheDir/shared (backup files shared
+     * through the FileProvider, possibly decrypted). Called by
+     * clearAllDataFromDevice so "Clear all data" leaves no export behind.
+     */
+    fun clearSharedTempFiles() {
+        File(appContext.cacheDir, SHARED_DIR).listFiles()?.forEach { it.deleteRecursively() }
+    }
+
     fun decodeBase64(base64: String): ByteArray {
         val stripped = base64.replace(DATA_URL_PREFIX, "")
         return Base64.decode(stripped, Base64.DEFAULT)

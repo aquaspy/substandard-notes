@@ -165,9 +165,9 @@ jobs:
         working-directory: app
         run: node .yarn/releases/yarn-4.19.0.cjs build:web
 
-      - name: Unit tests and debug APK
+      - name: Unit tests and APK gates (debug + release)
         working-directory: android
-        run: ./gradlew :app:testProdDebugUnitTest :app:assembleProdDebug -PversionName=0.1.0-dev -PversionCode=1
+        run: ./gradlew :app:testProdDebugUnitTest :app:testProdReleaseUnitTest :app:assembleProdDebug :app:assembleProdRelease :app:verifyProdReleaseApk -PversionName=0.1.0-dev -PversionCode=1
 
       - name: Install e2e driver dependencies
         run: npm ci --prefix scripts/e2e

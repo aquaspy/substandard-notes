@@ -36,6 +36,22 @@ sem Hermes, sem o runtime React Native.
 ~35 MB a menos de PSS em repouso na tela de auth — a remoção do Hermes + runtime
 React Native é o ganho dominante.
 
+**Ressalva de método (importante): `dumpsys meminfo com.substandardnotes` mede
+apenas o processo principal do app.** Desde o Android 8.0 o System WebView roda
+Blink/V8/DOM/libsodium-WASM em um processo renderer sandboxed separado
+(`...:sandboxed_process0`, outro PID), que esse comando **omite completamente**.
+Consequências:
+
+1. A queda absoluta de ~34 MiB no processo principal é real (remoção de Hermes +
+   runtime RN) — ambos os clientes usam o WebView do sistema.
+2. A RAM total real de cada app é maior que o número reportado (tipicamente
+   +40–90+ MiB do renderer em ambos os lados), e a redução percentual total é
+   **menor que –27,4%** (se o renderer somar ~60–80 MiB em ambos, a queda total
+   fica na faixa de ~17–19%).
+3. Diferenças no lado do renderer (ex.: `file://` no RN vs
+   `https://appassets.androidplatform.net` no Kotlin, com cache de bytecode V8 e
+   site isolation) não aparecem nessa métrica.
+
 Amostras PSS (KB) — antes: 130729, 125700, 125528, 124763, 125131 · depois(frio):
 91417, 90884, 90896, 91086, 91258 · depois(quente): 91158, 89726, 89823, 90078, 90097.
 
@@ -113,3 +129,6 @@ a quente, em debug e release.
   aparelho físico; usar este arquivo como referência antes/depois no mesmo emulador.
 - Nenhuma nota foi sincronizada durante a medição (emulador fresco, tela de login);
   o PSS reflete o shell em repouso na tela de auth.
+- `dumpsys meminfo com.substandardnotes` captura somente o processo principal;
+  o PSS do processo renderer sandboxed do WebView (outro PID) não está incluído
+  nos números acima — ver a ressalva na seção de memória.

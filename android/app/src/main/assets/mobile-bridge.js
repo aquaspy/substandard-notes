@@ -21,6 +21,18 @@
 (function () {
   'use strict'
 
+  // Signals boot failures to the native shell. Registered here (loaded before
+  // app.js) instead of an inline <script> in mobile-index.html so the shell
+  // can enforce a strict CSP without 'unsafe-inline' in script-src.
+  window.onerror = function (message, source, lineno, colno, error) {
+    if (document.readyState === 'complete') {
+      return
+    }
+    if (window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage('appLoadError')
+    }
+  }
+
   var nextMessageId = 1
   var pendingCalls = new Map()
 

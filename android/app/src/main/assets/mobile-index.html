@@ -6,28 +6,16 @@
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta content="viewport-fit=cover, width=device-width, initial-scale=1, maximum-scale=1.0" name="viewport" />
     <meta content="#0F172A" name="theme-color" />
+    <!-- Strict CSP, identical to the Content-Security-Policy response header
+         MobileAssetPathHandler adds to HTML responses: no unsafe-inline and no
+         unsafe-eval in script-src (only 'wasm-unsafe-eval' for libsodium),
+         object-src 'none', base-uri 'self', no blanket frame-src. All scripts
+         are external same-origin files (mobile-config.js, mobile-bridge.js,
+         theme-boot.js, app.js). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:* http://10.0.2.2:*; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
     <link rel="stylesheet" href="app.css" />
     <script src="theme-boot.js"></script>
-    <script>
-        /* Defaults to the official instance. Point these at your own server for a self-hosted build. */
-        window.defaultSyncServer = "https://substandardnotes.com/api";
-        window.defaultFilesHost = "https://substandardnotes.com/api";
-        window.enabledUnfinishedFeatures = "" === 'true';
-        window.websocketUrl = "wss://substandardnotes.com/api";
-        window.purchaseUrl = "";
-        window.plansUrl = "";
-        window.dashboardUrl = "";
-    </script>
-    <script>
-        window.onerror = function (message, source, lineno, colno, error) {
-            if (document.readyState === "complete") {
-                return
-            }
-            if (window.ReactNativeWebView) {
-                window.ReactNativeWebView.postMessage("appLoadError");
-            }
-        };
-    </script>
+    <script src="mobile-config.js"></script>
     <script src="mobile-bridge.js"></script>
     <script src="app.js"></script>
     <style>

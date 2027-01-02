@@ -25,10 +25,9 @@ import java.io.InputStream
  * Callbacks the WebView shell needs from its host (MainActivity).
  */
 interface SubstandardWebViewHost {
-    /** Called for every main-frame URL so the host can track the trusted origin. */
+    /** Called for every committed main-frame URL so the host can track the trusted origin. */
     fun onMainFrameUrl(url: String)
     fun onPageFinished(url: String)
-    fun isComponentUrl(url: String): Boolean
     fun onExternalUrlRequested(url: String)
     fun onShowFileChooser(
         filePathCallback: ValueCallback<Array<Uri>>,
@@ -73,11 +72,37 @@ class SubstandardWebView(context: Context) : WebView(context) {
  * Serves the app shell at https://appassets.androidplatform.net/:
  *  - / and /index.html        -> assets/mobile-index.html
  *  - /mobile-bridge.js        -> assets/mobile-bridge.js
+ *  - /mobile-config.js        -> assets/mobile-config.js
  *  - everything else          -> assets/web/<path> (synced from app/packages/web/dist)
+ *
+ * HTML responses carry a strict Content-Security-Policy header (mirrored as a
+ * meta tag in mobile-index.html) matching the web/Electron shell: no
+ * unsafe-eval (only 'wasm-unsafe-eval' for libsodium), object-src 'none',
+ * base-uri 'self', no blanket frame-src.
  */
 class MobileAssetPathHandler(private val assets: AssetManager) : WebViewAssetLoader.PathHandler {
 
     companion object {
+        /**
+         * Strict CSP for the app shell. script-src has no 'unsafe-inline' and
+         * no 'unsafe-eval': every script is an external same-origin file and
+         * libsodium only needs 'wasm-unsafe-eval'. connect-src allows any
+         * HTTPS sync server plus loopback/emulator HTTP hosts for local
+         * development. Components/iframes are out of scope: frame-src 'none'.
+         */
+        const val CONTENT_SECURITY_POLICY =
+            "default-src 'self' blob:; " +
+                "script-src 'self' 'wasm-unsafe-eval'; " +
+                "worker-src 'self' blob:; " +
+                "style-src 'self' 'unsafe-inline'; " +
+                "img-src 'self' data: blob: https:; " +
+                "font-src 'self' data:; " +
+                "connect-src https: http://localhost:* http://127.0.0.1:* http://10.0.2.2:*; " +
+                "object-src 'none'; " +
+                "base-uri 'self'; " +
+                "form-action 'self'; " +
+                "frame-src 'none'"
+
         private val MIME_TYPES = mapOf(
             "html" to "text/html",
             "js" to "application/javascript",
@@ -106,7 +131,7 @@ class MobileAssetPathHandler(private val assets: AssetManager) : WebViewAssetLoa
         val normalized = path.trimStart('/')
         val assetPath = when (normalized) {
             "", "index.html" -> "mobile-index.html"
-            "mobile-bridge.js" -> "mobile-bridge.js"
+            "mobile-bridge.js", "mobile-config.js" -> normalized
             else -> "web/$normalized"
         }
         val stream: InputStream = try {
@@ -116,7 +141,11 @@ class MobileAssetPathHandler(private val assets: AssetManager) : WebViewAssetLoa
         }
         val mimeType = MIME_TYPES[assetPath.substringAfterLast('.', "")] ?: "application/octet-stream"
         val encoding = if (TEXT_MIME_PREFIXES.any { mimeType.startsWith(it) }) "UTF-8" else null
-        return WebResourceResponse(mimeType, encoding, stream)
+        val response = WebResourceResponse(mimeType, encoding, stream)
+        if (mimeType == "text/html") {
+            response.responseHeaders = mapOf("Content-Security-Policy" to CONTENT_SECURITY_POLICY)
+        }
+        return response
     }
 }
 
@@ -160,9 +189,12 @@ object SubstandardWebViewSetup {
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                if (request.isForMainFrame) {
-                    host.onMainFrameUrl(request.url.toString())
-                }
+                // NOTE: the trusted origin is NOT promoted here. This runs on a
+                // background thread before the navigation commits, so trusting
+                // the requested URL now would be a TOCTOU: an untrusted page
+                // could start a navigation to the app origin while its own JS
+                // is still running. Trust is only established on the main
+                // thread in onPageStarted/onPageFinished (i.e. at commit time).
                 // The loader only intercepts the appassets.androidplatform.net
                 // authority; every other request goes to the network untouched.
                 return assetLoader.shouldInterceptRequest(request.url)
@@ -173,13 +205,12 @@ object SubstandardWebViewSetup {
                 if (WebViewSecurity.isAppUrl(url)) {
                     return false
                 }
-                if (host.isComponentUrl(url)) {
-                    return false
-                }
                 if (WebViewSecurity.isExternalUrlAllowed(url)) {
                     host.onExternalUrlRequested(url)
                 }
-                // file:, javascript:, content:, data: and anything else is blocked.
+                // file:, javascript:, content:, data: and anything else is
+                // blocked. Component/editor URLs are out of scope and never
+                // navigate the WebView.
                 return true
             }
 

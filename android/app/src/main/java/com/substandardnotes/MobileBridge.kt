@@ -185,8 +185,10 @@ class MobileBridge(
                 respond(messageId, null)
             }
             "setAndroidScreenshotPrivacy" -> {
-                val enable = args.optBoolean(0, false)
-                activity.setScreenshotPrivacyOnMain(enable)
+                applyScreenshotPrivacy(
+                    ScreenshotPrivacyPolicy.SET_SCREENSHOT_PRIVACY_CALL,
+                    args.optBoolean(0, false),
+                )
                 respond(messageId, null)
             }
             "openUrl" -> {
@@ -196,6 +198,7 @@ class MobileBridge(
             "clearAllDataFromDevice" -> {
                 database.clearAllData()
                 keychain.clearKeys()
+                shareHelper.clearSharedTempFiles()
                 activity.clearWebDataOnMain()
                 respond(messageId, "{\"killsApplication\":false}")
             }
@@ -252,11 +255,13 @@ class MobileBridge(
             "getAppState" -> respond(messageId, JSONObject.quote(activity.getAppStateString()))
             "getColorScheme" -> respond(messageId, JSONObject.quote(activity.getColorSchemeString()))
             "hideMobileInterfaceFromScreenshots" -> {
-                activity.setScreenshotPrivacyOnMain(true)
+                // Focus-driven: resolves to no FLAG_SECURE change (see policy).
+                applyScreenshotPrivacy(ScreenshotPrivacyPolicy.HIDE_CALL, true)
                 respond(messageId, null)
             }
             "stopHidingMobileInterfaceFromScreenshots" -> {
-                activity.setScreenshotPrivacyOnMain(false)
+                // Focus-driven: resolves to no FLAG_SECURE change (see policy).
+                applyScreenshotPrivacy(ScreenshotPrivacyPolicy.STOP_HIDING_CALL, false)
                 respond(messageId, null)
             }
             "handleThemeSchemeChange" -> {
@@ -273,6 +278,16 @@ class MobileBridge(
             }
             else -> respond(messageId, null, "Unknown native function: $functionName")
         }
+    }
+
+    /**
+     * Routes a screenshot-privacy bridge call through [ScreenshotPrivacyPolicy]:
+     * only `setAndroidScreenshotPrivacy` may toggle FLAG_SECURE; the
+     * focus-driven hide/stopHiding calls resolve to null and never touch it.
+     */
+    private fun applyScreenshotPrivacy(call: String, requestedEnable: Boolean) {
+        val change = ScreenshotPrivacyPolicy.flagSecureChange(call, requestedEnable) ?: return
+        activity.setScreenshotPrivacyOnMain(change)
     }
 
     private fun getNamespacedKeychainValue(identifier: String): String? {

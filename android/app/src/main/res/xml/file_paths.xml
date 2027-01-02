@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Temporary files shared through the FileProvider (backup exports). -->
+    <!-- Temporary files shared through the FileProvider (backup exports).
+         Deliberately only cacheDir/shared/: filesDir (which holds
+         keychain.enc) must never be exposable through the FileProvider. -->
     <cache-path name="shared" path="shared/" />
-    <!-- App-internal files, never shared broadly. -->
-    <files-path name="files" path="." />
 </paths>

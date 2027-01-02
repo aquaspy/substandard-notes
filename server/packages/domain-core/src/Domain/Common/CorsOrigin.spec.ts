@@ -60,6 +60,20 @@ describe('isAllowedCorsOrigin', () => {
       expect(isAllowedCorsOrigin('null', extra)).toBe(true)
     })
 
+    it('rejects spoofed localhost origins that merely contain the pattern', () => {
+      // The localhost regex is anchored (^...$): anything with a prefix,
+      // suffix, userinfo trick, path or non-numeric port must be rejected.
+      expect(isAllowedCorsOrigin('http://localhost:8080.evil.com', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('http://localhost:8080@evil.com', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('https://evil.com/http://localhost:3123', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('http://localhost:8080/path', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('http://localhost:8080?', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('http://localhost:abc', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('http://localhost:', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('https://localhost:8080', extra)).toBe(false)
+      expect(isAllowedCorsOrigin('http://127.0.0.1:8080', extra)).toBe(false)
+    })
+
     it('allows origins present in the extra list', () => {
       expect(isAllowedCorsOrigin('https://app.example.com', extra)).toBe(true)
     })

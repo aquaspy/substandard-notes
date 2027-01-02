@@ -7,6 +7,11 @@ import android.system.Os
 import android.system.OsConstants
 import java.io.File
 import java.io.RandomAccessFile
+import java.nio.channels.FileChannel
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -115,27 +120,45 @@ class KeychainStore(context: Context) {
         }
     }
 
-    /** Atomic write: temp file in the same directory, fsync, rename, chmod 0600. */
+    /**
+     * Atomic write: temp file in the same directory (truncated first), fsync,
+     * atomic rename over the target, chmod 0600, directory fsync.
+     *
+     * The target is NEVER deleted before the rename: rename(2) replaces the
+     * destination atomically within the same directory, so keychain.enc is
+     * swapped with zero gap. Deleting first would open a window where a
+     * crash/power loss leaves only keychain.enc.tmp (never read by getKeys)
+     * and destroys the user's keys.
+     */
     private fun writeAtomically(bytes: ByteArray) {
         val dir = appContext.filesDir
         val target = storeFile
         val temp = File(dir, "$FILE_NAME.tmp")
         try {
             RandomAccessFile(temp, "rw").use { raf ->
+                // Truncate any stale temp file from a previous failed write:
+                // a shorter payload written over a larger stale .tmp would
+                // otherwise leave trailing bytes that corrupt the GCM tag.
+                raf.setLength(0)
                 raf.write(bytes)
                 raf.fd.sync()
             }
             restrictPermissions(temp)
-            if (target.exists() && !target.delete()) {
-                throw KeychainException("Failed to replace existing keychain file")
-            }
-            if (!temp.renameTo(target)) {
-                throw KeychainException("Failed to rename keychain temp file into place")
+            try {
+                Files.move(
+                    temp.toPath(),
+                    target.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
+            } catch (e: AtomicMoveNotSupportedException) {
+                // Same-directory rename without the atomic guarantee.
+                Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
             restrictPermissions(target)
-            // fsync the directory so the rename itself is durable.
+            // fsync the directory so the rename itself is durable (API 26+).
             try {
-                RandomAccessFile(dir, "r").use { it.fd.sync() }
+                FileChannel.open(dir.toPath(), StandardOpenOption.READ).use { it.force(true) }
             } catch (_: Exception) {
                 // Directory fsync is best-effort on Android.
             }

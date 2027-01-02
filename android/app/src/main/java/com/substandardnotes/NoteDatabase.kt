@@ -24,9 +24,18 @@ import java.util.TimeZone
  *
  * All methods must be called from the same single-threaded executor (the bridge
  * worker) so the manual BEGIN IMMEDIATE transaction is never interleaved.
+ *
+ * Reads go through [LargeWindowCursorFactory] (passed to the helper above), so
+ * every cursor gets a 10 MiB CursorWindow and notes larger than the 2 MiB
+ * framework default can be read back without SQLiteBlobTooBigException.
  */
 class NoteDatabase(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
+    SQLiteOpenHelper(
+        context.applicationContext,
+        DATABASE_NAME,
+        LargeWindowCursorFactory,
+        DATABASE_VERSION,
+    ) {
 
     companion object {
         private const val DATABASE_NAME = "substandard_notes.db"

@@ -225,9 +225,31 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
 
     fun getAppVersionString(): String = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
 
+    /**
+     * Main-thread origin check against the WebView's actual current URL,
+     * used at JS-delivery time. The page may have navigated while a worker
+     * thread was handling a bridge call, so replies (which can contain
+     * secrets) and events must never be injected into an untrusted page.
+     * trustedUrl alone is not sufficient here: it is only updated at commit
+     * time, while evaluateJavascript targets whatever page is current now.
+     */
+    private fun isCurrentPageTrusted(): Boolean {
+        val currentUrl = webView.url
+        return if (currentUrl != null) {
+            WebViewSecurity.isTrustedOrigin(currentUrl)
+        } else {
+            // No page committed yet (cold start): fall back to the last
+            // committed main-frame URL tracked by the host.
+            isOriginTrusted()
+        }
+    }
+
     fun respondToJs(messageId: Int, resultJson: String?, errorMessage: String?) {
         mainHandler.post {
             if (destroyed) {
+                return@post
+            }
+            if (!isCurrentPageTrusted()) {
                 return@post
             }
             val result = resultJson?.let { JSONObject.quote(it) } ?: "null"
@@ -243,6 +265,9 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
         }
         mainHandler.post {
             if (destroyed) {
+                return@post
+            }
+            if (!isCurrentPageTrusted()) {
                 return@post
             }
             val data = messageDataJson?.let { JSONObject.quote(it) } ?: "null"
@@ -373,8 +398,14 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
                 } else {
                     null
                 }
-                val tag = mapWebLocaleToAndroidTag(if (enabled) locale else null)
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                val tag = MobileLocalization.mapWebLocaleToAndroidTag(if (enabled) locale else null)
+                val target = LocaleListCompat.forLanguageTags(tag)
+                // Only apply when the locales actually change: on Android 9-12
+                // (API 28-32) setApplicationLocales recreates the running
+                // activity, which would otherwise happen on every cold start.
+                if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != target.toLanguageTags()) {
+                    AppCompatDelegate.setApplicationLocales(target)
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to apply localization", e)
             }
@@ -403,10 +434,6 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
                     showBiometricFailureAlert(errorCode)
                 }
                 callback(success)
-                // Let the web app know focus returned after the system prompt.
-                if (lifeState == "active") {
-                    dispatchEvent("GainingFocus", null)
-                }
             }
         }
     }
@@ -422,8 +449,6 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
     override fun onPageFinished(url: String) {
         applySafeAreaInsets(force = true)
     }
-
-    override fun isComponentUrl(url: String): Boolean = isUrlRegisteredComponentUrl(url)
 
     override fun onExternalUrlRequested(url: String) {
         openExternalUrl(url)
@@ -730,26 +755,5 @@ class MainActivity : AppCompatActivity(), SubstandardWebViewHost {
         layout.addView(message)
         layout.addView(button)
         return layout
-    }
-
-    // ---------------------------------------------------------------------
-    // Localization
-    // ---------------------------------------------------------------------
-
-    private fun mapWebLocaleToAndroidTag(locale: String?): String {
-        if (locale.isNullOrEmpty()) {
-            return "en"
-        }
-        return when (locale) {
-            "pt_BR", "pt-BR" -> "pt-rBR"
-            "zh_CN", "zh-CN" -> "zh-rCN"
-            "de_DE", "de-DE" -> "de"
-            "es_LA", "es-LA", "es_419", "es-419" -> "es"
-            "fr_FR", "fr-FR" -> "fr"
-            "ja_JP", "ja-JP" -> "ja"
-            "tr_TR", "tr-TR" -> "tr"
-            "en_US", "en-US", "en" -> "en"
-            else -> locale.replace('_', '-').substringBefore('-').lowercase()
-        }
     }
 }

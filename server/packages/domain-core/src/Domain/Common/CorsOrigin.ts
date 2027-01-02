@@ -33,7 +33,7 @@ export function isAllowedCorsOrigin(requestOrigin: string | undefined, corsAllow
   const fromDesktopApp = requestOrigin?.startsWith('file://') ?? false
   const fromFirefoxClipper = requestOrigin?.startsWith('moz-extension://') ?? false
   const fromSelfHostedAppOnHttpPort = requestOrigin === 'http://localhost'
-  const fromSelfHostedAppOnCustomPort = requestOrigin ? /http:\/\/localhost:\d+/.test(requestOrigin) : false
+  const fromSelfHostedAppOnCustomPort = requestOrigin ? /^http:\/\/localhost:\d+$/.test(requestOrigin) : false
   const fromSelfHostedApp = fromSelfHostedAppOnHttpPort || fromSelfHostedAppOnCustomPort
   const fromAndroidWebView = isAndroidWebViewOrigin(requestOrigin)
 

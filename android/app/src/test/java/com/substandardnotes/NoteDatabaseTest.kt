@@ -318,4 +318,52 @@ class NoteDatabaseTest {
         assertEquals(1, JSONArray(db.getAllEntries(WS)).length())
         assertTrue(db.getEntries(WS, "[\"a\"]").contains("\"uuid\":\"a\""))
     }
+
+    // ------------------------------------------------------------------
+    // Large payloads / CursorWindow size
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `a note larger than 2_5 MiB writes and reads back cleanly`() {
+        // The framework default CursorWindow is 2 MiB; on a real device a row
+        // bigger than that throws SQLiteBlobTooBigException when read. The
+        // helper's LargeWindowCursorFactory raises the window to 10 MiB.
+        val bigText = "x".repeat(3 * 1024 * 1024) // 3 MiB of note content
+        val bigPayload =
+            "{\"uuid\":\"big-note\",\"content_type\":\"SN|Note\"," +
+                "\"updated_at\":\"2027-01-02T00:00:00.000Z\"," +
+                "\"content\":{\"text\":\"$bigText\"}}"
+        assertTrue(bigPayload.toByteArray(Charsets.UTF_8).size > 2.5 * 1024 * 1024)
+
+        db.saveEntries("[$bigPayload]", WS)
+
+        val readBack = db.getEntries(WS, "[\"big-note\"]")
+        assertEquals("[$bigPayload]", readBack)
+        assertEquals(bigText, JSONArray(readBack).getJSONObject(0).getJSONObject("content").getString("text"))
+        assertEquals("[$bigPayload]", db.getAllEntries(WS))
+
+        // And after a reopen, so the read path is exercised fresh.
+        db.close()
+        db = NoteDatabase(RuntimeEnvironment.getApplication())
+        assertEquals("[$bigPayload]", db.getEntries(WS, "[\"big-note\"]"))
+    }
+
+    @Test
+    fun `raw queries are created through the large-window cursor factory`() {
+        db.setValue("k", "v")
+        // AbstractWindowedCursor only creates its (2 MiB default) window on the
+        // first fill; a cursor straight from rawQuery has no window yet unless
+        // our factory installed the enlarged one eagerly in newCursor.
+        val cursor = db.readableDatabase.rawQuery("SELECT value FROM kv_store WHERE key = ?", arrayOf("k"))
+        try {
+            assertTrue(
+                "cursor must already carry the factory-installed window before the first move",
+                (cursor as android.database.AbstractWindowedCursor).hasWindow(),
+            )
+            assertTrue(cursor.moveToFirst())
+            assertEquals("v", cursor.getString(0))
+        } finally {
+            cursor.close()
+        }
+    }
 }

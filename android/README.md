@@ -113,3 +113,5 @@ Full data: `scripts/perf/android-0.8-results.md` (after) and `scripts/perf/andro
 | Source maps in release APK | ~9 MiB leaked | **0** (gate-enforced) |
 
 The honest caveat, documented in the results file: `am start -W` TotalTime is higher on the Kotlin shell because `MainActivity.onCreate` initializes the WebView synchronously (the RN shell mounted it asynchronously after the first frame), so that metric is not a like-for-like time-to-interactive comparison.
+
+A second caveat applies to the memory row: `dumpsys meminfo com.substandardnotes` measures **only the main app process** and omits the separate sandboxed WebView renderer process (`...:sandboxed_process0`, another PID) that has run Blink/V8/DOM/libsodium-WASM since Android 8.0. The ~34 MiB main-process reduction is real (Hermes + RN runtime removal; both clients use the system WebView), but total app+renderer RAM is higher than the numbers above on both sides, and the total percentage reduction is smaller than –27.4% (roughly ~17–19% if the renderer adds ~60–80 MiB on both sides).
